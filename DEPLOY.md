@@ -37,6 +37,19 @@ Only ports 80 and 443 are public. Postgres, Redis and the backend are on the pri
 
 ## 2. Install (once)
 
+### From your computer, without GitHub access on the server (recommended)
+
+From the project folder, with the instance's key file:
+
+```bash
+bash deploy/ship.sh ubuntu@<elastic-ip> path/to/key.pem
+```
+
+`ship.sh` copies the code over SSH (never `.env`, keys or local data). The first run then runs the installer described below; later runs update and redeploy. You can set the defaults once with `KLUCK_SERVER` and `KLUCK_KEY`.
+
+### Or clone on the server with a deploy key
+
+
 Open a shell on the server: EC2 console → the instance → **Connect** → **EC2 Instance Connect**, or
 `ssh -i kluck.pem ubuntu@<elastic-ip>`.
 

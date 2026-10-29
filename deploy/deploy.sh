@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Deploy or update Kluck on this server: pull the latest code, rebuild, restart, check health.
 #   bash deploy/deploy.sh            # pull main and deploy
-#   bash deploy/deploy.sh --no-pull  # deploy what's checked out
+#   bash deploy/deploy.sh --no-pull  # deploy what's here (code shipped by deploy/ship.sh has no .git)
 # A restart ends any agent run in progress (it's marked interrupted), so deploy at a quiet moment.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -14,7 +14,7 @@ if [ ! -f .env ]; then
 fi
 grep -q '^POSTGRES_PASSWORD=change-me' .env && { echo "Set POSTGRES_PASSWORD in .env first." >&2; exit 1; }
 
-if [ "${1:-}" != "--no-pull" ]; then
+if [ "${1:-}" != "--no-pull" ] && [ -d .git ]; then
   echo "==> Pulling the latest code"
   git pull --ff-only
 fi
