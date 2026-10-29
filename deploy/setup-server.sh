@@ -28,7 +28,7 @@ $SUDO systemctl enable --now docker
 $SUDO usermod -aG docker "$USER_NAME"
 
 echo "==> Swap (4 GB): headroom for builds, ffmpeg and sandboxes"
-if ! swapon --show | grep -q /swapfile; then
+if ! grep -q '^/swapfile ' /proc/swaps; then
   $SUDO fallocate -l 4G /swapfile
   $SUDO chmod 600 /swapfile
   $SUDO mkswap /swapfile
@@ -56,7 +56,9 @@ $SUDO ufw --force enable >/dev/null
 echo "==> Daily database backup at 03:15 (server time)"
 cron_line="15 3 * * * cd $REPO_DIR && bash deploy/backup.sh >> $REPO_DIR/backups/backup.log 2>&1"
 mkdir -p "$REPO_DIR/backups"
-( crontab -u "$USER_NAME" -l 2>/dev/null | grep -v 'deploy/backup.sh' ; echo "$cron_line" ) | $SUDO crontab -u "$USER_NAME" -
+# (A fresh server has no crontab yet: `crontab -l` fails then, which is fine.)
+existing="$($SUDO crontab -u "$USER_NAME" -l 2>/dev/null | grep -v 'deploy/backup.sh' || true)"
+printf '%s\n%s\n' "$existing" "$cron_line" | sed '/^$/d' | $SUDO crontab -u "$USER_NAME" -
 
 echo
 echo "Done. Log out and back in (so your user can run docker without sudo), then:"
