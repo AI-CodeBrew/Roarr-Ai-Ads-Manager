@@ -35,32 +35,39 @@ Only ports 80 and 443 are public. Postgres, Redis and the backend are on the pri
    - Without S3, files stay in the `media` Docker volume on the server, and `backup.sh` backs them up.
 5. **Domain** (for HTTPS): add a DNS **A record**, e.g. `app.yourdomain.com` → the Elastic IP.
 
-## 2. Server setup (once)
+## 2. Install (once)
+
+Open a shell on the server: EC2 console → the instance → **Connect** → **EC2 Instance Connect**, or
+`ssh -i kluck.pem ubuntu@<elastic-ip>`.
+
+Give the server read access to the repo with a deploy key:
 
 ```bash
-ssh -i kluck.pem ubuntu@<elastic-ip>
-git clone https://github.com/zambeelai/kluck-v2.git && cd kluck-v2
-bash deploy/setup-server.sh        # Docker, swap, AWS CLI, firewall, daily backup cron
-exit                               # log out and back in so docker works without sudo
+ssh-keygen -t ed25519 -N "" -q -f ~/.ssh/kluck_deploy -C kluck-ec2 && cat ~/.ssh/kluck_deploy.pub
 ```
 
-For a private repo, clone with a GitHub deploy key or a fine-grained token that has read-only access.
-
-## 3. Configure
+Add the printed key at GitHub → kluck-v2 → Settings → **Deploy keys** → Add deploy key (read-only). Then:
 
 ```bash
-cd kluck-v2
-cp deploy/.env.production.example .env
-nano .env
+GIT_SSH_COMMAND="ssh -i ~/.ssh/kluck_deploy -o StrictHostKeyChecking=accept-new" \
+  git clone git@github.com:zambeelai/kluck-v2.git && cd kluck-v2 && \
+  git config core.sshCommand "ssh -i ~/.ssh/kluck_deploy" && bash deploy/install.sh
 ```
 
-Set at least the following:
-- `DOMAIN`, `ACME_EMAIL` and `CORS_ORIGINS`. Before DNS is ready, use `DOMAIN=:80` with `COOKIE_SECURE=false` and open `http://<ip>`.
-- `POSTGRES_PASSWORD`: generate one with `openssl rand -hex 24`.
-- Your provider keys, `MODEL` and `DIRECTOR_MODEL`.
-- `S3_BUCKET` and `AWS_REGION`, if you use S3.
+`install.sh` does the following:
+1. Sets up the server with `setup-server.sh`: Docker, 4 GB swap, the AWS CLI, a firewall, and a daily backup cron.
+2. Asks for the domain and the API keys. Keys are typed hidden.
+3. Writes `.env` (readable only by you; git ignores it) with a generated database password.
+4. Deploys.
 
-`.env` never leaves the server; git ignores it.
+## 3. Settings
+
+All settings are in `.env` on the server. `deploy/.env.production.example` documents each one. To change one, run `nano .env`, then `bash deploy/deploy.sh --no-pull`.
+
+To add a domain later:
+1. Point its A record at the server.
+2. In `.env`, set `DOMAIN=app.yourdomain.com`, `ACME_EMAIL=you@…`, `COOKIE_SECURE=true` and `CORS_ORIGINS=["https://app.yourdomain.com"]`.
+3. Redeploy.
 
 ## 4. Deploy and update
 
