@@ -1,0 +1,171 @@
+# Ad layout system: grid, element order, composition, prompt grammar, what scored best
+# From e-com-world's image specs (layout-first libraries). Placement blueprints, not text to paste.
+
+version: 3
+intent: paid_ads
+pairs_with: [product-shoot/references (shot styles), social-posts/references]
+
+# ----------------------------------------------------------------------------
+# 1. LAYOUT GRID  — the shared coordinate vocabulary every template references
+# ----------------------------------------------------------------------------
+layout_grid:
+  description: >
+    A 3x3 zone grid plus named bands and rails. Use zone ids to place elements.
+    All ads assume a mobile-first viewport; keep critical content out of the
+    outer safe margin so platform UI (captions, profile chrome) never clips it.
+  zones_3x3:
+    - top_left
+    - top_center
+    - top_right
+    - mid_left
+    - center        # strongest focal point; rule-of-thirds center is here
+    - mid_right
+    - bottom_left
+    - bottom_center
+    - bottom_right
+  bands:
+    top_band:       "full-width horizontal strip across the top ~18-25% (brand, eyebrow, offer flag)"
+    bottom_band:    "full-width horizontal strip across the bottom ~22-30% (headline + CTA)"
+    left_rail:      "vertical column down the left ~30-40% (text column beside product)"
+    right_rail:     "vertical column down the right ~30-40% (feature callouts)"
+    center_overlay: "boxed text/quote floated over the image center"
+  rule_of_thirds:
+    note: "place the product focal point or a face on a thirds intersection, not dead-center, unless the template is a symmetric hero."
+    intersections: [upper_left, upper_right, lower_left, lower_right]
+  mobile_thirds:
+    top_30:    "brand / eyebrow / offer flag"
+    middle_40: "product focal — largest visual mass, sharpest focus"
+    bottom_30: "headline + subhead + CTA"
+  safe_margins:
+    feed_1x1_4x5:    "keep text & logos within 6-8% of every edge"
+    story_reel_9x16: "top 14% and bottom 20% reserved for platform UI; keep text/CTA inside"
+  text_blocks_max:
+    feed:  3        # eyebrow/headline/CTA — more than this looks cluttered & off-model
+    story: 2
+  notes: >
+    GPT Image renders fewer, well-separated text blocks far more reliably than
+    many small ones. Group copy into the named bands rather than scattering it.
+
+# ----------------------------------------------------------------------------
+# 2. ELEMENT TAXONOMY  — the canonical parts, with default draw order (z_order)
+# ----------------------------------------------------------------------------
+element_taxonomy:
+  z_order_default:   # lowest = drawn first (back), highest = drawn last (front)
+    - {z: 0,  element: background,      note: "color field, gradient, set, or environment"}
+    - {z: 1,  element: model_or_person, note: "human subject / hands; optional"}
+    - {z: 2,  element: product,         note: "the hero SKU(s); always sharpest & highest contrast"}
+    - {z: 3,  element: decorative,      note: "shapes, tape, frames, props, shadows, swatches"}
+    - {z: 4,  element: callout_lines,   note: "feature annotation leaders pointing at the product"}
+    - {z: 5,  element: badges_or_stars, note: "rating stars, award/press badge, guarantee seal"}
+    - {z: 6,  element: offer_badge,     note: "discount flag / price tag / sale sticker"}
+    - {z: 7,  element: headline,        note: "the hook — largest type"}
+    - {z: 8,  element: subheading_body, note: "support copy / benefits / attribution"}
+    - {z: 9,  element: cta,             note: "button-styled chip or text"}
+    - {z: 10, element: logo,            note: "brand mark; small, a corner or the top band"}
+  element_specs:
+    background:
+      typical_zone: full_canvas
+      databank_prior: "solid color / plain / simple dominate (~55% of high scorers); clean negative space helps text legibility."
+    model_or_person:
+      typical_zone: [center, mid_right, mid_left]
+      note: "crop to rule-of-thirds; eyeline can lead toward the headline or product."
+    product:
+      typical_zone: [center, middle_40]
+      size_weight: dominant
+      note: "largest mass, sharpest focus, highest contrast vs background. Pass the REAL product image as reference."
+    headline:
+      typical_zone: [bottom_band, top_band, center_overlay]
+      size_weight: large
+      note: "one idea; wrap exact words in quotes in the prompt."
+    subheading_body:
+      typical_zone: [bottom_band, below_headline]
+      size_weight: small
+    cta:
+      typical_zone: [bottom_band, bottom_center, bottom_right]
+      style: "contrasting fill or outlined chip button."
+    offer_badge:
+      typical_zone: [top_right, top_left, center_overlay]
+      style: "burst, pill, or sticker; high contrast accent color."
+    badges_or_stars:
+      typical_zone: [under_headline, near_product, top_strip]
+      rule: "ratings/press/award must be REAL and substantiated."
+    logo:
+      typical_zone: [top_center, top_left, bottom_center]
+      size_weight: minimal
+
+# ----------------------------------------------------------------------------
+# 3. COMPOSITION PRINCIPLES  — apply to every template
+# ----------------------------------------------------------------------------
+composition_principles:
+  visual_hierarchy: "one dominant focal element (usually the product). Headline second, CTA third. Never two elements competing for first."
+  focal_path: "design a Z or F reading path: entry (brand/eyebrow, top) -> product (middle) -> headline -> CTA (bottom). State the path in the prompt."
+  contrast: "CTA and offer badge use the highest-contrast accent in the palette so they pop off the background."
+  negative_space: "protect a clean band for text. Ask for 'ample negative space' / 'clean uncluttered background' where copy will sit."
+  text_image_ratio:
+    finding: "databank shows MEDIUM text:image ratio correlates with the highest overall scores; product-only 'Low' ratio (pretty product, no message) clusters with the LOW scorers."
+    rule: "default to a medium ratio — a clear product PLUS one legible message + CTA. Avoid both text-walls and message-less product shots."
+  alignment: "left-align or center body copy consistently; don't mix. Keep all copy on a shared grid."
+  color_palette: "pull 2-3 colors from the product/brand; reserve one accent strictly for CTA + offer."
+  one_message: "each ad makes ONE claim. Extra benefits go in a short icon row or 3-item list, not prose."
+
+# ----------------------------------------------------------------------------
+# 4. PROMPT GRAMMAR  — how to translate a blueprint into a GPT Image prompt
+# ----------------------------------------------------------------------------
+prompt_grammar:
+  structure: >
+    [format & aspect] + [scene/background] + [product placement & shot recipe] +
+    [model if any] + [element-by-element placement with exact zones] +
+    [exact on-image text in quotes, per slot] + [color/lighting/mood] +
+    [negative space + legibility note] + [guardrails].
+  placement_language:
+    - "name the zone explicitly: 'in the lower third', 'top-left corner', 'right rail', 'centered on the upper-right thirds intersection'."
+    - "state size: 'large headline', 'small logo', 'oversized product filling the middle 40%'."
+    - "state draw order when elements overlap: 'the rating stars sit above the headline', 'badge overlaps the top-right corner of the product'."
+  text_rules:
+    - "wrap every on-image word in double quotes exactly as it should render."
+    - "limit to the template's text blocks max; group into bands."
+    - "specify font character in plain language (e.g. 'bold condensed sans', 'elegant high-contrast serif') — never a font file name."
+    - "for long quotes, paste the full verbatim string in quotes; do not paraphrase."
+  reference_images:
+    - "always pass the REAL product photo(s) as reference; the brand logo is the LAST reference image."
+    - "for model+product, reference both the product and (if used) a model/style reference."
+  guardrails:
+    - "NO fabricated proof: ratings, review counts, press logos, award/bestseller badges, and stats must be real & supplied; otherwise omit."
+    - "before/after & comparison: matched lighting, angle, distance; honest labels."
+    - "health/supplements: label fidelity exact; no disease/medical claims."
+    - "render to the native placement size; a feed crop underperforms in a 9:16 slot."
+
+# ----------------------------------------------------------------------------
+# 5. DATABANK STATS  — empirical priors from the 100-ad analysis bank
+# ----------------------------------------------------------------------------
+databank_stats:
+  sample: 100
+  scored_on: [clarity, visual_appeal, message_strength, overall]
+  background_type:
+    finding: "solid color / plain / simple dominate; busy/abstract backgrounds are rarer and score lower for clarity."
+    implication: "default to a clean solid or soft-gradient field behind any ad that carries text."
+  foreground_focus:
+    finding: "Product is the most common focal (~40%); Product+Model next; pure text/lifestyle least common."
+    implication: "lead with the product unless the archetype is testimonial/lifestyle/founder."
+  lighting_style:
+    finding: "Soft and Natural dominate; Studio next; Dramatic/Moody reserved for premium or athletic tones."
+  text_placement:
+    finding: "Top, Bottom, and Top-and-Bottom are the most common; Left rail and Center overlay common for testimonial/feature."
+    implication: "the bottom band (headline+CTA) and a top band (brand/offer) are the workhorse zones."
+  text_image_ratio:
+    finding: "Medium ratio = highest overall scores. Low (product-only) clusters at the bottom. High (text wall) only wins for editorial/listicle/comparison."
+  highest_scoring_patterns:
+    - "clean product hero + one benefit line + brand (Crocs, CIDER)."
+    - "offer hero with a single bold % and short urgency line (Halara, ForALimitedTimeOnly)."
+    - "social proof with REAL star count or press logo (8622 25,000+ reviews, VOGUE, Men's Health)."
+    - "problem->solution two-line hook over a clean product (Zbiotics, Jambys)."
+  lowest_scoring_patterns:
+    - "pretty product with a vague tagline and no clear message or CTA (WHOOP, POC, Example3)."
+    - "cluttered feature lists with weak hierarchy (894 Ultimate Leggings)."
+
+# ============================================================================
+# 6. TEMPLATES
+#   groups: A problem/solution & education | B social proof & trust |
+#           C offer & conversion | D product-forward | E lifestyle & brand |
+#           F structural / format-led | G occasion / seasonal
+# ============================================================================

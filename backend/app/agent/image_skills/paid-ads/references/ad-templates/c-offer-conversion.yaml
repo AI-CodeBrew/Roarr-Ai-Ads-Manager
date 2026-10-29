@@ -1,0 +1,196 @@
+# Ad templates, Group C — Offer & Conversion   (Bofu)
+# From e-com-world's image specs (layout-first libraries). Placement blueprints, not text to paste.
+
+templates:
+  # ==========================================================================
+  # GROUP C — OFFER & CONVERSION   (BOFU)
+  # ==========================================================================
+
+  - id: ad_discount_hero
+    name: Discount hero (big %)
+    archetype: offer_promo
+    funnel_stage: BOFU
+    objective: conversion
+    formats: [1x1, 4x5, 9x16]
+    text_image_ratio: medium
+    summary: >
+      One oversized discount figure dominates; product supports; short urgency
+      line + CTA. The single most common high-scoring offer layout.
+    layout_blueprint:
+      background: "solid brand or accent color; bold and clean."
+      elements:
+        - {element: offer_badge,    zone: center,       align: center, size_weight: dominant, z: 7}
+        - {element: product,        zone: bottom_center, align: center, size_weight: medium,   z: 2}
+        - {element: subheading_body, zone: top_band,    align: center, size_weight: small,    z: 8}
+        - {element: cta,            zone: bottom_band,   align: center, size_weight: medium,   z: 9}
+        - {element: logo,           zone: top_left,      align: left,   size_weight: minimal,  z: 10}
+      focal_path: "the % offer (center) -> urgency line -> product -> CTA."
+      negative_space: "the percentage owns the center; keep it uncrowded."
+    copy_slots:
+      offer: "the headline discount, e.g. 'UP TO 50% OFF'"
+      subheading_body: "urgency / qualifier, e.g. 'Last Chance to Get'"
+      cta: "Shop Now"
+    elements_present: [offer_badge, product, subheading, cta, logo]
+    shots: [product_on_seamless, product_in_context]
+    prompt_scaffold: >
+      "{aspect} sale ad on a solid {accent} background. Huge centered headline:
+      "{offer}" in bold condensed sans. Small urgency line top: "{subheading_body}".
+      The product lower-center, sharp. High-contrast CTA chip bottom: "{cta}".
+      Small logo top-left. Bold, urgent, legible; the % is the hero,."
+    category_fit:
+      best_for: [apparel_fashion, footwear, beauty_skincare, bags_leather, home_decor]
+      works_for: [electronics_gadgets, food, beverage, health_supplements, cosmetics_makeup]
+      avoid: [fragrance, jewelry_accessories]
+    model_tips: "one dominant number; don't stack multiple offers. CTA in the accent color."
+    notes: "Halara 'UP TO 50% OFF / Last Chance' scored 8; avoid for luxury categories."
+
+  - id: ad_offer_flag_corner
+    name: Corner offer flag over product
+    archetype: offer_promo
+    funnel_stage: BOFU
+    objective: conversion
+    formats: [1x1, 4x5]
+    text_image_ratio: medium
+    summary: >
+      Product stays the hero; a discount sticker/burst sits in a top corner;
+      CTA in the opposite bottom corner — diagonal balance.
+    layout_blueprint:
+      background: "studio or solid; product-forward."
+      elements:
+        - {element: product,      zone: center,      align: center, size_weight: dominant, z: 2}
+        - {element: offer_badge,  zone: top_right,   align: right,  size_weight: small,    z: 6}
+        - {element: cta,          zone: bottom_left, align: left,   size_weight: small,    z: 9}
+        - {element: logo,         zone: top_left,    align: left,   size_weight: minimal,  z: 10}
+      focal_path: "offer flag (top-right) -> product -> CTA (bottom-left), diagonal."
+      negative_space: "corners carry the badges; center stays product-clean."
+    copy_slots:
+      offer: "short offer, e.g. '50% OFF'"
+      cta: "Shop Now"
+    elements_present: [product, offer_badge, cta, logo]
+    shots: [product_on_seamless, three_quarter_hero]
+    prompt_scaffold: >
+      "{aspect} product ad, {background}. Product centered and sharp. A bold
+      {accent} discount burst in the top-right corner: "{offer}". A CTA chip in
+      the bottom-left: "{cta}". Small logo top-left. Diagonal balance, product
+      stays hero, high contrast badge,."
+    category_fit:
+      best_for: [apparel_fashion, footwear, beauty_skincare, cosmetics_makeup, bags_leather]
+      works_for: [home_decor, electronics_gadgets, food, beverage]
+      avoid: [fragrance, jewelry_accessories]
+    model_tips: "keep the badge a clean sticker shape; don't cover the product's key area."
+    notes: "Halara 'UP TO 50% OFF' top-right corner is a clean example."
+
+  - id: ad_price_tag_value
+    name: Price tag / bundle value
+    archetype: offer_promo
+    funnel_stage: BOFU
+    objective: conversion
+    formats: [1x1, 4x5]
+    text_image_ratio: medium
+    summary: >
+      Product or bundle with an explicit price/was-now and bundle label; value
+      math is the message.
+    layout_blueprint:
+      background: "clean solid; minimalist."
+      elements:
+        - {element: product,     zone: center,       align: center, size_weight: dominant, z: 2}
+        - {element: headline,    zone: top_band,     align: center, size_weight: medium,   z: 7}
+        - {element: price_tag,   zone: bottom_right, align: right,  size_weight: small,    z: 6}
+        - {element: benefit_icons, zone: right_rail, align: left,   size_weight: small,    z: 4}
+        - {element: cta,         zone: bottom_band,  align: center, size_weight: small,    z: 9}
+      focal_path: "headline -> product -> price/was-now -> CTA."
+      negative_space: "price tag isolated in a corner for emphasis."
+    copy_slots:
+      headline: "bundle name, e.g. '2-Pack Kit'"
+      price_tag: "'Price: $80, was $108'"
+      cta: "Shop Now"
+    elements_present: [product, headline, price_tag, benefit_icons, cta]
+    shots: [product_on_seamless, flat_lay, bundle_arrangement]
+    prompt_scaffold: >
+      "{aspect} value ad, clean solid background. The {product/bundle} centered,
+      sharp. Top headline: "{headline}". A price tag bottom-right: "{price_tag}"
+      with the old price struck through. A small column of benefit icons on the
+      right. CTA chip bottom-center: "{cta}". Minimalist, value-forward, legible,
+     ."
+    category_fit:
+      best_for: [apparel_fashion, food, beverage, home_decor, health_supplements]
+      works_for: [footwear, electronics_gadgets, beauty_skincare, bags_leather]
+      avoid: [fragrance, jewelry_accessories]
+    model_tips: "render the struck-through old price clearly; keep one price block."
+    notes: "BundleSave 'The AO Forever Tee 2-Pack / Price $80 was $108'."
+
+  - id: ad_urgency_scarcity
+    name: Urgency / scarcity device
+    archetype: offer_promo
+    funnel_stage: BOFU
+    objective: conversion
+    formats: [1x1, 4x5, 9x16]
+    text_image_ratio: medium
+    summary: >
+      A graphic urgency device (caution tape, 'Last Chance', 'Back In Stock',
+      countdown framing) wraps a product to force action.
+    layout_blueprint:
+      background: "patterned or solid; the device adds the tension."
+      elements:
+        - {element: decorative_device, zone: top_band,    align: center, size_weight: medium,   z: 3}
+        - {element: product,           zone: center,       align: center, size_weight: dominant, z: 2}
+        - {element: headline,          zone: top_center,   align: center, size_weight: large,    z: 7}
+        - {element: subheading_body,   zone: bottom_band,  align: center, size_weight: small,    z: 8}
+        - {element: logo,              zone: bottom_center, align: center, size_weight: minimal, z: 10}
+      focal_path: "urgency device + headline -> product -> qualifier -> logo."
+      negative_space: "device frames the top; product stays readable."
+    copy_slots:
+      headline: "the urgency word, e.g. 'CAUTION' / 'Back In Stock'"
+      subheading_body: "the reason, e.g. 'These boots sold out 10 times!'"
+    elements_present: [decorative_device, product, headline, subheading, logo]
+    shots: [product_on_seamless, three_quarter_hero]
+    prompt_scaffold: >
+      "{aspect} urgency ad. {product} centered, sharp. A {device, e.g. yellow-black
+      caution tape} across the top with large headline: "{headline}". Bottom
+      line: "{subheading_body}". Small logo bottom-center. Bold, attention-grabbing,
+      high contrast; only real scarcity claims,."
+    category_fit:
+      best_for: [footwear, apparel_fashion, electronics_gadgets, beauty_skincare]
+      works_for: [bags_leather, home_decor, food, beverage, health_supplements]
+      avoid: [fragrance, jewelry_accessories]
+    model_tips: "the device should not cover the product; keep the urgency line truthful."
+    notes: "870/8702 'CAUTION — These boots sold out 10 times!' both scored 8."
+
+  - id: ad_lead_gen_qualifier
+    name: Lead-gen qualifier / quiz
+    archetype: offer_promo
+    funnel_stage: BOFU
+    objective: lead_generation
+    formats: [1x1, 4x5, 9x16]
+    text_image_ratio: high
+    summary: >
+      Benefit claim + 'See if you qualify' framing with an icon row and a strong
+      CTA button-styled chip; common for health/finance/subscription.
+    layout_blueprint:
+      background: "soft gradient; calm, trustworthy."
+      elements:
+        - {element: headline,      zone: top_band,    align: left,   size_weight: large,    z: 7}
+        - {element: benefit_icons, zone: mid_left,    align: left,   size_weight: small,    z: 4}
+        - {element: product_or_visual, zone: mid_right, align: center, size_weight: medium, z: 2}
+        - {element: cta,           zone: bottom_band, align: left,   size_weight: medium,   z: 9}
+        - {element: logo,          zone: top_right,   align: right,  size_weight: minimal,  z: 10}
+      focal_path: "headline -> benefit icons -> visual -> CTA."
+      negative_space: "left text column kept clean; CTA isolated at bottom."
+    copy_slots:
+      headline: "the outcome claim"
+      subheading_body: "supportive line"
+      cta: "See if you qualify"
+    elements_present: [headline, benefit_icons, product_or_visual, cta, logo]
+    shots: [product_on_seamless, abstract_brand, lifestyle_context]
+    prompt_scaffold: >
+      "{aspect} lead-gen ad on a soft {gradient}. Left column, large headline:
+      "{headline}", with a small line below: "{subheading_body}" and a short
+      icon list. Supporting visual on the right. A prominent CTA chip bottom-left:
+      "{cta}". Logo top-right. Calm, credible, legible;; for health,
+      no disease claims."
+    category_fit:
+      best_for: [health_supplements, electronics_gadgets, beauty_skincare]
+      works_for: [home_decor, apparel_fashion, food, beverage]
+      avoid: [fragrance, jewelry_accessories]
+    model_tips: "the CTA chip is a graphic, not a real form/button; keep claims compliant."
+    notes: "Found 'Lose up to 15% of body weight / See if you qualify' scored 8."

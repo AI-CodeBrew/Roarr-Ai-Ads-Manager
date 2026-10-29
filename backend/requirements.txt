@@ -1,0 +1,31 @@
+# Agent harness
+deepagents==0.7.32
+langchain==1.4.7
+langgraph==1.2.17
+langchain-anthropic==1.7.6
+langchain-openai>=1.7,<2
+pillow>=11
+langchain-google-genai>=4.4.2,<5
+google-genai>=2.33  # Interactions API (Gemini Omni video)
+imageio-ffmpeg>=0.6  # bundled ffmpeg for joining video segments and reading frames
+langchain-deepseek>=1.1,<2
+langgraph-checkpoint-postgres>=3.0,<4
+
+# Web / data
+fastapi>=0.135,<1
+uvicorn[standard]>=0.35
+pydantic>=2.11,<3
+pydantic-settings>=2.10,<3
+email-validator>=2.2
+sqlalchemy[asyncio]>=2.0.40,<2.2
+asyncpg>=0.30
+alembic>=1.16
+psycopg[binary,pool]>=3.2
+redis[hiredis]>=5.2
+httpx>=0.28
+graphql-core>=3.2
+docker>=7.1
+boto3>=1.35
+
+# Security
+argon2-cffi>=25.1

@@ -1,0 +1,684 @@
+# Shot styles (42): how each frame is composed, lit and adapted per category
+# From e-com-world's image specs (layout-first libraries). Placement blueprints, not text to paste.
+
+shot_styles:
+
+  # --- FOUNDATION ------------------------------------------------------------
+  - id: packshot_white
+    name: White-background packshot
+    aka: [cutout, silhouette shot, e-comm standard, hero on white]
+    role: foundation
+    purpose: The clean catalog standard — product isolated on pure white for absolute clarity and marketplace compliance.
+    composition: Product centered, upright, straight-on or natural resting angle, generous even margins.
+    camera_lens: 85-100mm, f/8-f/11, deep focus, true proportions, zero distortion.
+    lighting: Bright, even, shadowless three-point / light-tent setup; clean soft contact shadow optional.
+    background: Pure seamless white (255).
+    styling: None — product only.
+    suggested_aspect: "1:1"
+    logo_in_frame: "no"
+    category_adaptations:
+      apparel_fashion: "Worn on a real model against pure white, framed neck-down so the camera position crops the face out of frame (never headless / never ghost-mannequin) — gives honest fit and dimension while staying a clean catalog frame."
+      jewelry_accessories: "Light tent to control specular glare; keep facets crisp."
+      electronics_gadgets: "Manage screen and bezel reflections; dark soft gradient acceptable if brand prefers."
+    notes: The non-negotiable first frame of nearly every shoot; absolute product + label fidelity.
+
+  - id: front_hero
+    name: Straight-on front hero
+    aka: [primary hero, face-on]
+    role: foundation
+    purpose: The definitive front-facing portrait of the product, branded face forward.
+    composition: Eye-level, dead-on front, product filling the frame with breathing room.
+    camera_lens: 85mm, f/8, flattering compression.
+    lighting: Soft key with gentle fill; controlled highlights to define form.
+    background: Neutral, tonal, or subtle gradient per brand.
+    styling: Minimal.
+    suggested_aspect: "4:5"
+    logo_in_frame: "default"
+    category_adaptations:
+      beauty_skincare: "Add a soft radiant glow and a single droplet/leaf accent if on-brand."
+      beverage: "Backlight to glow the liquid; show condensation for chilled drinks."
+    notes: The shot that becomes the primary thumbnail / ad hero.
+
+  - id: three_quarter_hero
+    name: Three-quarter hero
+    aka: [45-degree, hero angle]
+    role: angle
+    purpose: The most dimensional, premium-feeling angle — shows front plus a side plane.
+    composition: 30-45 degree rotation, slightly above or at eye level, dynamic stance.
+    camera_lens: 85mm, f/8.
+    lighting: Directional key for shape, soft fill to retain detail.
+    background: Neutral or brand color field.
+    styling: Optional riser/pedestal.
+    suggested_aspect: "4:5"
+    logo_in_frame: "default"
+    category_adaptations:
+      apparel_fashion: "Worn on a real model at a 30-45 degree turn (never ghost-mannequin / never headless); if a face is not wanted, frame the crop so the camera position cuts the face out, keeping shoulders-and-down."
+      footwear: "Profile-forward to show silhouette + toe; add a defined contact shadow."
+      bags_leather: "Reveal front + gusset to communicate volume and structure."
+    notes: Often the most-used hero across feed + PDP.
+
+  - id: back_view
+    name: Back view
+    aka: [rear, reverse]
+    role: angle
+    purpose: Completes the PDP angle set — shows the reverse, closures, back design, ingredients/label panel.
+    composition: Straight-on rear, matched framing to the front hero.
+    camera_lens: 85mm, f/8.
+    lighting: Match the front-hero setup for a consistent set.
+    background: Same as the set.
+    styling: Minimal.
+    suggested_aspect: "1:1"
+    logo_in_frame: "no"
+    category_adaptations:
+      apparel_fashion: "Show back cut, yoke, and any signature back detailing."
+      health_supplements: "Capture the supplement-facts / ingredients panel legibly (do not invent text)."
+    notes: Essential for PDP completeness; keep panel text faithful to reference.
+
+  - id: side_profile
+    name: Side profile
+    aka: [profile, edge view]
+    role: angle
+    purpose: Shows depth, thickness, and silhouette from the side.
+    composition: Pure 90-degree side, matched framing.
+    camera_lens: 85mm, f/8.
+    lighting: Consistent with the set.
+    background: Same as the set.
+    styling: Minimal.
+    suggested_aspect: "1:1"
+    logo_in_frame: "no"
+    category_adaptations:
+      electronics_gadgets: "Highlight thinness / ports along the edge."
+      food: "For packaging, show the side gusset / pack depth."
+    notes: Completes the angle trio (front / side / back).
+
+  - id: top_down_flat
+    name: Top-down / overhead
+    aka: [bird's eye, overhead]
+    role: angle
+    purpose: A clean overhead view — graphic, ideal for flat products and layout-driven shots.
+    composition: Camera directly above, product squared to frame.
+    camera_lens: ~50mm equivalent overhead, deep DOF.
+    lighting: Even, soft, shadow-controlled.
+    background: Clean or textured on-brand surface.
+    styling: Minimal (styled variant = flat_lay_styled).
+    suggested_aspect: "1:1"
+    logo_in_frame: "no"
+    notes: Strong for jewelry, accessories, food, stationery, palettes.
+
+  - id: spin_360_frame
+    name: 360 spin key frame
+    aka: [turntable frame, spin still]
+    role: foundation
+    purpose: A consistent, evenly lit frame designed to belong to a 360 rotation set.
+    composition: Centered, fixed framing so frames align across rotation.
+    camera_lens: 85mm, f/11, locked.
+    lighting: Bright multi-directional, shadowless for clean rotation.
+    background: Pure white.
+    styling: None.
+    suggested_aspect: "1:1"
+    logo_in_frame: "no"
+    notes: Use when the brief wants spin-ready stills; generate a few rotation steps as separate creatives.
+
+  # --- DETAIL ----------------------------------------------------------------
+  - id: macro_detail
+    name: Macro feature detail
+    aka: [close-up, hero detail]
+    role: detail
+    purpose: Extreme close-up on the single most premium or differentiating feature.
+    composition: Tight crop, diagonal flow, the feature filling the frame.
+    camera_lens: Macro / 100mm, f/4-f/5.6, shallow plane (or focus-stacked sharpness).
+    lighting: Raking side light to carve texture and edges.
+    background: Implied / softly blurred.
+    styling: None.
+    suggested_aspect: "4:5"
+    logo_in_frame: "no"
+    category_adaptations:
+      jewelry_accessories: "Focus-stack facets, prongs, hallmark; controlled specular highlights."
+      apparel_fashion: "Stitch, weave, hardware, embroidery."
+      beauty_skincare: "Cap thread, dropper tip, pump mechanism."
+    notes: Justifies quality + price; nearly every shoot needs at least one.
+
+  - id: texture_closeup
+    name: Texture / material close-up
+    aka: [material macro, surface]
+    role: detail
+    purpose: Communicates tactility and quality of the material or formula.
+    composition: Fills frame with surface; slight angle for dimension.
+    camera_lens: Macro, f/5.6.
+    lighting: Raking light for relief; backlight for translucency.
+    background: The material itself.
+    styling: For formulas, a fresh swatch/swirl/droplet.
+    suggested_aspect: "1:1"
+    logo_in_frame: "no"
+    category_adaptations:
+      beauty_skincare: "Cream swirl, serum droplet, gel smear showing viscosity."
+      food: "Crumb, glaze, melt, fresh-cut interior."
+      home_decor: "Weave, grain, glaze, knit."
+    notes: Powerful trust signal; pair with ingredient/quality claims.
+
+  - id: label_branding_closeup
+    name: Label / branding macro
+    aka: [logo detail, type detail]
+    role: detail
+    purpose: Hero the brand mark, typography, or label craft.
+    composition: Tight on the logo/label, true to the reference artwork.
+    camera_lens: Macro, f/5.6.
+    lighting: Soft directional to keep type legible and crisp.
+    background: Blurred product.
+    styling: None.
+    suggested_aspect: "1:1"
+    logo_in_frame: "default"
+    notes: Reproduce label text/marks exactly from the reference; do not invent copy.
+
+  - id: functional_detail
+    name: Functional / mechanism detail
+    aka: [closure, port, working part]
+    role: detail
+    purpose: Shows how the product works — closures, ports, seams, hinges, applicators.
+    composition: Tight on the working part, mid-action if useful.
+    camera_lens: Macro / 60-100mm, f/5.6.
+    lighting: Directional to define the mechanism.
+    background: Blur.
+    styling: Hands optional (see hands_interaction).
+    suggested_aspect: "4:5"
+    logo_in_frame: "no"
+    notes: Great PDP support for tech, bags, packaging, applicators.
+
+  # --- CONTEXT / USE ---------------------------------------------------------
+  - id: in_use_demo
+    name: In-use / demonstration
+    aka: [demo, action of use]
+    role: context
+    purpose: Shows the product doing its job, the benefit made visible.
+    composition: Product mid-use; environment relevant but secondary.
+    camera_lens: 35-50mm, f/2.8.
+    lighting: Natural or warm practical light.
+    background: Realistic use environment.
+    styling: Authentic context props; hands/persona as needed.
+    suggested_aspect: "4:5"
+    logo_in_frame: "no"
+    category_adaptations:
+      electronics_gadgets: "Device active on a desk/commute; plausible on-screen UI only."
+      beauty_skincare: "Application to realistic skin; honest, no over-claims."
+    notes: Converts by showing outcome; persona rules apply if a face shows.
+
+  - id: on_model
+    name: On-model / worn
+    aka: [worn, model shot]
+    role: context
+    purpose: Shows fit, scale, and styling on a person.
+    composition: Three-quarter or full body, or a worn crop (wrist/neck/feet).
+    camera_lens: 50-85mm, f/2.8.
+    lighting: Soft flattering key; daylight for lifestyle.
+    background: Studio sweep or real setting.
+    styling: Cohesive outfit; minimal competing accessories.
+    suggested_aspect: "4:5"
+    logo_in_frame: "no"
+    category_adaptations:
+      apparel_fashion: "Front / back / three-quarter worn views; honest fit; for richer fashion coverage use the dedicated ON-MODEL POSES & ANGLES shots (model_full_length, model_three_quarter_pose, model_back_pose, model_in_motion, model_seated, model_candid_gesture, worn_detail_crop); neutralize religious/cultural garment terms in any text prompt."
+      jewelry_accessories: "Worn crop conveys scale better than product-only."
+    notes: Persona = generic fictional local-market adult, described consistently; tasteful, non-sexual. Direct natural, action-oriented posing (a genuine reaction beats a frozen smile); keep the SAME model + world across the shoot (see ANCHOR in the master prompt).
+
+  # --- ON-MODEL POSES & ANGLES (fashion-forward worn coverage) ---------------
+  # A diverse worn set so a fashion shoot reads like a real lookbook, not one
+  # repeated stance. For apparel these carry the model + environment; pose
+  # direction should feel natural and market-appropriate (modest where relevant),
+  # and where a face is unwanted the CAMERA POSITION crops it (never headless).
+  - id: model_full_length
+    name: Full-length on-model hero
+    aka: [full body, standing hero, lookbook hero]
+    role: context
+    purpose: The core PDP standing shot — the whole garment worn head-to-toe so fit, length, and proportion read at a glance.
+    composition: Full-length standing in relaxed contrapposto (weight on one leg, the other softly bent) for an easy S-curve; front or a slight turn, generous headroom and floor.
+    camera_lens: 50-85mm, f/4, eye-level, true proportions.
+    lighting: Soft flattering key with gentle fill; clean studio or daylight.
+    background: Studio sweep or an on-brand setting.
+    styling: Cohesive outfit, minimal competing accessories; deliberate, natural hand/arm placement.
+    suggested_aspect: "2:3"
+    logo_in_frame: "no"
+    category_adaptations:
+      apparel_fashion: "The fashion ANCHOR: establish the model + environment here; honest fit, natural relaxed posture, tasteful and modest for the target market; if a face is unwanted, frame so the camera position cuts it (never headless)."
+      footwear: "Full standing look to place the shoe within a complete outfit."
+      bags_leather: "Carried/worn full-length to show the bag in proportion to the body."
+    notes: Strongest anchor candidate for a fashion shoot — the single source of truth for who the model is and the world they're in.
+
+  - id: model_three_quarter_pose
+    name: Three-quarter turn (worn)
+    aka: [45-degree pose, hips-angled turn]
+    role: context
+    purpose: The classic between-front-and-profile pose — the most flattering, dimensional worn angle.
+    composition: Hips turned ~45 degrees from camera, one foot placed behind the other, shoulders following; the weight shift creates shape and reveals the garment's side plane.
+    camera_lens: 50-85mm, f/2.8.
+    lighting: Directional key for shape, soft fill.
+    background: Match the anchor world.
+    styling: Natural hands (a hand to the hip or grazing the garment), confident relaxed demeanor.
+    suggested_aspect: "4:5"
+    logo_in_frame: "no"
+    category_adaptations:
+      apparel_fashion: "Show the seam line, drape, and how the cut moves around the body; keep it modest/tasteful for the market."
+    notes: Pair with the full-length for front + dimensional angles without repeating a flat front.
+
+  - id: model_back_pose
+    name: Back / over-the-shoulder (worn)
+    aka: [rear pose, worn back view]
+    role: context
+    purpose: Completes the worn angle set — shows back design, closures, drape, and how the garment falls behind.
+    composition: Model facing away or glancing over the shoulder; framing matched to the full-length.
+    camera_lens: 50-85mm, f/2.8.
+    lighting: Consistent with the set.
+    background: Match the anchor world.
+    styling: Back-of-garment detailing visible; relaxed stance.
+    suggested_aspect: "4:5"
+    logo_in_frame: "no"
+    category_adaptations:
+      apparel_fashion: "Capture yoke, back seams, drape, and signature back detailing; the face naturally turns away — never headless."
+    notes: The worn complement to back_view; conveys fit and movement from behind.
+
+  - id: model_in_motion
+    name: In-motion / walking
+    aka: [walking stride, mid-stride, twirl, movement]
+    role: context
+    purpose: Brings the garment to life — a confident stride or gentle spin shows drape, flow, and how the fabric actually moves.
+    composition: Mid-stride or mid-turn with fabric caught in motion; dynamic but balanced, the product still clearly readable.
+    camera_lens: 50-85mm, f/2.8 with a touch of motion energy (subtle — the product stays sharp).
+    lighting: Bright enough to freeze movement cleanly; daylight or strobe.
+    background: Match the anchor world, with a little room to move into.
+    styling: Natural walking posture, or a light graceful spin for flowy pieces.
+    suggested_aspect: "4:5"
+    logo_in_frame: "no"
+    category_adaptations:
+      apparel_fashion: "Flowy robes/dresses: a gentle spin or walk to show drape and flow; tailored pieces: a confident stride; modest and tasteful for the market."
+      footwear: "A natural walking stride to show the shoe in real use."
+    notes: Authenticity + energy; keep the product crisp despite the implied motion (no heavy blur on the garment).
+
+  - id: model_seated
+    name: Seated / relaxed
+    aka: [sitting pose, seated editorial]
+    role: context
+    purpose: An intimate, relaxed frame — shows how the garment sits, folds, and falls when seated, and adds editorial warmth.
+    composition: Model seated (chair, step, floor) with a slight torso twist or crossed legs for dynamic shape; an elbow or hand adds angularity.
+    camera_lens: 50-85mm, f/2.8.
+    lighting: Soft, warm; daylight feel.
+    background: Match the anchor world; a simple seat/prop.
+    styling: Natural drape across the lap/legs; calm, easy demeanor.
+    suggested_aspect: "4:5"
+    logo_in_frame: "no"
+    category_adaptations:
+      apparel_fashion: "Reveals fit and fabric behaviour when seated; keep posture modest and tasteful for the market."
+    notes: Adds variety and intimacy between standing hero frames.
+
+  - id: model_candid_gesture
+    name: Candid gesture / lifestyle moment
+    aka: [candid, relaxed turn, natural moment]
+    role: context
+    purpose: A genuine, unposed-feeling moment that builds trust — natural beats stiff for conversion.
+    composition: Relaxed candid action — a soft laugh, looking away, a hand in a pocket or adjusting a sleeve, a natural turn; product clearly worn.
+    camera_lens: 35-50mm, f/2.0, reportage feel.
+    lighting: Natural daylight, soft and warm.
+    background: Lived-in, on-brand setting.
+    styling: Authentic gesture and expression directed for a real reaction (not a frozen smile); hands-in-pocket / arms-crossed read well for structured pieces.
+    suggested_aspect: "4:5"
+    logo_in_frame: "no"
+    category_adaptations:
+      apparel_fashion: "Hands-in-pocket or arms-crossed flatters tailoring; an adjusting-sleeve or looking-away moment flatters flowy pieces; modest and tasteful for the market."
+    notes: The authenticity shot; varies expression/gesture while keeping the same model + world.
+
+  - id: worn_detail_crop
+    name: Worn detail crop
+    aka: [on-model detail, styling crop]
+    role: context
+    purpose: A worn close crop on a styled feature in context — neckline, cuff, sleeve, hem, belt, or layering — showing the detail as it sits on the body.
+    composition: Tight worn crop on the feature (the camera position keeps the face out of frame — never headless); the garment fills the frame.
+    camera_lens: 50-85mm, f/2.8.
+    lighting: Directional to define the feature; consistent with the set.
+    background: The garment itself / the anchor world, softly out of focus.
+    styling: Hands may interact with the feature (touching a cuff, a hand in a pocket).
+    suggested_aspect: "4:5"
+    logo_in_frame: "no"
+    category_adaptations:
+      apparel_fashion: "Neckline, sleeve, cuff, hem, embroidery, or layering shown worn and in context — complements the isolated macro_detail rather than repeating it."
+    notes: Worn, in-context counterpart to the isolated macro_detail; keeps the same model + world.
+
+  - id: lifestyle_environmental
+    name: Lifestyle / environmental
+    aka: [in context, real world]
+    role: context
+    purpose: Places the product in an aspirational real-world scene that sells a feeling.
+    composition: Product as anchor inside a styled environment; rule-of-thirds.
+    camera_lens: 35mm, f/2.0, reportage feel.
+    lighting: Natural daylight, golden-hour warmth.
+    background: Real or styled setting matching the audience.
+    styling: Authentic supporting props; subtle realism imperfections allowed.
+    suggested_aspect: "4:5"
+    logo_in_frame: "no"
+    category_adaptations:
+      home_decor: "Styled room vignette; warm window light."
+      beverage: "Occasion setting — cafe, beach, table; in-hand optional."
+    notes: Builds desire and brand world; keep the product readable.
+
+  - id: scale_reference
+    name: Scale / size reference
+    aka: [size shot, in-hand for scale]
+    role: context
+    purpose: Removes size uncertainty — the #1 cause of returns.
+    composition: Product beside a familiar reference (hand, common object) or worn.
+    camera_lens: 50mm, f/4.
+    lighting: Clean, honest.
+    background: Simple.
+    styling: A natural scale cue (hand, coin-free everyday object).
+    suggested_aspect: "1:1"
+    logo_in_frame: "no"
+    notes: Especially vital for jewelry, accessories, small tech, home items.
+
+  - id: hands_interaction
+    name: Hands interaction
+    aka: [in-hand, held]
+    role: context
+    purpose: Human touch and scale without a full model — hands holding/using the product.
+    composition: Hands framing the product, natural grip or action.
+    camera_lens: 50mm, f/2.8.
+    lighting: Soft, warm, natural.
+    background: Soft bokeh or surface.
+    styling: Realistic, well-groomed hands; correct finger count.
+    suggested_aspect: "4:5"
+    logo_in_frame: "no"
+    notes: Warmer than product-only, lighter than full on-model; render hands carefully.
+
+  # --- COMMERCE / RANGE ------------------------------------------------------
+  - id: group_range_family
+    name: Group / range family
+    aka: [family shot, lineup, collection]
+    role: commerce
+    purpose: Shows the full range or product family together for cross-sell and completeness.
+    composition: Organized lineup or cluster; clear hierarchy with a hero.
+    camera_lens: 85mm, f/8.
+    lighting: Even set lighting consistent across items.
+    background: Clean or tonal on-brand.
+    styling: Consistent spacing; cohesive color grade.
+    suggested_aspect: "1:1"
+    logo_in_frame: "default"
+    notes: Use real references for each variant; do not fabricate SKUs.
+
+  - id: colorway_grid
+    name: Colorway / variant lineup
+    aka: [color options, variants]
+    role: commerce
+    purpose: Displays available colors/variants at a glance.
+    composition: Repeated product in each colorway, aligned grid or row.
+    camera_lens: 85mm, f/8.
+    lighting: Even, color-accurate.
+    background: Clean white or tonal.
+    styling: Identical framing per variant.
+    suggested_aspect: "1:1"
+    logo_in_frame: "no"
+    category_adaptations:
+      cosmetics_makeup: "Pair with swatches for true shade payoff."
+      apparel_fashion: "On-model per colorway (face cropped out of frame if undesired) or a clean flat — never ghost-mannequin."
+    notes: Color fidelity is paramount; anchor to references.
+
+  - id: bundle_gift_set
+    name: Bundle / gift set
+    aka: [set, kit, gift]
+    role: commerce
+    purpose: Presents a bundle or giftable set with value/occasion appeal.
+    composition: Set arranged invitingly, optional gifting props.
+    camera_lens: 50-85mm, f/5.6.
+    lighting: Warm, inviting.
+    background: On-brand surface; seasonal cue optional.
+    styling: Ribbon, box, complementary items as fitting.
+    suggested_aspect: "4:5"
+    logo_in_frame: "default"
+    notes: Good for promotions, holidays, AOV-building.
+
+  - id: flat_lay_styled
+    name: Styled flat-lay
+    aka: [overhead styled, top-down scene]
+    role: commerce
+    purpose: An overhead styled arrangement telling a complete story in one frame.
+    composition: Top-down; product anchored with complementary props in a balanced layout.
+    camera_lens: Overhead, deep DOF.
+    lighting: Even soft overhead, slight directional for depth.
+    background: Textured on-brand surface.
+    styling: Props, ingredients, swatches, supporting items.
+    suggested_aspect: "1:1"
+    logo_in_frame: "no"
+    category_adaptations:
+      beauty_skincare: "Routine/regimen order with botanicals."
+      food: "Abundant table spread; ingredients around the hero."
+    notes: Brand-flexible storytelling; popular for social repurposing.
+
+  - id: knolling
+    name: Knolling
+    aka: [right-angle layout, organized flat-lay]
+    role: commerce
+    purpose: A precise, grid-aligned arrangement of the product and its parts/accessories.
+    composition: Top-down; every item parallel/perpendicular, tidy spacing.
+    camera_lens: Overhead, deep DOF.
+    lighting: Even, shadow-controlled.
+    background: Clean neutral.
+    styling: Components and accessories arranged with order.
+    suggested_aspect: "1:1"
+    logo_in_frame: "no"
+    notes: Strong for tech, kits, accessory sets, what's-in-the-box.
+
+  - id: exploded_components
+    name: Exploded view / components
+    aka: [breakdown, what's inside]
+    role: commerce
+    purpose: Separates the product into its components to show build, contents, or layers.
+    composition: Components arranged in logical order around or stacked from the hero.
+    camera_lens: 85mm, f/8 (or overhead).
+    lighting: Even, clean.
+    background: Neutral.
+    styling: Each part clearly separated.
+    suggested_aspect: "1:1"
+    logo_in_frame: "no"
+    category_adaptations:
+      electronics_gadgets: "Parts/accessories breakout."
+      beauty_skincare: "Layered ingredient/benefit conceptual breakdown."
+    notes: Educational; pairs well with later infographic callouts.
+
+  - id: packaging_shot
+    name: Packaging hero
+    aka: [box shot, pack hero]
+    role: commerce
+    purpose: Heroes the packaging/box as a branded object.
+    composition: Three-quarter pack with product beside or emerging.
+    camera_lens: 85mm, f/8.
+    lighting: Soft with controlled highlights on the box faces.
+    background: Neutral or brand color field.
+    styling: Product + pack together.
+    suggested_aspect: "4:5"
+    logo_in_frame: "yes"
+    notes: Reproduce packaging artwork exactly; brand logo naturally present.
+
+  - id: unboxing_moment
+    name: Unboxing / reveal
+    aka: [unbox, opening arrangement]
+    role: commerce
+    purpose: Captures the first-impression unboxing experience.
+    composition: Open box with product, tissue, inserts arranged invitingly.
+    camera_lens: 35-50mm, f/2.8, slightly overhead.
+    lighting: Warm, inviting natural light.
+    background: Surface with unboxing context.
+    styling: Tissue, cards, packing detail (no reveal-language for apparel).
+    suggested_aspect: "4:5"
+    logo_in_frame: "default"
+    notes: Premium perception; great for DTC and gifting.
+
+  # --- CREATIVE / BRAND ------------------------------------------------------
+  - id: color_block_hero
+    name: Color-block hero
+    aka: [color field, bold studio]
+    role: creative
+    purpose: Bold saturated color field with the product as a graphic focal point.
+    composition: Product floating or on a plinth; generous color negative space.
+    camera_lens: 85mm, f/8.
+    lighting: Crisp studio with a defined contact shadow.
+    background: Saturated brand color.
+    styling: Optional shadow play.
+    suggested_aspect: "4:5"
+    logo_in_frame: "default"
+    notes: Punchy, modern; leaves a clean zone for later text overlays.
+
+  - id: levitation_float
+    name: Levitation / floating
+    aka: [floating product, gravity-defying]
+    role: creative
+    purpose: Product appears to float — surreal, premium, highly shareable.
+    composition: Product suspended mid-frame, optional floating accents/ingredients.
+    camera_lens: 85mm, f/8, crisp.
+    lighting: Studio with a soft drop shadow grounding the float.
+    background: Gradient or color field.
+    styling: Orbiting elements (ingredients, splashes, components).
+    suggested_aspect: "4:5"
+    logo_in_frame: "default"
+    notes: Dynamic hero; keep product sharp and fidelity intact.
+
+  - id: reflection_play
+    name: Reflection
+    aka: [mirror, glass, water reflection]
+    role: creative
+    purpose: Adds luxury and dimension via a controlled reflection.
+    composition: Product on a reflective plane (black acrylic, glass, water) with a clean mirror image.
+    camera_lens: 85-100mm, f/8.
+    lighting: Controlled to keep both product and reflection clean.
+    background: Dark or tonal for drama.
+    styling: Minimal; let the reflection do the work.
+    suggested_aspect: "1:1"
+    logo_in_frame: "default"
+    category_adaptations:
+      fragrance: "Pair with caustics/light play for luxe perfume feel."
+      jewelry_accessories: "Mirror base doubles sparkle and perceived value."
+    notes: Elevates perceived value; avoid messy double-images.
+
+  - id: negative_space_minimal
+    name: Negative space / minimal
+    aka: [minimalist, editorial empty]
+    role: creative
+    purpose: Editorial minimalism — small product, vast clean space, calm sophistication.
+    composition: Product placed off-center with intentional empty space (great for later copy).
+    camera_lens: 85mm, f/8.
+    lighting: Soft, refined.
+    background: Clean tonal field.
+    styling: Almost none.
+    suggested_aspect: "4:5"
+    logo_in_frame: "no"
+    notes: Premium/quiet-luxury brands; reserves room for headline/CTA in downstream layouts.
+
+  - id: styled_still_life
+    name: Styled still life / set design
+    aka: [art-directed still, set scene]
+    role: creative
+    purpose: An art-directed still with intentional props, surfaces, and set design.
+    composition: Considered composition with the product as the clear hero among curated props.
+    camera_lens: 50-85mm, f/4-f/5.6.
+    lighting: Directional, mood-driven per brand.
+    background: Built set / surfaces (stone, fabric, paper).
+    styling: Props that reinforce the brand world and product story.
+    suggested_aspect: "4:5"
+    logo_in_frame: "no"
+    category_adaptations:
+      fragrance: "Scent-note ingredients as the set (florals, citrus, woods)."
+      food: "Ingredient/occasion set; freshness cues."
+    notes: The most brand-expressive shot; steer hard with the visual style guide.
+
+  - id: dramatic_moody
+    name: Dramatic / moody hero
+    aka: [chiaroscuro, low-key]
+    role: creative
+    purpose: High-contrast, low-key drama for premium, bold, or nocturnal brands.
+    composition: Product emerging from shadow, single strong light direction.
+    camera_lens: 85-100mm, f/8.
+    lighting: Chiaroscuro / hard accent with deep falloff.
+    background: Dark gradient or textured dark surface.
+    styling: Minimal; smoke/light beams optional.
+    suggested_aspect: "4:5"
+    logo_in_frame: "default"
+    notes: Powerful for fragrance, spirits-style, premium tech, luxe.
+
+  - id: action_motion
+    name: Action / motion moment
+    aka: [splash, pour, drip, snap]
+    role: creative
+    purpose: Freezes dynamic motion for sensory, thumb-stopping energy.
+    composition: Motion around/into the product (splash, pour, sprinkle, snap).
+    camera_lens: 100mm, high-speed freeze feel.
+    lighting: Hard light / backlight to freeze droplets and define motion.
+    background: Clean to isolate the action.
+    styling: The action element (liquid, powder, ingredient).
+    suggested_aspect: "4:5"
+    logo_in_frame: "no"
+    category_adaptations:
+      beverage: "Splash, pour, ice drop; backlight glow."
+      food: "Drizzle, melt, cheese pull, sprinkle."
+      beauty_skincare: "Cream dollop, serum drip, powder burst."
+    notes: Keep the product readable amid motion; best for food/beverage/beauty.
+
+  - id: ingredient_story
+    name: Ingredient story
+    aka: [what's inside, source ingredients]
+    role: creative
+    purpose: Connects the product to its hero ingredients/materials.
+    composition: Product surrounded by fresh source ingredients/materials, artfully placed.
+    camera_lens: 85mm, f/4.
+    lighting: Bright, fresh, naturalistic.
+    background: Light surface.
+    styling: Whole + cut ingredients tying to the formula/material.
+    suggested_aspect: "1:1"
+    logo_in_frame: "no"
+    category_adaptations:
+      health_supplements: "Botanicals + capsule/scoop; no medical/disease claims."
+      food: "Raw ingredients around the finished product."
+    notes: Quality + flavor/efficacy storytelling without unprovable claims.
+
+  - id: before_after
+    name: Before / after or comparison
+    aka: [comparison, result split]
+    role: creative
+    purpose: Demonstrates a result or contrast honestly.
+    composition: Clear divider; product/result vs baseline.
+    camera_lens: 50-85mm, f/5.6, matched framing on both sides.
+    lighting: Identical on both halves for fairness.
+    background: Consistent.
+    styling: Honest, non-deceptive.
+    suggested_aspect: "1:1"
+    logo_in_frame: "no"
+    notes: Compliance-sensitive; only truthful, supportable comparisons.
+
+  - id: seasonal_thematic
+    name: Seasonal / campaign theme
+    aka: [holiday, themed set]
+    role: creative
+    purpose: Dresses the product for a season, holiday, or campaign moment.
+    composition: Product hero within a tasteful themed set.
+    camera_lens: 50-85mm, f/4.
+    lighting: Mood matched to the season/campaign.
+    background: Themed set/color story.
+    styling: Seasonal props kept on-brand, not kitschy.
+    suggested_aspect: "4:5"
+    logo_in_frame: "default"
+    notes: Use for launches, holidays, sales; honor the visual style guide.
+
+  - id: infographic_base
+    name: Infographic-ready base
+    aka: [callout base, marketplace feature shot]
+    role: commerce
+    purpose: A clean, well-spaced product shot designed to receive feature callouts later (or rendered with concise quoted callouts).
+    composition: Product placed with deliberate empty zones for labels/leader lines.
+    camera_lens: 85mm, f/8.
+    lighting: Bright, even, clean.
+    background: White or light tonal.
+    styling: Minimal; clear margins around features.
+    suggested_aspect: "1:1"
+    logo_in_frame: "default"
+    notes: For Amazon/marketplace-style feature images; keep any text quoted, short, and true.
+
+# =============================================================================
+# CATEGORY PACKAGES — ordered coverage sequences (priority order)
+# =============================================================================
+# default_count: used when the input gives no count (always >= 4).
+# sequence: priority-ordered; take the first N when a lower count is requested.
+# hero: the single most important frame.
+# must_have: frames that should appear before creative extras if room allows.
+# =============================================================================

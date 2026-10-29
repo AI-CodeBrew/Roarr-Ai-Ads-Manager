@@ -1,0 +1,196 @@
+# Ad templates, Group B — Social Proof & Trust   (Mostly Mofu)
+# From e-com-world's image specs (layout-first libraries). Placement blueprints, not text to paste.
+
+templates:
+  # ==========================================================================
+  # GROUP B — SOCIAL PROOF & TRUST   (mostly MOFU)
+  # ==========================================================================
+
+  - id: ad_testimonial_quote_overlay
+    name: Customer testimonial quote overlay
+    archetype: testimonial_ugc
+    funnel_stage: MOFU
+    objective: consideration
+    formats: [1x1, 4x5, 9x16]
+    text_image_ratio: medium
+    summary: >
+      A real customer quote floated over or beside a clean product/use shot,
+      with star rating and attribution.
+    layout_blueprint:
+      background: "product-in-use or solid; keep one clean zone for the quote."
+      elements:
+        - {element: product_or_use,   zone: center,       align: center, size_weight: dominant, z: 2}
+        - {element: badges_or_stars,  zone: top_center,    align: center, size_weight: small,    z: 5}
+        - {element: testimonial_quote, zone: center_overlay, align: center, size_weight: medium,  z: 8}
+        - {element: attribution,      zone: bottom_center, align: center, size_weight: minimal,  z: 8}
+        - {element: cta,              zone: bottom_band,   align: center, size_weight: small,    z: 9}
+      focal_path: "stars -> quote -> product -> attribution -> CTA."
+      negative_space: "the quote sits on a clean band or softly dimmed area for contrast."
+    copy_slots:
+      testimonial_quote: "verbatim customer quote"
+      attribution: "name / 'Verified Buyer'"
+      cta: "Shop ..."
+    elements_present: [product, stars, testimonial_quote, attribution, cta]
+    shots: [product_in_use, lifestyle_context, product_on_seamless]
+    prompt_scaffold: >
+      "{aspect} testimonial ad. {product/use shot} as the base. A row of five
+      stars top-center. Centered quote in clean sans: "{testimonial_quote}",
+      attribution below in small caps: "{attribution}". Bottom band CTA chip:
+      "{cta}". Quote legible against a softly dimmed area; stars and review
+      must be real,."
+    category_fit:
+      best_for: [beauty_skincare, apparel_fashion, footwear, health_supplements]
+      works_for: [bags_leather, home_decor, electronics_gadgets, food, beverage]
+      avoid: [fragrance]
+    model_tips: "paste the quote verbatim in quotes; cap one quote per ad."
+    notes: "KesterBlack 'Kobi ★★★★★ / Verified Buyer' scored 7.6."
+
+  - id: ad_star_rating_proof
+    name: Star-count / review-count proof bar
+    archetype: social_proof
+    funnel_stage: MOFU
+    objective: consideration
+    formats: [1x1, 4x5]
+    text_image_ratio: medium
+    summary: >
+      Product hero with a bold real review count + star row as the headline-level
+      trust signal.
+    layout_blueprint:
+      background: "clean solid; product gets full focus."
+      elements:
+        - {element: product,        zone: center,       align: center, size_weight: dominant, z: 2}
+        - {element: badges_or_stars, zone: top_center,   align: center, size_weight: medium,   z: 5}
+        - {element: headline,       zone: top_band,      align: center, size_weight: large,    z: 7}
+        - {element: cta,            zone: bottom_band,   align: center, size_weight: small,    z: 9}
+        - {element: logo,           zone: top_left,      align: left,   size_weight: minimal,  z: 10}
+      focal_path: "review count + stars -> product -> CTA."
+      negative_space: "stars and count get their own clean strip above the product."
+    copy_slots:
+      headline: "benefit or product name"
+      proof: "real review count, e.g. '25,000+ 5-Star Reviews'"
+      cta: "Shop Now"
+    elements_present: [product, stars, proof, headline, cta, logo]
+    shots: [product_on_seamless, three_quarter_hero, product_in_context]
+    prompt_scaffold: >
+      "{aspect} social-proof ad on a clean {background}. {product} centered and
+      sharp. Top strip: five gold stars and the text "{proof}". Large headline
+      band: "{headline}". Bottom CTA chip: "{cta}". Small logo top-left.
+      The review number is the hero stat; use only the real, supplied figure.
+      Legible, high contrast,."
+    category_fit:
+      best_for: [footwear, apparel_fashion, bags_leather, health_supplements, electronics_gadgets]
+      works_for: [beauty_skincare, home_decor, food, beverage]
+      avoid: [fragrance, jewelry_accessories]
+    model_tips: "make the number large; keep stars on one row. Never invent the count."
+    notes: "8622 '25,000+ 5-Star Reviews' scored 8.5; only use supplied real numbers."
+
+  - id: ad_press_editorial_endorsement
+    name: Press / editorial endorsement
+    archetype: social_proof
+    funnel_stage: MOFU
+    objective: consideration
+    formats: [1x1, 4x5]
+    text_image_ratio: medium
+    summary: >
+      A pull-quote styled like an editorial review, attributed to a real outlet
+      logo (VOGUE, Men's Health), over a premium product/model shot.
+    layout_blueprint:
+      background: "neutral editorial; soft, premium."
+      elements:
+        - {element: product_or_model, zone: center,       align: center, size_weight: dominant, z: 2}
+        - {element: testimonial_quote, zone: top_band,    align: center, size_weight: medium,   z: 8}
+        - {element: press_logo,       zone: bottom_center, align: center, size_weight: small,   z: 5}
+        - {element: brand_logo,       zone: top_left,     align: left,   size_weight: minimal,  z: 10}
+      focal_path: "pull-quote -> product/model -> press logo -> brand."
+      negative_space: "quote in a clean top band; press logo isolated below."
+    copy_slots:
+      testimonial_quote: "the editorial pull-quote, verbatim"
+      press_logo: "the real outlet name"
+    elements_present: [product, testimonial_quote, press_logo, brand_logo]
+    shots: [editorial_hero, model_three_quarter, product_on_seamless]
+    prompt_scaffold: >
+      "{aspect} editorial-endorsement ad, neutral premium background, soft light.
+      {product/model} centered. Top band, centered elegant serif pull-quote:
+      "{testimonial_quote}". Below the product, the real press logo
+      "{press_logo}" in small caps. Brand logo top-left. Refined, trustworthy,
+      generous margins; use the real outlet only, no fabricated press,."
+    category_fit:
+      best_for: [apparel_fashion, beauty_skincare, fragrance, jewelry_accessories, bags_leather]
+      works_for: [footwear, health_supplements, home_decor, electronics_gadgets]
+      avoid: [food]
+    model_tips: "set the quote in a serif for editorial tone; the press logo must be real."
+    notes: "Girlfriend Collective / VOGUE banner scored 8.5; Musclegun 'Men's Health' 8."
+
+  - id: ad_celebrity_endorsement
+    name: Celebrity / athlete endorsement
+    archetype: social_proof
+    funnel_stage: MOFU
+    objective: consideration
+    formats: [1x1, 4x5, 9x16]
+    text_image_ratio: low
+    summary: >
+      Named public figure wearing/holding the product; headline references the
+      endorsement. Model occupies the focal third, product clearly visible.
+    layout_blueprint:
+      background: "studio or solid; the person is the scene."
+      elements:
+        - {element: model_or_person, zone: center,     align: center, size_weight: dominant, z: 1}
+        - {element: product,         zone: center,     align: center, size_weight: medium,   z: 2}
+        - {element: headline,        zone: top_band,   align: center, size_weight: large,    z: 7}
+        - {element: brand_logo,      zone: top_center, align: center, size_weight: minimal,  z: 10}
+        - {element: cta,             zone: bottom_band, align: center, size_weight: small,   z: 9}
+      focal_path: "brand -> headline -> person+product -> CTA."
+      negative_space: "headline band above the figure's head kept clean."
+    copy_slots:
+      headline: "endorsement hook"
+      cta: "Shop / Learn More"
+    elements_present: [model, product, headline, brand_logo, cta]
+    shots: [model_three_quarter, celebrity_portrait, product_in_use]
+    prompt_scaffold: >
+      "{aspect} endorsement ad. The named talent {centered/thirds}, wearing/using
+      {product} which is clearly visible and sharp. Top band, large headline:
+      "{headline}". Brand logo top-center. Bottom CTA chip: "{cta}". Studio
+      or solid background, soft lighting, aspirational. Only depict real, licensed
+      talent imagery;."
+    category_fit:
+      best_for: [apparel_fashion, footwear, jewelry_accessories, beauty_skincare]
+      works_for: [fragrance, bags_leather, electronics_gadgets, health_supplements]
+      avoid: [food, home_decor]
+    model_tips: "keep the product unobstructed by the person's pose; one short headline."
+    notes: "requires licensed talent imagery as reference; never fabricate a celebrity likeness."
+
+  - id: ad_ugc_native_social
+    name: UGC / native social screenshot style
+    archetype: testimonial_ugc
+    funnel_stage: TOFU
+    objective: awareness
+    formats: [1x1, 4x5, 9x16]
+    text_image_ratio: medium
+    summary: >
+      Feels like organic content — a tweet/caption/search-bar framing over a
+      candid product shot. Blends into the feed.
+    layout_blueprint:
+      background: "candid lifestyle or plain; styled like a post, not a polished ad."
+      elements:
+        - {element: ugc_text_block, zone: top_band,    align: left,   size_weight: medium,   z: 8}
+        - {element: product,        zone: center,       align: center, size_weight: dominant, z: 2}
+        - {element: avatar_handle,  zone: top_left,     align: left,   size_weight: minimal,  z: 8}
+      focal_path: "handle/caption -> product -> (implied) engagement."
+      negative_space: "the 'post text' gets a clean top band; product fills below."
+    copy_slots:
+      ugc_text_block: "the casual caption / tweet / search query"
+      avatar_handle: "username (fictional or owned account)"
+    elements_present: [ugc_text, product, avatar_handle]
+    shots: [candid_ugc, phone_pov, product_in_use]
+    prompt_scaffold: >
+      "{aspect} native-social-style ad. Candid {product} shot, slightly imperfect,
+      feed-native. Top, a casual caption in plain UI text: "{ugc_text_block}",
+      with a small round avatar and handle "{avatar_handle}" top-left. Relaxed,
+      authentic, low-gloss. Do NOT render real platform chrome or fake engagement
+      counts; keep it generic and clearly an ad-safe stylization."
+    category_fit:
+      best_for: [apparel_fashion, beauty_skincare, footwear, food, beverage]
+      works_for: [health_supplements, bags_leather, home_decor, electronics_gadgets]
+      avoid: [jewelry_accessories, fragrance]
+    model_tips: "avoid replicating a real platform's exact UI; stylize the caption so it isn't deceptive."
+    notes: "birddogs 'best men's shorts' search-bar framing; keep counts/engagement out."

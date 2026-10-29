@@ -1,0 +1,182 @@
+# Ad templates, Group D — Product-Forward   (Tofu/Mofu; Product Is The Message)
+# From e-com-world's image specs (layout-first libraries). Placement blueprints, not text to paste.
+
+templates:
+  # ==========================================================================
+  # GROUP D — PRODUCT-FORWARD   (TOFU/MOFU; product is the message)
+  # ==========================================================================
+
+  - id: ad_clean_product_hero
+    name: Clean product hero + tagline
+    archetype: product_hero
+    funnel_stage: TOFU
+    objective: awareness
+    formats: [1x1, 4x5, 9x16]
+    text_image_ratio: low
+    summary: >
+      Single product, centered, on a clean field; one short tagline and brand.
+      The minimalist workhorse — but only scores high when the tagline says
+      something (avoid message-less versions).
+    layout_blueprint:
+      background: "solid or abstract minimalist field; one accent."
+      elements:
+        - {element: product,    zone: center,        align: center, size_weight: dominant, z: 2}
+        - {element: headline,   zone: bottom_band,   align: center, size_weight: medium,   z: 7}
+        - {element: logo,       zone: top_center,    align: center, size_weight: minimal,  z: 10}
+      focal_path: "logo -> product -> tagline."
+      negative_space: "maximal; product floats in clean space."
+    copy_slots:
+      headline: "one evocative benefit line"
+    elements_present: [product, headline, logo]
+    shots: [product_on_seamless, hero_pedestal, three_quarter_hero]
+    prompt_scaffold: >
+      "{aspect} minimalist product hero. {product} centered on a clean {color}
+      field, sharp, premium lighting, lots of negative space. Small logo top-center.
+      One short tagline bottom-center: "{headline}". Elegant, uncluttered,
+      high legibility,."
+    category_fit:
+      best_for: [footwear, beauty_skincare, cosmetics_makeup, fragrance, jewelry_accessories, electronics_gadgets]
+      works_for: [apparel_fashion, bags_leather, home_decor, beverage, food]
+      avoid: []
+    model_tips: "give the tagline a real benefit; databank shows blank/vague taglines tank the score."
+    notes: "Crocs 'FEELS LIKE NOTHING AT ALL' = 7; message-less heroes (Example3) scored 3.5."
+
+  - id: ad_product_collection_grid
+    name: Product collection / multi-SKU grid
+    archetype: product_hero
+    funnel_stage: TOFU
+    objective: awareness
+    formats: [1x1, 4x5]
+    text_image_ratio: medium
+    summary: >
+      Several SKUs arranged in a clean grid or row, each labeled, under one
+      collection headline.
+    layout_blueprint:
+      background: "plain white/solid; even spacing between items."
+      elements:
+        - {element: headline,      zone: top_band,    align: center, size_weight: large,    z: 7}
+        - {element: product_grid,  zone: center,       align: center, size_weight: dominant, z: 2}
+        - {element: item_labels,   zone: under_each_item, align: center, size_weight: small, z: 8}
+        - {element: logo,          zone: bottom_center, align: center, size_weight: minimal, z: 10}
+      focal_path: "collection headline -> scan items left-to-right -> labels -> logo."
+      negative_space: "equal padding around each SKU; aligned baseline for labels."
+    copy_slots:
+      headline: "collection name, e.g. 'WESTERN NIGHTS'"
+      item_labels: "short name per SKU"
+    elements_present: [headline, product_grid, item_labels, logo]
+    shots: [flat_lay, product_on_seamless, ghost_mannequin]
+    prompt_scaffold: >
+      "{aspect} collection ad on plain {background}. {n} products in an even grid/row,
+      equally spaced and sharp. Each with a small centered label below:
+      "{label_1}", "{label_2}", "{label_3}". Large collection headline top:
+      "{headline}". Small logo bottom-center. Tidy alignment, consistent lighting,
+      legible labels,."
+    category_fit:
+      best_for: [apparel_fashion, footwear, cosmetics_makeup, jewelry_accessories, food]
+      works_for: [beauty_skincare, bags_leather, home_decor, beverage, electronics_gadgets]
+      avoid: [fragrance]
+    model_tips: "specify exact item count and equal spacing; align labels on one baseline."
+    notes: "809 'WESTERN NIGHTS' denim collection scored 7."
+
+  - id: ad_macro_texture_detail
+    name: Macro texture / material detail
+    archetype: product_hero
+    funnel_stage: MOFU
+    objective: consideration
+    formats: [1x1, 4x5, 9x16]
+    text_image_ratio: low
+    summary: >
+      Extreme close-up on material/finish to sell quality; one quality claim.
+    layout_blueprint:
+      background: "the texture fills the frame; product IS the background."
+      elements:
+        - {element: product_macro, zone: full_canvas, align: center, size_weight: dominant, z: 2}
+        - {element: headline,      zone: bottom_band, align: left,   size_weight: medium,   z: 7}
+        - {element: logo,          zone: top_left,    align: left,   size_weight: minimal,  z: 10}
+      focal_path: "texture -> quality claim -> logo."
+      negative_space: "a soft-blur corner holds the text for legibility."
+    copy_slots:
+      headline: "the material/quality claim"
+    elements_present: [product_macro, headline, logo]
+    shots: [detail_macro, fabric_macro, finish_closeup]
+    prompt_scaffold: >
+      "{aspect} macro ad. Extreme close-up of {material/finish}, filling the frame,
+      crisp tactile detail, soft directional light. Bottom-left, a short claim in
+      clean sans over a slightly blurred area: "{headline}". Small logo top-left.
+      Tactile, premium, legible,."
+    category_fit:
+      best_for: [apparel_fashion, bags_leather, beauty_skincare, jewelry_accessories, food]
+      works_for: [footwear, home_decor, cosmetics_makeup, beverage]
+      avoid: [electronics_gadgets]
+    model_tips: "ensure a low-detail area exists for the text, or add a subtle scrim."
+    notes: "TenThousand 'Performance Meets Comfort' over textured fabric scored 8."
+
+  - id: ad_in_use_demo
+    name: Product-in-use demo
+    archetype: product_demo
+    funnel_stage: TOFU
+    objective: awareness
+    formats: [1x1, 4x5, 9x16]
+    text_image_ratio: low
+    summary: >
+      Product shown actively used by hands/person in real context; benefit line
+      describes what's happening.
+    layout_blueprint:
+      background: "real environment / lifestyle."
+      elements:
+        - {element: model_or_hands, zone: center,     align: center, size_weight: dominant, z: 1}
+        - {element: product,        zone: center,     align: center, size_weight: medium,   z: 2}
+        - {element: headline,       zone: bottom_band, align: center, size_weight: medium,  z: 7}
+        - {element: logo,           zone: top_left,   align: left,   size_weight: minimal,  z: 10}
+      focal_path: "action -> product -> benefit line -> logo."
+      negative_space: "bottom band kept clean for the line."
+    copy_slots:
+      headline: "what the use enables (<=8 words)"
+    elements_present: [model_or_hands, product, headline, logo]
+    shots: [product_in_use, lifestyle_context, action_moment]
+    prompt_scaffold: >
+      "{aspect} in-use demo. {person/hands} actively using {product} in {context},
+      candid and natural, soft light. Bottom band, centered benefit line:
+      "{headline}". Small logo top-left. Authentic, the product clearly visible
+      and sharp,."
+    category_fit:
+      best_for: [electronics_gadgets, beauty_skincare, food, beverage, home_decor, health_supplements]
+      works_for: [footwear, apparel_fashion, bags_leather, cosmetics_makeup]
+      avoid: [jewelry_accessories, fragrance]
+    model_tips: "keep the product unobstructed by the hands; one benefit line only."
+    notes: "WHOOP scored low (4) because the use was unclear — make the action legible."
+
+  - id: ad_color_variant_swatches
+    name: Color/variant swatch reveal
+    archetype: product_hero
+    funnel_stage: MOFU
+    objective: consideration
+    formats: [1x1, 4x5]
+    text_image_ratio: low
+    summary: >
+      One product plus a row of color/variant swatches signaling range; 'New
+      Colors' style.
+    layout_blueprint:
+      background: "clean solid; product hero with a swatch strip."
+      elements:
+        - {element: product,       zone: center,       align: center, size_weight: dominant, z: 2}
+        - {element: color_swatches, zone: bottom_band, align: center, size_weight: small,    z: 3}
+        - {element: headline,      zone: top_band,     align: center, size_weight: medium,   z: 7}
+        - {element: logo,          zone: top_left,     align: left,   size_weight: minimal,  z: 10}
+      focal_path: "headline -> product -> swatch range -> logo."
+      negative_space: "swatch strip sits in a clean bottom band."
+    copy_slots:
+      headline: "'New Colors' / 'Introducing'"
+    elements_present: [product, color_swatches, headline, logo]
+    shots: [product_on_seamless, three_quarter_hero]
+    prompt_scaffold: >
+      "{aspect} variant ad, clean {background}. {product} centered and sharp. A
+      neat row of {n} round color swatches along the bottom matching real variant
+      colors. Top headline: "{headline}". Small logo top-left. Crisp, modern,
+      swatches evenly spaced,."
+    category_fit:
+      best_for: [apparel_fashion, footwear, cosmetics_makeup, bags_leather, electronics_gadgets]
+      works_for: [beauty_skincare, home_decor, jewelry_accessories]
+      avoid: [food, beverage, fragrance]
+    model_tips: "swatch colors must match real SKUs; keep the strip to one row."
+    notes: "Cuts 'INTRODUCING' with color swatches scored 7.5."

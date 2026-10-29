@@ -1,0 +1,15 @@
+# The only thing sandbox containers can reach: the backend's data proxy.
+server {
+    listen 8080;
+    client_max_body_size 1m;
+
+    location /api/sandbox/ {
+        proxy_pass http://${KLUCK_BACKEND};
+        proxy_set_header Host $host;
+        proxy_read_timeout 180s;
+    }
+
+    location / {
+        return 403;
+    }
+}

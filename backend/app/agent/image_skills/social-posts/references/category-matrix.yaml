@@ -1,0 +1,144 @@
+# Which post and story templates suit each category, and how to choose
+# From e-com-world's image specs (layout-first libraries). Placement blueprints, not text to paste.
+
+category_matrix:
+
+  apparel_fashion:
+    shots_ranked: [apparel_on_model_editorial, apparel_lifestyle_street, apparel_flat_lay_styled, apparel_detail_fabric, apparel_ghost_mannequin]
+    post_templates: [post_on_model, post_lifestyle_hero_caption_band, post_editorial_full_bleed, post_styled_flat_lay, post_detail_macro]
+    story_templates: [story_reel_hook_cover, story_carousel_swipe, story_poll_frame, story_link_aspirational, story_countdown_frame, story_add_yours_frame, story_reveal_frame]
+    ad_archetypes: [ad_lifestyle_aspirational, ad_on_model_hero, ad_offer_flag_corner, ad_ugc_testimonial]
+    hero_objective: identity_and_fit
+    notes: Lead on-model + editorial; fabric/fit detail closes. Polls drive style debates; countdowns power drops.
+
+  footwear:
+    shots_ranked: [footwear_hero_3q, footwear_on_foot_lifestyle, footwear_detail_sole_stitch, footwear_floating_pair, footwear_flat_lay_pair]
+    post_templates: [post_on_model, post_clean_product_showcase, post_action_moment, post_detail_macro, post_color_block_float]
+    story_templates: [story_reel_hook_cover, story_link_frame, story_poll_frame, story_countdown_frame, story_carousel_swipe, story_reveal_frame, story_reminder_frame]
+    ad_archetypes: [ad_hero_packshot, ad_on_model_hero, ad_feature_callout, ad_offer_flag_corner]
+    hero_objective: desire_and_drop
+    notes: 3/4 hero is the workhorse; on-foot lifestyle for context. Drops thrive on countdowns + link frames.
+
+  beauty_skincare:
+    shots_ranked: [skincare_texture_macro, skincare_hero_pack, skincare_ingredient_flat_lay, skincare_on_skin_application, skincare_bathroom_scene]
+    post_templates: [post_ingredient_scene, post_detail_macro, post_clean_product_showcase, post_ugc_social_proof, post_scene_vignette]
+    story_templates: [story_slider_frame, story_quiz_frame, story_question_frame, story_link_frame, story_safe_zone_center, story_rating_frame, story_reveal_frame]
+    ad_archetypes: [ad_ingredient_proof, ad_before_after, ad_feature_callout, ad_ugc_testimonial]
+    hero_objective: efficacy_and_trust
+    notes: Texture macro + ingredient story build credibility. Sliders for "how good does this feel"; quizzes teach actives.
+
+  cosmetics_makeup:
+    shots_ranked: [makeup_swatch_arm, makeup_on_model_closeup, makeup_hero_pack, makeup_color_story_flat_lay, makeup_texture_macro]
+    post_templates: [post_detail_macro, post_color_block_float, post_on_model, post_styled_flat_lay, post_ugc_social_proof]
+    story_templates: [story_slider_frame, story_poll_frame, story_quiz_frame, story_reel_hook_cover, story_link_frame]
+    ad_archetypes: [ad_swatch_proof, ad_on_model_hero, ad_offer_flag_corner, ad_ugc_testimonial]
+    hero_objective: shade_and_payoff
+    notes: Swatches + on-face payoff sell color. Polls for shade choices; sliders for finish satisfaction.
+
+  fragrance:
+    shots_ranked: [fragrance_hero_dramatic, fragrance_mood_scene, fragrance_bottle_macro, fragrance_ingredient_still, fragrance_on_model_editorial]
+    post_templates: [post_editorial_full_bleed, post_clean_product_showcase, post_scene_vignette, post_color_block_float, post_detail_macro]
+    story_templates: [story_link_aspirational, story_reel_hook_cover, story_countdown_frame, story_safe_zone_center, story_question_frame]
+    ad_archetypes: [ad_lifestyle_aspirational, ad_hero_packshot, ad_offer_flag_corner]
+    hero_objective: mood_and_identity
+    notes: Sells a feeling, not features. Aspirational link + editorial lead; avoid busy UI-heavy frames.
+
+  jewelry_accessories:
+    shots_ranked: [jewelry_macro_sparkle, jewelry_on_model_closeup, jewelry_hero_pedestal, jewelry_flat_lay_styled, jewelry_lifestyle_detail]
+    post_templates: [post_detail_macro, post_clean_product_showcase, post_color_block_float, post_on_model, post_styled_flat_lay]
+    story_templates: [story_reel_hook_cover, story_link_aspirational, story_safe_zone_center, story_countdown_frame, story_carousel_swipe]
+    ad_archetypes: [ad_hero_packshot, ad_lifestyle_aspirational, ad_offer_flag_corner]
+    hero_objective: craft_and_aspiration
+    notes: Macro sparkle + on-model scale. Keep frames minimal; avoid poll/quiz clutter over fine detail.
+
+  bags_leather:
+    shots_ranked: [bag_hero_3q, bag_on_model_lifestyle, bag_detail_hardware, bag_interior_flat_lay, bag_floating_studio]
+    post_templates: [post_clean_product_showcase, post_on_model, post_detail_macro, post_editorial_full_bleed, post_color_block_float]
+    story_templates: [story_reel_hook_cover, story_link_frame, story_link_aspirational, story_carousel_swipe, story_countdown_frame]
+    ad_archetypes: [ad_hero_packshot, ad_lifestyle_aspirational, ad_feature_callout, ad_offer_flag_corner]
+    hero_objective: craft_and_status
+    notes: Hardware/leather detail proves quality; on-model gives scale. Carousels for "what fits inside".
+
+  food:
+    shots_ranked: [food_action_moment, food_hero_styled, food_ingredient_flat_lay, food_texture_macro, food_table_scene]
+    post_templates: [post_action_moment, post_ingredient_scene, post_scene_vignette, post_styled_flat_lay, post_detail_macro]
+    story_templates: [story_slider_frame, story_poll_frame, story_quiz_frame, story_reel_hook_cover, story_link_frame, story_rating_frame, story_reaction_frame, story_add_yours_frame]
+    ad_archetypes: [ad_ingredient_proof, ad_lifestyle_aspirational, ad_offer_flag_corner, ad_ugc_testimonial]
+    hero_objective: appetite_and_craving
+    notes: Action/pour/drizzle drives appetite. Sliders for "how good does this look"; polls for flavor battles.
+
+  beverage:
+    shots_ranked: [beverage_hero_condensation, beverage_pour_action, beverage_lifestyle_hand, beverage_ingredient_still, beverage_flat_lay_lineup]
+    post_templates: [post_action_moment, post_clean_product_showcase, post_color_block_float, post_scene_vignette, post_brand_bar_grid]
+    story_templates: [story_slider_frame, story_poll_frame, story_reel_hook_cover, story_link_frame, story_countdown_frame]
+    ad_archetypes: [ad_hero_packshot, ad_ingredient_proof, ad_offer_flag_corner, ad_lifestyle_aspirational]
+    hero_objective: refreshment_and_craving
+    notes: Condensation + pour = thirst. Color-block floats for flavor lineups; polls for flavor face-offs.
+
+  health_supplements:
+    shots_ranked: [supplement_hero_pack, supplement_ingredient_flat_lay, supplement_routine_scene, supplement_macro_detail, supplement_lifestyle_hand]
+    post_templates: [post_ingredient_scene, post_clean_product_showcase, post_bento_grid, post_detail_macro, post_ugc_social_proof]
+    story_templates: [story_quiz_frame, story_question_frame, story_safe_zone_center, story_link_frame, story_carousel_swipe, story_rating_frame]
+    ad_archetypes: [ad_ingredient_proof, ad_feature_callout, ad_benefit_bento, ad_ugc_testimonial]
+    hero_objective: trust_and_education
+    notes: Label fidelity + ingredient proof are non-negotiable; no disease claims. Quizzes/questions teach benefits.
+
+  electronics_gadgets:
+    shots_ranked: [gadget_hero_3q, gadget_feature_callout_set, gadget_in_use_lifestyle, gadget_detail_macro, gadget_floating_exploded]
+    post_templates: [post_clean_product_showcase, post_bento_grid, post_detail_macro, post_brand_bar_grid, post_action_moment]
+    story_templates: [story_quiz_frame, story_reel_hook_cover, story_countdown_frame, story_link_frame, story_carousel_swipe, story_reveal_frame, story_reminder_frame]
+    ad_archetypes: [ad_feature_callout, ad_benefit_bento, ad_hero_packshot, ad_spec_comparison]
+    hero_objective: features_and_proof
+    notes: Feature callouts + bento spec grids do the work. Quizzes for "do you know your specs"; countdowns for launches.
+
+  home_decor:
+    shots_ranked: [decor_styled_room_scene, decor_hero_pedestal, decor_detail_texture, decor_flat_lay_styled, decor_lifestyle_in_use]
+    post_templates: [post_scene_vignette, post_editorial_full_bleed, post_styled_flat_lay, post_clean_product_showcase, post_detail_macro]
+    story_templates: [story_link_aspirational, story_slider_frame, story_carousel_swipe, story_reel_hook_cover, story_poll_frame]
+    ad_archetypes: [ad_lifestyle_aspirational, ad_hero_packshot, ad_feature_callout, ad_offer_flag_corner]
+    hero_objective: mood_and_styling
+    notes: Styled room scenes sell the vibe; texture detail proves quality. Polls for "which style is you".
+
+  generic:
+    shots_ranked: [hero_centered, clean_studio_pack, detail_macro, lifestyle_in_use, scene_vignette]
+    post_templates: [post_clean_product_showcase, post_lifestyle_hero_caption_band, post_detail_macro, post_ugc_social_proof, post_brand_bar_grid]
+    story_templates: [story_safe_zone_center, story_reel_hook_cover, story_poll_frame, story_link_frame, story_question_frame, story_rating_frame, story_reaction_frame, story_reveal_frame, story_reminder_frame, story_add_yours_frame]
+    ad_archetypes: [ad_hero_packshot, ad_feature_callout, ad_offer_flag_corner, ad_ugc_testimonial]
+    hero_objective: clarity_and_value
+    notes: Safe default when the category is unknown. Lead clean hero; add proof; one clear CTA/widget.
+
+# ----------------------------------------------------------------------------
+# 8. SELECTION LOGIC  — how the agent should pick a template
+# ----------------------------------------------------------------------------
+selection_logic:
+  step_1_surface: "Pick surface from the brief: feed POST (1:1 / 4:5) vs STORY/Reel (9:16)."
+  step_2_objective: >
+    Map the goal to objective: awareness/identity -> reel_hook / lifestyle / editorial;
+    consideration -> slider / question / poll / detail / ugc; conversion -> link /
+    countdown / clean_showcase; education -> quiz / ingredient / bento.
+  step_3_category: "Look up category_matrix -> take the top-ranked shots + the listed post/story templates."
+  step_4_story_widget: >
+    If STORY, choose ONE widget and use the matching frame (poll, question, slider,
+    quiz, countdown, link, add_yours, reveal, reminder, rating, reaction). By default
+    RENDER that one widget's native sticker into its band; the upper composition stays
+    clear so the sticker reads cleanly.
+  step_4b_render_mode: >
+    render_widget defaults to ON: bake the ONE declared widget's native Instagram sticker
+    into its band, using widget_render.appearance[widget_key_map[widget]] for the look —
+    neutral/empty state (no vote %, no pre-filled stars, real dates only), one widget only,
+    no platform chrome (status bar, profile row, send bar, nav). Set render_widget: off
+    only if a bare image with no sticker is explicitly wanted.
+  step_5_layout: "Apply the template's layout_blueprint (zones + z-order + safe bands) and fill copy_slots."
+  step_6_prompt: "Emit the prompt_scaffold (renders the widget sticker by default) with slots filled; append global guardrails."
+  global_guardrails:
+
+    - "No fabricated proof — ratings, counts, reviews, press, awards, stats must be real or omitted. Widget stickers stay in neutral/empty states unless real values are supplied."
+    - "Health/supplements: label fidelity; NO disease/treatment claims."
+    - "Before/after: matched lighting, framing, and subject; no deceptive edits."
+    - "Wrap every on-image text string in double quotes; logo is the LAST reference image."
+    - "Render to native placement; keep platform-UI safe bands (story top 14% / bottom 20%) clear."
+  defaults:
+    unknown_category: generic
+    unknown_surface: post
+    unknown_objective: consideration
+    render_widget: on

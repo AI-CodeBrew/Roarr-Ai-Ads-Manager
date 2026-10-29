@@ -1,0 +1,153 @@
+# Ad templates, Group F — Structural / Format-Led   (Layout Is The Idea)
+# From e-com-world's image specs (layout-first libraries). Placement blueprints, not text to paste.
+
+templates:
+  # ==========================================================================
+  # GROUP F — STRUCTURAL / FORMAT-LED   (layout is the idea)
+  # ==========================================================================
+
+  - id: ad_before_after_split
+    name: Before / After split
+    archetype: before_after
+    funnel_stage: MOFU
+    objective: consideration
+    formats: [1x1, 4x5, 9x16]
+    text_image_ratio: medium
+    summary: >
+      Frame split in two (vertical or horizontal); matched shots labeled
+      Before/After or Day 1/Day 365. The split IS the layout.
+    layout_blueprint:
+      background: "two matched panels; identical light/angle/distance."
+      elements:
+        - {element: panel_left,   zone: left_half,   align: center, size_weight: dominant, z: 2}
+        - {element: panel_right,  zone: right_half,  align: center, size_weight: dominant, z: 2}
+        - {element: divider,      zone: center,      align: center, size_weight: minimal,  z: 3}
+        - {element: labels,       zone: bottom_band, align: center, size_weight: small,    z: 8}
+        - {element: headline,     zone: top_band,    align: center, size_weight: medium,   z: 7}
+      focal_path: "headline -> compare left vs right -> labels."
+      negative_space: "thin clean divider; labels under each panel."
+    copy_slots:
+      headline: "the transformation claim"
+      labels: "'Before' / 'After' or 'Day 1' / 'Day 365'"
+    elements_present: [panel_left, panel_right, divider, labels, headline]
+    shots: [matched_pair, comparison_set]
+    prompt_scaffold: >
+      "{aspect} before/after ad split into two equal panels by a thin divider.
+      Left panel {before state}, right panel {after state}, MATCHED lighting,
+      angle, and distance. Labels under each: "{label_left}" / "{label_right}".
+      Top headline: "{headline}". Honest, clearly labeled, no exaggerated
+      manipulation,."
+    category_fit:
+      best_for: [beauty_skincare, health_supplements, apparel_fashion, home_decor]
+      works_for: [footwear, cosmetics_makeup, food]
+      avoid: [fragrance, jewelry_accessories, beverage]
+    model_tips: "enforce matched lighting/angle in the prompt or it reads as dishonest."
+    notes: "HEMP UNDERWEAR 'Day 1 vs Day 365' scored 7.5; check beauty/health policy."
+
+  - id: ad_versus_comparison
+    name: Versus / competitor comparison
+    archetype: comparison
+    funnel_stage: MOFU
+    objective: consideration
+    formats: [1x1, 4x5]
+    text_image_ratio: high
+    summary: >
+      Two options compared with labeled attributes (ours vs theirs / style A vs
+      style B); structured two-column read.
+    layout_blueprint:
+      background: "neutral; clear two-column grid."
+      elements:
+        - {element: item_left,    zone: left_rail,   align: center, size_weight: medium,  z: 2}
+        - {element: item_right,   zone: right_rail,  align: center, size_weight: medium,  z: 2}
+        - {element: attribute_rows, zone: center,    align: center, size_weight: small,   z: 8}
+        - {element: headline,     zone: top_band,    align: center, size_weight: medium,  z: 7}
+        - {element: logo,         zone: bottom_center, align: center, size_weight: minimal, z: 10}
+      focal_path: "headline -> compare attributes row by row -> conclusion."
+      negative_space: "clean column gutter; aligned attribute rows."
+    copy_slots:
+      headline: "comparison hook, e.g. 'vs' or 'Like X, without the price'"
+      attributes: "matched comparison points"
+    elements_present: [item_left, item_right, attribute_rows, headline, logo]
+    shots: [matched_pair, product_on_seamless]
+    prompt_scaffold: >
+      "{aspect} comparison ad, neutral background, two clean columns. Left item
+      {A}, right item {B}, matched presentation. Center, aligned attribute rows:
+      "{attr_1}", "{attr_2}", "{attr_3}". Top headline: "{headline}".
+      Logo bottom-center. Clear column hierarchy, honest labels, legible,."
+    category_fit:
+      best_for: [apparel_fashion, bags_leather, electronics_gadgets, footwear]
+      works_for: [beauty_skincare, home_decor, health_supplements]
+      avoid: [fragrance, jewelry_accessories, food, beverage]
+    model_tips: "keep both columns visually equal; don't caricature the competitor."
+    notes: "843 'Like Michael Kors, without the price tag' is a soft-comparison variant."
+
+  - id: ad_text_only_statement
+    name: Text-dominant statement card
+    archetype: structural_layout
+    funnel_stage: TOFU
+    objective: awareness
+    formats: [1x1, 4x5, 9x16]
+    text_image_ratio: high
+    summary: >
+      Mostly type on a gradient/solid — a relatable line or question; product
+      tiny or absent. Pattern-interrupt scroller.
+    layout_blueprint:
+      background: "gradient or solid; type-led."
+      elements:
+        - {element: headline,  zone: center,        align: center, size_weight: dominant, z: 7}
+        - {element: subheading, zone: bottom_band,  align: center, size_weight: small,    z: 8}
+        - {element: logo,      zone: bottom_center, align: center, size_weight: minimal,  z: 10}
+      focal_path: "the line -> support -> logo."
+      negative_space: "lots of breathing room around the type."
+    copy_slots:
+      headline: "the relatable statement/question"
+      subheading: "optional payoff"
+    elements_present: [headline, subheading, logo]
+    shots: [abstract_brand]
+    prompt_scaffold: >
+      "{aspect} text-led ad on a soft {gradient}. Centered relatable line in clean
+      sans: "{headline}", with a smaller payoff below: "{subheading}". Small
+      logo bottom-center. Minimal, lots of space, high legibility,."
+    category_fit:
+      best_for: [apparel_fashion, beauty_skincare, health_supplements, beverage]
+      works_for: [footwear, cosmetics_makeup, home_decor, food]
+      avoid: [jewelry_accessories, fragrance, electronics_gadgets]
+    model_tips: "one strong line; don't crowd. Works as a hook in a carousel slot 1."
+    notes: "Gymshark tweet-style 'Do I need new gym clothes? No but...' scored 7."
+
+  - id: ad_split_panel_text_product
+    name: Split panel — text block | product block
+    archetype: structural_layout
+    funnel_stage: MOFU
+    objective: consideration
+    formats: [1x1, 4x5]
+    text_image_ratio: medium
+    summary: >
+      Canvas divided into a solid color text panel and a product panel; clean
+      editorial-grid feel. Reliable, legible, modular.
+    layout_blueprint:
+      background: "two-tone: solid color panel + product panel."
+      elements:
+        - {element: text_panel,   zone: left_half,   align: left,   size_weight: medium,   z: 7}
+        - {element: product,      zone: right_half,  align: center, size_weight: dominant, z: 2}
+        - {element: cta,          zone: bottom_left, align: left,   size_weight: small,    z: 9}
+        - {element: logo,         zone: top_left,    align: left,   size_weight: minimal,  z: 10}
+      focal_path: "text panel (headline+sub) -> product panel -> CTA."
+      negative_space: "clean color panel gives the copy a calm home."
+    copy_slots:
+      headline: "the hook"
+      subheading: "support line"
+      cta: "Shop Now"
+    elements_present: [text_panel, product, cta, logo]
+    shots: [product_on_seamless, three_quarter_hero]
+    prompt_scaffold: >
+      "{aspect} split-panel ad. Left half a solid {color} panel with left-aligned
+      headline: "{headline}" and smaller line: "{subheading}", plus a CTA chip
+      "{cta}" and small logo. Right half the {product}, sharp on a complementary
+      field. Clean editorial grid, strong hierarchy, legible,."
+    category_fit:
+      best_for: [apparel_fashion, footwear, beauty_skincare, electronics_gadgets, home_decor, bags_leather]
+      works_for: [health_supplements, food, beverage, cosmetics_makeup]
+      avoid: [fragrance, jewelry_accessories]
+    model_tips: "specify the panel split ratio (e.g. 40/60); keep all copy in the color panel."
+    notes: "modular and very legible; a safe default when copy must be readable."

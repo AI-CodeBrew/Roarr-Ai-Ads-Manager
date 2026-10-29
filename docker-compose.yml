@@ -1,0 +1,81 @@
+# Local development stack. `docker compose up --build`, then open http://localhost:5180
+# Running backend/frontend directly instead? `docker compose up -d postgres redis sandbox-gateway`
+# Ports are offset from the old e-com-world stack (5433/6379/8000) so both can run at once.
+name: kluck
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: kluck
+      POSTGRES_PASSWORD: kluck
+      POSTGRES_DB: kluck
+    ports: ["5434:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kluck"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6380:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  # Sandbox containers (one per conversation, started by the backend) live on the
+  # internal `kluck-sandbox` network: no internet. This gateway is their only way out,
+  # and it only forwards /api/sandbox/* to the backend's data proxy.
+  sandbox-gateway:
+    image: nginx:1.27-alpine
+    environment:
+      # Backend running directly on your machine (default). Inside compose use backend:8000.
+      KLUCK_BACKEND: ${KLUCK_BACKEND:-host.docker.internal:8010}
+    volumes:
+      - ./sandbox/gateway/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks: [default, sandbox]
+
+  backend:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://kluck:kluck@postgres:5432/kluck
+      REDIS_URL: redis://redis:6379/0
+      DOCKER_HOST: unix:///var/run/docker.sock
+    # --reload for development; agent runs are in-process, so a reload ends any run in flight.
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    volumes:
+      - ./backend:/app
+      - ./sandbox:/sandbox:ro
+      - /var/run/docker.sock:/var/run/docker.sock  # to start sandbox containers
+    ports: ["8010:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  frontend:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "npm ci --no-audit --no-fund && npx vite --host 0.0.0.0 --port 5180"
+    environment:
+      VITE_API_TARGET: http://backend:8000
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    ports: ["5180:5180"]
+    depends_on: [backend]
+
+networks:
+  sandbox:
+    name: kluck-sandbox
+    internal: true
+
+volumes:
+  pgdata:
+  frontend_node_modules:

@@ -1,0 +1,603 @@
+# Story templates (15), built around interactive stickers
+# From e-com-world's image specs (layout-first libraries). Placement blueprints, not text to paste.
+
+story_templates:
+
+  - id: story_safe_zone_center
+    name: Safe-zone center
+    surface: story
+    formats: [story_9x16]
+    objective: consideration
+    summary: Vertical layout with subject + copy in the middle band; UI-safe margins.
+    widget: none
+    widget_native: "no sticker; the cleanest native single-product story. Subject and copy live in the safe middle band."
+    layout_blueprint:
+      background: "clean vertical field; balanced non-vignetting light."
+      elements:
+        - {element: logo,     zone: top_third,    align: center, size_weight: minimal,  z: 9}
+        - {element: product,  zone: center,        align: center, size_weight: dominant, z: 2}
+        - {element: headline, zone: middle_third,  align: center, size_weight: small,    z: 6}
+        - {element: cta,      zone: lower_third,   align: center, size_weight: minimal,  z: 8}
+      focal_path: "logo (top) -> product (center) -> headline -> soft cta."
+      safe_zones: { top_clear: "14%", bottom_clear: "20%" }
+      widget_sticker: none
+      negative_space: "nothing important in the top 14% or bottom 20% UI margins."
+    compatible_shots: [hero, lifestyle, stories_safe_zone_center, generic_clean_hero]
+    copy_slots:
+      headline: "Centered short line."
+      cta: "Soft."
+    prompt_scaffold: >
+      "9:16 story. {product} centered, sharp, balanced non-vignetting light, clean
+      vertical field. Small logo in the upper area, short centered line:
+      "{headline}", soft cta lower-center. Keep the top 14% and bottom 20% clear
+      of any key content for platform UI. Legible."
+    best_for: [beauty_skincare, electronics_gadgets, cosmetics_makeup, home_decor, health_supplements]
+    works_for: [apparel_fashion, footwear, food, beverage, bags_leather, jewelry_accessories, fragrance]
+    avoid: []
+    needs_human: optional
+    model_tips: Balanced non-vignetting light; nothing important in the safe margins.
+    notes: Platform-native default for any single-product story.
+
+  - id: story_reel_hook_cover
+    name: Reel hook cover
+    surface: story
+    formats: [story_9x16]
+    objective: awareness
+    summary: High-contrast dynamic crop with a bold focal moment; native-feed energy.
+    widget: none
+    widget_native: "no sticker; built to win the first 2 seconds as a Reel cover — raw energy, bold crop."
+    layout_blueprint:
+      background: "dynamic close-up of hands-on demo / product action; high contrast."
+      elements:
+        - {element: model_or_person, zone: center,      align: center, size_weight: medium,   z: 1}
+        - {element: product,         zone: center,      align: center, size_weight: dominant, z: 2}
+        - {element: headline,        zone: middle_third, align: center, size_weight: large,   z: 6}  # the hook
+      focal_path: "bold action -> product -> punchy hook."
+      safe_zones: { top_clear: "14%", bottom_clear: "20%" }
+      widget_sticker: none
+      negative_space: "hook over a high-contrast but readable region."
+    compatible_shots: [action, reel_hook_cover, food_action_moment, beverage_splash_action, makeup_on_model_beauty, skincare_in_hand_lifestyle]
+    copy_slots:
+      hook: "Punchy first-2-seconds hook."
+    prompt_scaffold: >
+      "9:16 reel cover. Dynamic close-up of {hands-on demo / product action}, raw
+      high-contrast light, wide-angle in-action feel, product sharp. Bold centered
+      hook: "{hook}". Keep top 14% / bottom 20% clear. Thumb-stopping, native."
+    best_for: [food, beverage, cosmetics_makeup, beauty_skincare, apparel_fashion, footwear]
+    works_for: [health_supplements, electronics_gadgets, home_decor, bags_leather]
+    avoid: [fragrance, jewelry_accessories]
+    needs_human: optional
+    model_tips: Raw/high-contrast light; wide-angle in-action feel.
+    notes: Optimized for Reels/performance-ad native covers.
+
+  - id: story_carousel_swipe
+    name: Carousel swipe panels
+    surface: story
+    formats: [story_9x16]
+    objective: consideration
+    summary: 2-3 stacked cards in one frame suggesting a swipe/sequence.
+    widget: none
+    widget_native: "no sticker; visual sequence cues (arrows/peek of next card) imply a swipe."
+    layout_blueprint:
+      background: "seamless backdrop split into 2-3 horizontal cards."
+      elements:
+        - {element: product,      zone: stacked_cards, align: center, size_weight: dominant, z: 2}
+        - {element: headline,     zone: per_card,      align: center, size_weight: small,    z: 6}
+        - {element: cta_or_sticker_cue, zone: card_edge, align: right, size_weight: minimal, z: 8}  # peek/arrow
+      focal_path: "card 1 -> card 2 -> card 3, top to bottom."
+      safe_zones: { top_clear: "14%", bottom_clear: "20%" }
+      widget_sticker: none
+      negative_space: "consistent card gutters; matched focal length."
+    compatible_shots: [carousel_swipe_panels, hero, lifestyle, detail]
+    copy_slots:
+      cards: "Per-card short line."
+    prompt_scaffold: >
+      "9:16 story split into {2-3} stacked cards on a seamless backdrop, matched
+      focal length and uniform tone. Each card a short line: "{card_1}",
+      "{card_2}". A subtle peek/arrow cue implying a swipe. Keep top 14% /
+      bottom 20% clear. Sequential, tidy."
+    best_for: [beauty_skincare, health_supplements, electronics_gadgets, food, apparel_fashion]
+    works_for: [cosmetics_makeup, home_decor, footwear, beverage, bags_leather]
+    avoid: [fragrance, jewelry_accessories]
+    needs_human: optional
+    model_tips: Matched focal length + uniform tone across cards.
+    notes: Tells a sequence inside a single static frame.
+
+  - id: story_poll_frame
+    name: Poll frame
+    surface: story
+    formats: [story_9x16]
+    objective: consideration
+    summary: Two contrasting visual options up top; mid-lower band reserved for the poll sticker.
+    widget: poll_sticker
+    render_widget: on
+    render: "DRAW the Instagram poll sticker in the poll band: two rounded option pills with the two labels, thin divider, native frosted look; no vote percentages."
+    widget_native: >
+      Poll-native composition: strong question-energy visual; product or subject
+      implies two contrasting options or a binary choice; reserve a clear
+      uncluttered horizontal band in the mid-lower third (~30-50% from bottom) for
+      the poll widget overlay; no key text or product detail in that zone; upper
+      two-thirds carry the full visual weight.
+    layout_blueprint:
+      background: "split or paired composition presenting two clear options."
+      elements:
+        - {element: option_a, zone: top_left,  align: center, size_weight: dominant, z: 2}
+        - {element: option_b, zone: top_right, align: center, size_weight: dominant, z: 2}
+        - {element: headline, zone: top_band,  align: center, size_weight: small,    z: 6}  # the question
+        - {element: widget_sticker, zone: poll_band, align: center, size_weight: medium, z: 10}
+      focal_path: "question -> option A vs option B -> rendered poll sticker in the band."
+      safe_zones: { top_clear: "14%", bottom_clear: "20%" }
+      widget_sticker: "RENDER the poll sticker in the band ~30-50% from the bottom; keep that band free of product/text so the sticker sits cleanly."
+      negative_space: "two clearly separated options up top; calm backdrop behind the poll sticker."
+    compatible_shots: [conceptual, stories_poll_frame, color_variant, hero, detail]
+    copy_slots:
+      question: "Choice-driven question ("This or that?")."
+    prompt_scaffold: >
+      "9:16 poll story. Upper two-thirds: two clearly contrasting options
+      side-by-side ({option A} | {option B}), equal visual weight, sharp. Short
+      question top: "{question}". In the band ~30-50% from the bottom, DRAW the
+      Instagram poll sticker — two rounded option pills with the two labels, native
+      frosted look, no vote percentages. Keep top 14% / bottom 20% clear."
+    best_for: [cosmetics_makeup, apparel_fashion, footwear, food, beverage, home_decor]
+    works_for: [beauty_skincare, bags_leather, jewelry_accessories, electronics_gadgets]
+    avoid: [fragrance, health_supplements]
+    needs_human: false
+    model_tips: Two clearly separated options; render the poll pills cleanly in the band.
+    notes: Engagement driver; great for variant / preference questions.
+
+  - id: story_question_frame
+    name: Question frame
+    surface: story
+    formats: [story_9x16]
+    objective: consideration
+    summary: Conversational frame with the lower-center clear for the question sticker.
+    widget: question_sticker
+    render_widget: on
+    render: "DRAW the Instagram question sticker in the lower-center band: rounded box with a prompt label on top and an empty 'type something...' field, native frosted look."
+    widget_native: >
+      Question-native composition: open, conversational visual; product or person
+      with an inviting, approachable energy that prompts a response; generous
+      breathing room in the lower-center zone (bottom ~35-45%) for the question
+      sticker overlay; mood should feel like an honest conversation, not a broadcast.
+    layout_blueprint:
+      background: "soft warm window light, bokeh; approachable."
+      elements:
+        - {element: model_or_person, zone: top_third,    align: center, size_weight: medium,   z: 1}
+        - {element: product,         zone: middle_third, align: center, size_weight: dominant, z: 2}
+        - {element: headline,        zone: middle_third, align: center, size_weight: small,    z: 6}  # the prompt
+        - {element: widget_sticker,  zone: question_band, align: center, size_weight: medium,  z: 10}
+      focal_path: "approachable subject -> inviting prompt -> rendered question sticker below."
+      safe_zones: { top_clear: "14%", bottom_clear: "20%" }
+      widget_sticker: "RENDER the question sticker in the lower-center, bottom ~35-45%; keep that zone free of product/text behind it."
+      negative_space: "calm lower-center behind the question sticker; warm and intimate up top."
+    compatible_shots: [lifestyle, stories_question_frame, skincare_in_hand_lifestyle, generic_lifestyle_inuse]
+    copy_slots:
+      prompt: "Inviting question / conversation starter."
+    prompt_scaffold: >
+      "9:16 question story. Approachable {product/person} in the upper half, soft
+      warm window light, bokeh, honest conversational mood. Inviting prompt:
+      "{prompt}". In the lower-center (bottom ~35-45%), DRAW the Instagram question
+      sticker — rounded box with a prompt label and an empty 'type something...' field,
+      native frosted look. Keep top 14% / bottom 20% clear."
+    best_for: [beauty_skincare, health_supplements, food, beverage, home_decor]
+    works_for: [cosmetics_makeup, apparel_fashion, footwear, bags_leather]
+    avoid: [fragrance, jewelry_accessories, electronics_gadgets]
+    needs_human: optional
+    model_tips: Soft warm window light; bokeh; render the question sticker in the lower-center.
+    notes: Drives DMs / Q&A engagement and feedback.
+
+  - id: story_slider_frame
+    name: Emoji-slider frame
+    surface: story
+    formats: [story_9x16]
+    objective: consideration
+    summary: Tactile macro with a clear horizontal belt for the emoji slider.
+    widget: emoji_slider
+    render_widget: on
+    render: "DRAW the Instagram emoji slider in the belt ~55-65% from the top: horizontal track with a single emoji knob (un-dragged), native frosted look; no result fill."
+    widget_native: >
+      Emoji slider-native composition: emotionally resonant product hero; tactile or
+      sensory detail — texture, light, material — that makes the viewer feel
+      something; clear horizontal zone centered ~55-65% from the top for the emoji
+      slider overlay; the image should amplify the slider's emotional reaction.
+    layout_blueprint:
+      background: "ultra close-up texture; backlight/side-rake to amplify it."
+      elements:
+        - {element: product,        zone: top_two_thirds, align: center, size_weight: dominant, z: 2}
+        - {element: headline,       zone: top_third,      align: center, size_weight: small,    z: 6}  # sensory tease
+        - {element: widget_sticker, zone: slider_belt,    align: center, size_weight: medium,  z: 10}
+      focal_path: "tactile texture -> sensory tease -> rendered slider on the belt."
+      safe_zones: { top_clear: "14%", bottom_clear: "20%" }
+      widget_sticker: "RENDER the emoji slider on the belt centered ~55-65% from the top; keep that belt calm behind it."
+      negative_space: "calm belt behind the slider; texture carries the emotion above it."
+    compatible_shots: [detail, macro, stories_slider_frame, skincare_texture_macro, food_action_moment, home_detail_texture]
+    copy_slots:
+      prompt: "Sensory tease ("How satisfying is this?")."
+    prompt_scaffold: >
+      "9:16 slider story. Ultra close-up of {texture/material}, backlight/side-rake
+      amplifying it, emotionally resonant and sharp. Sensory tease near the top:
+      "{prompt}". On a horizontal belt centered ~55-65% from the top, DRAW the
+      Instagram emoji slider — a track with a single un-dragged emoji knob, native
+      frosted look. Keep top 14% / bottom 20% clear."
+    best_for: [beauty_skincare, cosmetics_makeup, food, home_decor]
+    works_for: [beverage, apparel_fashion, bags_leather, footwear]
+    avoid: [electronics_gadgets, health_supplements, jewelry_accessories, fragrance]
+    needs_human: false
+    model_tips: Backlight/side-rake to amplify texture; render the slider on a calm belt.
+    notes: Leverages texture/drizzle/light for an emotional tap response.
+
+  - id: story_quiz_frame
+    name: Quiz frame
+    surface: story
+    formats: [story_9x16]
+    objective: education
+    summary: Bold structured hero with a clean lower third reserved for the 4-tile quiz.
+    widget: quiz_sticker
+    render_widget: on
+    render: "DRAW the Instagram quiz sticker in the lower third: a question pill + four rounded answer tiles (A-D), native frosted look; no correct/highlight marks."
+    widget_native: >
+      Quiz-native composition: bold, structured visual that poses a "which one / do
+      you know?" question; subject or product framed to feel like a knowable answer;
+      clean lower third reserved for the quiz widget (four answer tiles). Avoid
+      placing any key visual elements in the bottom 35%. The image should make the
+      viewer curious to test what they know.
+    layout_blueprint:
+      background: "clean studio or single-color field; structured, confident."
+      elements:
+        - {element: product,        zone: top_two_thirds,  align: center, size_weight: dominant, z: 2}
+        - {element: headline,       zone: top_third,       align: center, size_weight: medium,   z: 6}  # the question
+        - {element: widget_sticker, zone: quiz_lower_third, align: center, size_weight: large,   z: 10}
+      focal_path: "question hook (top) -> subject (mid) -> rendered 4 tiles in the lower third."
+      safe_zones: { top_clear: "14%", bottom_clear: "20%" }
+      widget_sticker: "RENDER the quiz sticker (question + 4 tiles) in the lower third, bottom ~35%; keep that area calm behind it."
+      negative_space: "no product/text competing with the quiz sticker below 65% of the frame height."
+    compatible_shots: [hero_centered, clean_studio_pack, stories_quiz_frame, knolling_components, ingredient_flat_lay]
+    copy_slots:
+      headline: "The quiz question ("Which one is real?" / "Guess the SPF")."
+    prompt_scaffold: >
+      "9:16 quiz story. Bold, structured studio shot of {product} on a clean
+      single-color field, confident and well-lit. Place the question near the top:
+      "{headline}". In the bottom ~35%, DRAW the Instagram quiz sticker — a question
+      pill above four rounded answer tiles (A-D), native frosted look, no correct
+      marks. Keep top 14% / bottom 20% clear."
+    best_for: [beauty_skincare, health_supplements, food, electronics_gadgets]
+    works_for: [beverage, cosmetics_makeup, apparel_fashion, footwear]
+    avoid: [fragrance, jewelry_accessories]
+    needs_human: false
+    model_tips: Render the 4-tile quiz in the bottom 35%; question short and high-contrast at top.
+    notes: Educational engagement — teaches a fact or differentiator via a guess.
+
+  - id: story_countdown_frame
+    name: Countdown frame
+    surface: story
+    formats: [story_9x16]
+    objective: conversion
+    summary: Anticipation-charged hero with a clean lower third for the countdown timer.
+    widget: countdown_sticker
+    render_widget: on
+    render: "DRAW the Instagram countdown sticker in the lower third: a rounded pill with the event title + timer, native frosted look; use a REAL date only."
+    widget_native: >
+      Countdown-native composition: urgency and anticipation energy — a drop, launch,
+      restock or sale moment about to happen; product or hero teased/partially
+      revealed to build suspense; lower third kept clean for the countdown timer
+      widget overlay. The image should make the moment feel imminent and worth
+      waiting for.
+    layout_blueprint:
+      background: "moody/spotlit or teaser reveal; momentum toward the subject."
+      elements:
+        - {element: product,        zone: upper_two_thirds, align: center, size_weight: dominant, z: 2}
+        - {element: headline,       zone: top_third,        align: center, size_weight: medium,   z: 6}  # "Dropping soon"
+        - {element: widget_sticker, zone: countdown_lower,  align: center, size_weight: large,    z: 10}
+      focal_path: "teaser tagline -> partially revealed hero -> rendered timer in the lower third."
+      safe_zones: { top_clear: "14%", bottom_clear: "20%" }
+      widget_sticker: "RENDER the countdown timer pill in the lower third, bottom ~35%; keep that area calm behind it."
+      negative_space: "calm lower third behind the timer; suspense lives in the lighting above."
+    compatible_shots: [hero_centered, dramatic_spotlight, stories_countdown_frame, teaser_partial_reveal, packshot_moody]
+    copy_slots:
+      headline: "Anticipation line ("Dropping Friday" / "Restock in…")."
+    prompt_scaffold: >
+      "9:16 countdown story. Moody, spotlit teaser of {product}, partially revealed to
+      build suspense, momentum directing the eye to it. Anticipation line near the
+      top: "{headline}". In the bottom ~35%, DRAW the Instagram countdown sticker —
+      a rounded pill with the event title and timer, native frosted look, real date
+      only. Keep top 14% / bottom 20% clear."
+    best_for: [apparel_fashion, footwear, beauty_skincare, electronics_gadgets]
+    works_for: [cosmetics_makeup, fragrance, beverage, bags_leather, jewelry_accessories]
+    avoid: [health_supplements]
+    needs_human: false
+    model_tips: Spotlight + partial reveal = suspense; render the countdown timer cleanly in the lower band over a calm backdrop.
+    notes: Drives launch/restock/sale urgency; pair with a real date only.
+
+  - id: story_link_frame
+    name: Link / swipe-up frame
+    surface: story
+    formats: [story_9x16]
+    objective: conversion
+    summary: Downward directional energy pulling the eye to a clear bottom for the link.
+    widget: link_sticker
+    render_widget: on
+    render: "DRAW the Instagram link sticker in the bottom band: a single rounded pill with a chain glyph + the cta label, native frosted look."
+    widget_native: >
+      Link-native composition: directional energy pulling the eye toward the bottom of
+      the frame; product clearly shown and desirable; bottom 20% kept clear for the
+      link sticker; visual momentum (leading lines, gaze, a downward gesture) creates
+      a natural draw to tap through. The image should feel like the next step is to
+      tap.
+    layout_blueprint:
+      background: "clean, aspirational; leading lines / gaze angled downward."
+      elements:
+        - {element: product,        zone: center,        align: center, size_weight: dominant, z: 2}
+        - {element: headline,       zone: top_third,      align: center, size_weight: medium,   z: 6}
+        - {element: cta,            zone: lower_mid,      align: center, size_weight: small,    z: 8}  # "Tap to shop" above the link
+        - {element: widget_sticker, zone: link_bottom,    align: center, size_weight: medium,  z: 10}
+      focal_path: "headline -> product -> downward cue -> rendered link sticker at the bottom."
+      safe_zones: { top_clear: "14%", bottom_clear: "20%" }
+      widget_sticker: "RENDER the link pill in the bottom ~20% band; keep that band calm behind it."
+      negative_space: "calm bottom band behind the link pill; everything points toward it."
+    compatible_shots: [hero_centered, on_model_full, stories_link_frame, lifestyle_in_use, clean_studio_pack]
+    copy_slots:
+      headline: "Desire line ("The one everyone's asking about")."
+      cta: "Tap cue ("Tap to shop") placed ABOVE the link pill."
+    prompt_scaffold: >
+      "9:16 link story. Clean, aspirational shot of {product}, desirable and clear,
+      with leading lines/gaze angled downward to create tap momentum. Desire line near
+      the top: "{headline}"; small tap cue "{cta}" just above the bottom. In the
+      bottom 20% band, DRAW the Instagram link sticker — a rounded pill with a chain
+      glyph and the cta label, native frosted look. Keep top 14% clear."
+    best_for: [apparel_fashion, footwear, bags_leather, beauty_skincare, electronics_gadgets]
+    works_for: [cosmetics_makeup, fragrance, jewelry_accessories, home_decor, food, beverage, health_supplements]
+    avoid: []
+    needs_human: false
+    model_tips: Use downward leading lines/gaze; render the link pill in the bottom 20%.
+    notes: Workhorse conversion frame; renders the tappable link pill into the image.
+
+  - id: story_link_aspirational
+    name: Aspirational link frame
+    surface: story
+    formats: [story_9x16]
+    objective: conversion
+    summary: Editorial full-bleed lifestyle that sells a feeling, link reserved at bottom.
+    widget: link_sticker
+    render_widget: on
+    render: "DRAW the Instagram link sticker in the bottom band: a subtle rounded pill with a chain glyph + short label, native frosted look, kept restrained so it doesn't break the editorial mood."
+    widget_native: >
+      Link-native but aspiration-led: a full-bleed lifestyle/editorial scene that sells
+      the feeling and identity around the product rather than the product alone;
+      product present but woven into the world; bottom 20% clear for the link sticker;
+      the mood does the persuading and the tap feels like buying into the lifestyle.
+    layout_blueprint:
+      background: "full-bleed editorial lifestyle scene; cohesive color story."
+      elements:
+        - {element: product,        zone: center,      align: center, size_weight: medium,    z: 2}  # woven into scene
+        - {element: headline,       zone: top_third,   align: left,   size_weight: medium,    z: 6}  # mood line
+        - {element: widget_sticker, zone: link_bottom, align: center, size_weight: medium,    z: 10}
+      focal_path: "mood line -> lifestyle scene -> product within it -> rendered link pill at the bottom."
+      safe_zones: { top_clear: "14%", bottom_clear: "20%" }
+      widget_sticker: "RENDER a subtle link pill in the bottom ~20% band; keep it restrained against the editorial scene."
+      negative_space: "let the scene breathe; copy minimal; calm bottom band behind the link pill."
+    compatible_shots: [editorial_lifestyle, on_model_full, stories_link_frame, scene_vignette, lifestyle_in_use]
+    copy_slots:
+      headline: "Mood/identity line ("Made for slow mornings")."
+    prompt_scaffold: >
+      "9:16 aspirational link story. Full-bleed editorial lifestyle scene with {product}
+      woven naturally into it, cohesive color story, emotive light. Minimal mood line
+      upper-left: "{headline}". In the bottom 20% band, DRAW a subtle Instagram link
+      sticker — a restrained rounded pill with a chain glyph and short label, native
+      frosted look. Keep top 14% clear."
+    best_for: [apparel_fashion, fragrance, beauty_skincare, home_decor, bags_leather]
+    works_for: [footwear, jewelry_accessories, cosmetics_makeup, beverage, food]
+    avoid: [electronics_gadgets, health_supplements]
+    needs_human: true
+    model_tips: Lifestyle-first; product secondary; emotive light; bottom 20% empty.
+    notes: Sells identity/feeling; best when the brand has a strong aesthetic world.
+
+  - id: story_add_yours_frame
+    name: "Add Yours frame"
+    surface: story
+    formats: [story_9x16]
+    objective: engagement
+    summary: Invites the viewer to contribute their own photo; product implies a shareable prompt.
+    widget: add_yours_sticker
+    render_widget: on
+    render: "DRAW the Instagram Add Yours sticker in the add_yours band: a small square photo tile with a '+' and a short prompt label beside/above it, native frosted look; no fake UGC thumbnails."
+    widget_native: >
+      "Add Yours"-native composition: a warm, participatory visual that implies a
+      shareable prompt ("show us yours" / "your morning ritual"); product or scene
+      framed as an invitation to join a thread; reserve a clean lower-center band
+      (bottom ~30-45%) for the Add Yours prompt + photo tile; upper two-thirds carry
+      the visual and the prompt energy.
+    layout_blueprint:
+      background: "inviting, relatable scene; community/everyday energy, not studio-cold."
+      elements:
+        - {element: scene,         zone: full_canvas,   align: center, size_weight: dominant, z: 0}
+        - {element: product,       zone: upper_two_thirds, align: center, size_weight: large, z: 2}
+        - {element: headline,      zone: top_third,     align: center, size_weight: medium,   z: 6}  # the prompt
+        - {element: widget_sticker,   zone: add_yours_band, align: center, size_weight: medium,  z: 10}
+      focal_path: "prompt line (top) -> relatable subject (mid) -> (Add Yours tile in the clear band)."
+      safe_zones: { top_clear: "14%", bottom_clear: "20%" }
+      widget_sticker: "RENDER the Add Yours tile in the lower-center band (bottom ~30-45%); keep that band quiet so the prompt tile reads cleanly."
+      negative_space: "keep the lower-center band quiet so the prompt tile reads."
+    compatible_shots: [lifestyle_in_use, ugc_candid, stories_add_yours_frame, scene_vignette, on_model_full]
+    copy_slots:
+      headline: "The shareable prompt ("Show us your shelfie" / "Your go-to fit")."
+    prompt_scaffold: >
+      "9:16 Add Yours story. Inviting, relatable {scene} with {product} in the upper
+      two-thirds, community/everyday energy. Prompt line near the top: "{headline}".
+      In the lower-center band (bottom ~30-45%), DRAW the Instagram Add Yours sticker —
+      a small square photo tile with a '+' and a short prompt label, native frosted look;
+      no fake UGC thumbnails. Keep top 14% / bottom 20% clear."
+    best_for: [apparel_fashion, beauty_skincare, food, beverage, home_decor]
+    works_for: [cosmetics_makeup, footwear, bags_leather, health_supplements]
+    avoid: [electronics_gadgets, jewelry_accessories, fragrance]
+    needs_human: false
+    model_tips: Relatable > polished; keep the lower-center band quiet for the tile.
+    notes: Builds community threads + UGC; great for repeat reach.
+
+  - id: story_reveal_frame
+    name: "Reveal frame"
+    surface: story
+    formats: [story_9x16]
+    objective: awareness
+    summary: Curiosity-driven blur/tease in the center, reserved for the tap-to-reveal sticker.
+    widget: reveal_sticker
+    render_widget: on
+    render: "DRAW the Instagram reveal sticker centered over the blurred area: a rounded 'tap to reveal' tile, native frosted look; the real hidden content stays obscured."
+    widget_native: >
+      Reveal-native composition: a curiosity gap — something teased, blurred, hidden,
+      or boxed in the center that the viewer wants to uncover; product or news partly
+      obscured to drive the tap; reserve a centered zone (~40-60%) for the tap-to-reveal
+      tile; the rest of the frame builds intrigue.
+    layout_blueprint:
+      background: "moody/obscured; a deliberate blur or cover over the focal area."
+      elements:
+        - {element: product,       zone: center,        align: center, size_weight: dominant, z: 2}  # partly hidden
+        - {element: headline,      zone: top_third,     align: center, size_weight: medium,   z: 6}  # tease line
+        - {element: widget_sticker,   zone: reveal_center, align: center, size_weight: large,    z: 10}
+      focal_path: "tease line -> obscured subject -> (tap-to-reveal tile in the center)."
+      safe_zones: { top_clear: "14%", bottom_clear: "20%" }
+      widget_sticker: "RENDER the 'tap to reveal' tile centered (~40-60%) over the blurred focal area; the surrounding blur stays uncluttered."
+      negative_space: "the blur IS the negative space; keep the reveal zone uncluttered."
+    compatible_shots: [teaser_partial_reveal, packshot_moody, stories_reveal_frame, hero_centered, dramatic_spotlight]
+    copy_slots:
+      headline: "Curiosity line ("Guess what's dropping" / "Tap to see it")."
+    prompt_scaffold: >
+      "9:16 reveal story. Moody scene with {product} partly obscured/blurred in the
+      center to create a curiosity gap. Tease line near the top: "{headline}". In the
+      center (~40-60%), DRAW the Instagram 'tap to reveal' sticker — a rounded tile over
+      the blurred area, native frosted look; keep the real hidden content obscured.
+      Keep top 14% / bottom 20% clear."
+    best_for: [apparel_fashion, footwear, beauty_skincare, electronics_gadgets, fragrance]
+    works_for: [cosmetics_makeup, bags_leather, jewelry_accessories, beverage, food]
+    avoid: [health_supplements]
+    needs_human: false
+    model_tips: Use a real blur/cover for intrigue; keep the center tile zone clean.
+    notes: Teaser/launch curiosity driver; pair with a real reveal.
+
+  - id: story_reminder_frame
+    name: "Reminder frame"
+    surface: story
+    formats: [story_9x16]
+    objective: conversion
+    summary: Event/launch anticipation with a clean lower third for the reminder pill.
+    widget: reminder_sticker
+    render_widget: on
+    render: "DRAW the Instagram reminder sticker in the lower third: a rounded pill with a bell glyph + event name + date, native frosted look (use a real date only)."
+    widget_native: >
+      Reminder-native composition: a clear "save the date" energy for a launch, drop,
+      sale, or event; hero teased and dated; reserve a clean lower third (bottom
+      ~30-40%) for the reminder/notify-me pill; the image should make the viewer want
+      to be notified.
+    layout_blueprint:
+      background: "bold, anticipatory; spotlight or clean field with momentum to the subject."
+      elements:
+        - {element: product,       zone: upper_two_thirds, align: center, size_weight: dominant, z: 2}
+        - {element: headline,      zone: top_third,        align: center, size_weight: medium,   z: 6}  # "Save the date"
+        - {element: widget_sticker,   zone: reminder_lower,   align: center, size_weight: large,    z: 10}
+      focal_path: "save-the-date line -> teased hero -> (reminder pill in the clear lower third)."
+      safe_zones: { top_clear: "14%", bottom_clear: "20%" }
+      widget_sticker: "RENDER the reminder pill in the lower third (bottom ~30-40%); keep that band clean so the pill reads."
+      negative_space: "keep the lower third clean; anticipation lives in the lighting above."
+    compatible_shots: [hero_centered, dramatic_spotlight, stories_reminder_frame, teaser_partial_reveal, packshot_moody]
+    copy_slots:
+      headline: "Save-the-date line ("Launches June 14" / "Set a reminder")."
+    prompt_scaffold: >
+      "9:16 reminder story. Bold, anticipatory shot of {product} in the upper two-thirds
+      with momentum toward it. Save-the-date line near the top: "{headline}". In the
+      bottom ~30-40%, DRAW the Instagram reminder sticker — a rounded pill with a bell
+      glyph + event name + date, native frosted look (use a real date only). Keep top 14%
+      / bottom 20% clear."
+    best_for: [electronics_gadgets, footwear, apparel_fashion, beauty_skincare, fragrance]
+    works_for: [cosmetics_makeup, beverage, bags_leather, food, jewelry_accessories]
+    avoid: [health_supplements]
+    needs_human: false
+    model_tips: Spotlight + momentum = anticipation; render the reminder pill cleanly in the lower third over a calm band.
+    notes: Drives notify-me for launches/restocks; use a real date only.
+
+  - id: story_rating_frame
+    name: "Rating / stars frame"
+    surface: story
+    formats: [story_9x16]
+    objective: consideration
+    summary: Social-proof hero with a clean lower-center band for the star-rating sticker.
+    widget: rating_sticker
+    render_widget: on
+    render: "DRAW the Instagram rating sticker in the rating band: a row of 5 OUTLINE (un-filled) stars + a small prompt label, native frosted look; never pre-fill a fake score."
+    widget_native: >
+      Rating-native composition: a confident, proof-forward visual that invites a
+      verdict ("rate it"); product shown desirably so the viewer feels qualified to
+      score it; reserve a clean lower-center band (bottom ~30-45%) for the 5-star drag
+      sticker; the image earns the rating, never fakes one.
+    layout_blueprint:
+      background: "clean, confident; product hero with proof energy."
+      elements:
+        - {element: product,       zone: upper_two_thirds, align: center, size_weight: dominant, z: 2}
+        - {element: headline,      zone: top_third,        align: center, size_weight: medium,   z: 6}  # "Rate it"
+        - {element: widget_sticker,   zone: rating_band,      align: center, size_weight: medium,   z: 10}
+      focal_path: "rate-it prompt -> desirable hero -> (5-star sticker in the clear band)."
+      safe_zones: { top_clear: "14%", bottom_clear: "20%" }
+      widget_sticker: "RENDER the 5-star (outline) rating sticker in the lower-center band (bottom ~30-45%); keep that band clean behind it. No fabricated filled stars."
+      negative_space: "keep the rating band clean behind the sticker; never pre-fill a fake score."
+    compatible_shots: [hero_centered, clean_studio_pack, stories_rating_frame, detail_macro, ugc_candid]
+    copy_slots:
+      headline: "Verdict prompt ("Rate the new flavor" / "How'd we do?")."
+    prompt_scaffold: >
+      "9:16 rating story. Clean, confident shot of {product} in the upper two-thirds,
+      desirable and proof-forward. Prompt near the top: "{headline}". In the
+      bottom ~30-45%, DRAW the Instagram rating sticker — a row of 5 OUTLINE (un-filled)
+      stars + a small prompt label, native frosted look; never pre-fill a fake score.
+      Keep top 14% / bottom 20% clear."
+    best_for: [food, beverage, beauty_skincare, health_supplements, electronics_gadgets]
+    works_for: [cosmetics_makeup, apparel_fashion, footwear, home_decor]
+    avoid: [fragrance, jewelry_accessories]
+    needs_human: false
+    model_tips: Never bake in filled stars; keep the rating band clean.
+    notes: Collects quick social proof; great post-launch / post-purchase.
+
+  - id: story_reaction_frame
+    name: "Reaction frame"
+    surface: story
+    formats: [story_9x16]
+    objective: engagement
+    summary: Emotion-forward hero with a clean lower third for an emoji reaction sticker.
+    widget: reaction_sticker
+    render_widget: on
+    render: "DRAW the Instagram reaction sticker in the lower third: a single large emoji on a small rounded chip, native frosted look; one emoji only."
+    widget_native: >
+      Reaction-native composition: an emotionally charged visual that provokes an
+      instant gut reaction (delight, surprise, craving, awe); product or moment framed
+      for a quick emoji response; reserve a clean lower third (bottom ~30-40%) for the
+      reaction sticker; the image's emotion drives the tap.
+    layout_blueprint:
+      background: "high-emotion, expressive; bold color or a delightful moment."
+      elements:
+        - {element: product,       zone: upper_two_thirds, align: center, size_weight: dominant, z: 2}
+        - {element: headline,      zone: top_third,        align: center, size_weight: small,    z: 6}  # optional reaction tease
+        - {element: widget_sticker,   zone: reaction_lower,   align: center, size_weight: medium,   z: 10}
+      focal_path: "emotional hook -> expressive subject -> (reaction sticker in the clear band)."
+      safe_zones: { top_clear: "14%", bottom_clear: "20%" }
+      widget_sticker: "RENDER the single-emoji reaction chip in the lower third (bottom ~30-40%); keep that band quiet behind it."
+      negative_space: "keep the lower third quiet behind the chip; the emotion lives above it."
+    compatible_shots: [food_action_moment, hero_centered, stories_reaction_frame, ugc_candid, scene_vignette]
+    copy_slots:
+      headline: "Optional reaction tease ("React if you'd try this")."
+    prompt_scaffold: >
+      "9:16 reaction story. Expressive, high-emotion shot of {product} in the upper
+      two-thirds, bold and delightful. Optional tease near the top: "{headline}".
+      In the bottom ~30-40%, DRAW the Instagram reaction sticker — a single large emoji on
+      a small rounded chip, native frosted look; one emoji only. Keep top 14% /
+      bottom 20% clear."
+    best_for: [food, beverage, beauty_skincare, cosmetics_makeup, apparel_fashion]
+    works_for: [footwear, home_decor, bags_leather, electronics_gadgets]
+    avoid: [health_supplements, fragrance, jewelry_accessories]
+    needs_human: false
+    model_tips: Lead with emotion/color; keep the lower third clean for one emoji.
+    notes: Low-friction engagement; warms an audience before a harder ask.
+
+# ----------------------------------------------------------------------------
+# 7. CATEGORY MATRIX  — per-vertical recommendations
+# ----------------------------------------------------------------------------
+# For each product category: which SHOTS to lead with (ranked, from
+# product-shoot/references (shot styles)), which POST + STORY templates fit best (IDs in this
+# file), which AD archetypes to pair (from paid-ads/references), the hero
+# objective, and notes. Use this to seed a brief before picking a template.
+# ----------------------------------------------------------------------------

@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #ffffff;
+  --color-surface: #ffffff;
+  --color-stone: #eeece7;
+  --color-paper: #eeece7;
+  --color-wash: #f1f5ff;
+  --color-wash-green: #edfce9;
+  --color-ink: #212121;
+  --color-near: #17171c;
+  --color-muted: #75758a;
+  --color-faint: #93939f;
+  --color-line: #d9d9dd;
+  --color-hairline: #d9d9dd;
+  --color-rule: #e5e7eb;
+  --color-card: #f2f2f2;
+  --color-accent: #17171c;
+  --color-accent-soft: #eeece7;
+  --color-link: #1863dc;
+  --color-coral: #ff7759;
+  --color-coral-soft: #ffad9b;
+  --color-green: #003c33;
+  --color-navy: #071829;
+  --color-agent: #1863dc;
+  --color-agent-soft: #f1f5ff;
+  --color-danger: #b30000;
+  --color-danger-soft: #fbf4f4;
+  --color-warn: #ff7759;
+  --color-warn-soft: #fff6f4;
+  --color-focus: #4c6ee6;
+  --color-focus-form: #9b60aa;
+  --color-sidebar: #fbfbf9;
+  --color-hover: #f3f2ee;
+  --color-selected: #ebe9e3;
+  --font-sans: "Inter", Arial, ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Markdown in assistant messages */
+.md { line-height: 1.5; overflow-wrap: anywhere; }
+.md > * + * { margin-top: 0.75em; }
+.md h1, .md h2, .md h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-top: 1.2em;
+}
+.md h1 { font-size: 2rem; } .md h2 { font-size: 1.5rem; } .md h3 { font-size: 1.25rem; }
+.md.md-chat h1 { font-size: 1.7rem; } .md.md-chat h2 { font-size: 1.28rem; } .md.md-chat h3 { font-size: 1.08rem; }
+/* Asset documents: headings follow the reader's text-size control */
+.md.md-doc h1 { font-size: 2em; } .md.md-doc h2 { font-size: 1.5em; } .md.md-doc h3 { font-size: 1.25em; }
+.md ul { list-style: disc; padding-left: 1.3em; } .md ol { list-style: decimal; padding-left: 1.4em; }
+.md li + li { margin-top: 0.25em; }
+.md a { color: var(--color-link); text-decoration: underline; text-underline-offset: 3px; }
+.md code { font-family: var(--font-mono); font-size: 0.85em; background: var(--color-stone); padding: 0.1em 0.35em; border-radius: 4px; }
+.md pre { background: var(--color-near); color: #ffffff; padding: 0.9em 1em; border-radius: 8px; overflow-x: auto; font-size: 0.85em; }
+.md pre code { background: none; padding: 0; color: inherit; }
+.md table { border-collapse: collapse; font-size: 0.92em; display: block; overflow-x: auto; }
+.md th, .md td { border-bottom: 1px solid var(--color-hairline); padding: 0.55em 0.7em; text-align: left; }
+.md th { background: transparent; font-weight: 500; }
+.md blockquote { border-left: 1px solid var(--color-hairline); padding-left: 0.9em; color: var(--color-muted); }
+
+.caret::after { content: ""; display: inline-block; width: 0.5em; height: 1em; margin-left: 2px; vertical-align: -0.12em; background: var(--color-near); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 0.9s linear infinite; }
+
+@keyframes panel-in { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+.panel-in { animation: panel-in 180ms ease-out; }
+
+/* Live status line of the agent process: a soft light sweep across the text */
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.shimmer {
+  background: linear-gradient(90deg, var(--color-muted) 40%, var(--color-ink) 50%, var(--color-muted) 60%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 1.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .shimmer { animation: none; color: var(--color-ink); } }
+
+/* Small markdown (agent notes and reasoning in the process timeline): headings stay at text size */
+.md.md-sm h1, .md.md-sm h2, .md.md-sm h3, .md.md-sm h4 { font-size: 1em; margin-top: 0.6em; }
+.md.md-sm > * + * { margin-top: 0.5em; }
+
+/* Images in documents (asset panel): framed, never wider than the column */
+.md .md-img { display: inline-block; margin: 0.25em 0.5em 0.25em 0; vertical-align: top; text-decoration: none; }
+.md .md-img img { display: block; max-width: min(100%, 480px); max-height: 520px; height: auto; border-radius: 12px;
+  border: 1px solid var(--color-hairline); background: var(--color-stone); }
+/* Images in chat replies stay out of the chat: a small link instead */
+.md .md-img-chip { display: inline-flex; align-items: center; gap: 0.35em; padding: 0.15em 0.6em; border-radius: 999px;
+  border: 1px solid var(--color-hairline); color: var(--color-muted); font-size: 0.85em; text-decoration: none; }
+.md .md-img-chip:hover { color: var(--color-ink); border-color: var(--color-ink); }

@@ -1,0 +1,407 @@
+# Organic feed post templates (13)
+# From e-com-world's image specs (layout-first libraries). Placement blueprints, not text to paste.
+
+post_templates:
+
+  - id: post_clean_product_showcase
+    name: Clean product showcase
+    surface: feed_post
+    formats: [feed_1x1, feed_4x5]
+    objective: conversion
+    summary: Catalog-clear product hero with minimal copy; the default shoppable post.
+    layout_blueprint:
+      background: "clean solid or seamless; lots of margin."
+      elements:
+        - {element: product,   zone: center,        align: center, size_weight: dominant, z: 2}
+        - {element: headline,  zone: bottom_band,   align: center, size_weight: small,    z: 6}
+        - {element: logo,      zone: top_center,    align: center, size_weight: minimal,  z: 9}
+      focal_path: "logo -> product -> short headline."
+      negative_space: "maximal; product floats in clean space, copy clear of edges."
+    compatible_shots: [hero, generic_clean_hero, beauty_skincare_glossy_hero, tech_hero_studio, bag_hero_studio, supplement_clean_hero, feed_square_shopping, product_showcase_hero]
+    copy_slots:
+      headline: "Product name or one benefit."
+      cta: "Soft ("Tap to shop")."
+    prompt_scaffold: >
+      "{aspect} clean product post. {product} centered on a {background}, sharp,
+      true-to-color even light, generous negative space [shot recipe]. Small logo
+      top-center. One short line bottom-center: "{headline}". Catalog-clear,
+      legible."
+    best_for: [electronics_gadgets, bags_leather, beauty_skincare, health_supplements, home_decor, jewelry_accessories]
+    works_for: [footwear, food, beverage, cosmetics_makeup, apparel_fashion]
+    avoid: [fragrance]
+    needs_human: false
+    model_tips: True-to-color, even light; keep copy clear of product edges.
+    notes: Safe everyday shoppable post; backbone of a feed.
+
+  - id: post_lifestyle_hero_caption_band
+    name: Lifestyle hero + caption band
+    surface: feed_post
+    formats: [feed_1x1, feed_4x5]
+    objective: consideration
+    summary: Lifestyle/in-use photo top two-thirds, solid caption band bottom third.
+    layout_blueprint:
+      background: "lifestyle scene up top; flat solid color band across the bottom."
+      elements:
+        - {element: scene,        zone: full_canvas, align: center, size_weight: dominant, z: 0}
+        - {element: model_or_person, zone: center,   align: center, size_weight: medium,   z: 1}
+        - {element: product,      zone: center,       align: center, size_weight: medium,   z: 2}
+        - {element: caption_band, zone: bottom_band,  align: left,   size_weight: medium,   z: 6}
+        - {element: support_line, zone: bottom_band,  align: left,   size_weight: small,    z: 7}
+        - {element: logo,         zone: top_left,     align: left,   size_weight: minimal,  z: 9}
+      focal_path: "lifestyle moment -> product -> caption band headline -> support."
+      negative_space: "the solid band gives copy a flat high-contrast home."
+    compatible_shots: [lifestyle, usage_hero_caption_band, generic_lifestyle_inuse, beverage_lifestyle_inhand, apparel_lifestyle_street, tech_in_use_lifestyle]
+    copy_slots:
+      headline: "Benefit or moment."
+      support: "One support line."
+      cta: "Soft / direct."
+    prompt_scaffold: >
+      "{aspect} lifestyle post. {lifestyle/in-use scene} filling the top two-thirds,
+      product visible and sharp. A flat {color} caption band across the bottom third
+      with left-aligned headline: "{headline}" and smaller line: "{support}".
+      Small logo top-left. Band high-contrast and legible."
+    best_for: [apparel_fashion, footwear, beverage, food, electronics_gadgets, home_decor]
+    works_for: [beauty_skincare, health_supplements, bags_leather, cosmetics_makeup]
+    avoid: [fragrance, jewelry_accessories]
+    needs_human: optional
+    model_tips: Caption band must be flat and high-contrast for legibility on busy feeds.
+    notes: Reliable direct-response organic + paid layout.
+
+  - id: post_styled_flat_lay
+    name: Styled flat-lay
+    surface: feed_post
+    formats: [feed_1x1, feed_4x5]
+    objective: consideration
+    summary: Overhead arrangement of product + complementary props / range.
+    layout_blueprint:
+      background: "top-down tonal surface; balanced negative space."
+      elements:
+        - {element: product,   zone: center,       align: center, size_weight: dominant, z: 2}
+        - {element: props_decorative, zone: scattered, align: center, size_weight: small, z: 3}
+        - {element: headline,  zone: top_band,     align: left,   size_weight: small,    z: 6}
+        - {element: logo,      zone: bottom_right, align: right,  size_weight: minimal,  z: 9}
+      focal_path: "overall aesthetic -> hero product -> optional label."
+      negative_space: "even spacing between props; product clearly the anchor."
+    compatible_shots: [flat_lay, generic_flat_lay, apparel_flat_lay_styled, skincare_flat_lay_routine, makeup_flat_lay_kit, food_flat_lay_spread]
+    copy_slots:
+      headline: "Collection / routine label (optional)."
+    prompt_scaffold: >
+      "{aspect} styled flat-lay, top-down on a tonal surface, even shadowless light.
+      {product} as the anchor with complementary props arranged with balanced
+      negative space. Optional small label top-left: "{headline}". Small logo
+      bottom-right. Aesthetic, tidy, product clearly the hero."
+    best_for: [beauty_skincare, cosmetics_makeup, food, apparel_fashion, home_decor]
+    works_for: [health_supplements, beverage, jewelry_accessories, bags_leather]
+    avoid: [electronics_gadgets, fragrance]
+    needs_human: false
+    model_tips: Even shadowless overhead light; on-brand textured surface.
+    notes: Cheap, flexible storytelling for ranges/routines.
+
+  - id: post_detail_macro
+    name: Detail / texture macro
+    surface: feed_post
+    formats: [feed_1x1, feed_4x5]
+    objective: consideration
+    summary: Tight close-up on the most premium detail; quality-forward.
+    layout_blueprint:
+      background: "the texture fills the frame; product IS the background."
+      elements:
+        - {element: product,  zone: full_canvas, align: center, size_weight: dominant, z: 2}
+        - {element: headline, zone: bottom_band, align: left,   size_weight: small,    z: 6}
+        - {element: logo,     zone: top_left,    align: left,   size_weight: minimal,  z: 9}
+      focal_path: "texture/detail -> optional quality claim -> logo."
+      negative_space: "a softer/blurred corner holds any text."
+    compatible_shots: [detail, macro, apparel_detail_fabric, footwear_detail_material, skincare_texture_macro, bag_detail_craft, home_detail_texture, jewelry_macro_sparkle, makeup_swatch_macro]
+    copy_slots:
+      headline: "Optional one-line quality claim."
+    prompt_scaffold: >
+      "{aspect} macro post. Extreme close-up of {material/finish}, filling the frame,
+      crisp tactile detail, raking side light. Optional short claim bottom-left over
+      a softer area: "{headline}". Small logo top-left. Tactile, premium, faithful
+      to the real material."
+    best_for: [jewelry_accessories, beauty_skincare, cosmetics_makeup, bags_leather, apparel_fashion, home_decor]
+    works_for: [food, footwear, electronics_gadgets, beverage]
+    avoid: [health_supplements]
+    needs_human: false
+    model_tips: Raking side light to reveal texture; faithful to the real material.
+    notes: Strong secondary frame; justifies price/quality.
+
+  - id: post_color_block_float
+    name: Color-block product float
+    surface: feed_post
+    formats: [feed_1x1, feed_4x5]
+    objective: conversion
+    summary: Product cutout floating on a bold brand color field with a clear text zone.
+    layout_blueprint:
+      background: "saturated solid brand color field."
+      elements:
+        - {element: product,   zone: center,      align: center, size_weight: dominant, z: 2}
+        - {element: props_decorative, zone: center, align: center, size_weight: minimal, z: 3}  # contact shadow
+        - {element: headline,  zone: top_band,    align: center, size_weight: medium,   z: 6}
+        - {element: cta,       zone: bottom_band, align: center, size_weight: small,    z: 8}
+        - {element: logo,      zone: top_left,    align: left,   size_weight: minimal,  z: 9}
+      focal_path: "headline -> floating product -> CTA."
+      negative_space: "flat type zones top and bottom; product floats center."
+    compatible_shots: [hero, color_block_product_float, generic_color_block_float, makeup_product_hero_color, footwear_hero_float]
+    copy_slots:
+      headline: "Bold short headline / offer."
+      cta: "Direct."
+    prompt_scaffold: >
+      "{aspect} color-block post on a saturated {brand color} field. {product} cutout
+      floating center with a defined contact shadow, sharp. Bold headline top:
+      "{headline}". CTA chip bottom: "{cta}". Small logo top-left. Punchy, high
+      contrast, flat type zones."
+    best_for: [cosmetics_makeup, footwear, beverage, electronics_gadgets, beauty_skincare]
+    works_for: [apparel_fashion, food, home_decor, bags_leather]
+    avoid: [fragrance, jewelry_accessories]
+    needs_human: false
+    model_tips: Defined contact shadow; keep the type zone perfectly flat.
+    notes: High-contrast, punchy; great for offers and launches.
+
+  - id: post_brand_bar_grid
+    name: Brand-bar 2x2 grid
+    surface: feed_post
+    formats: [feed_1x1, feed_4x5]
+    objective: consideration
+    summary: Brand header strip above a balanced 2x2 grid of products/angles/colorways.
+    layout_blueprint:
+      background: "clean; a top brand strip over a 2x2 tile grid."
+      elements:
+        - {element: headline,  zone: top_band, align: center, size_weight: small,    z: 6}  # brand header
+        - {element: product_grid, zone: center, align: center, size_weight: dominant, z: 2}
+        - {element: support_line, zone: under_each_tile, align: center, size_weight: minimal, z: 7}
+      focal_path: "brand header -> scan the four tiles -> captions."
+      negative_space: "equal gutters; matched perspective across tiles."
+    compatible_shots: [group, brand_bar_2x2_grid, generic_clean_hero, hero]
+    copy_slots:
+      header: "Brand / collection header."
+      captions: "Optional per-tile captions."
+    prompt_scaffold: >
+      "{aspect} 2x2 grid post. A top brand strip: "{header}". Below, four equal
+      tiles of {products/angles/colorways}, matched perspective and uniform light,
+      equal gutters. Optional small caption under each tile. Tidy, balanced, legible."
+    best_for: [apparel_fashion, footwear, cosmetics_makeup, home_decor, food]
+    works_for: [beauty_skincare, bags_leather, beverage, electronics_gadgets, jewelry_accessories]
+    avoid: [fragrance]
+    needs_human: optional
+    model_tips: Matched perspective + uniform light across all four tiles.
+    notes: Showcase families, colorways, or alternative angles in one frame.
+
+  - id: post_bento_grid
+    name: Explore bento grid
+    surface: feed_post
+    formats: [feed_1x1, feed_4x5]
+    objective: awareness
+    summary: Asymmetric modular tiles mixing macro, lifestyle and minimal copy.
+    layout_blueprint:
+      background: "modular bento mosaic; uniform grade across tiles."
+      elements:
+        - {element: hero_tile,    zone: center,      align: center, size_weight: dominant, z: 2}
+        - {element: support_tiles, zone: surrounding, align: center, size_weight: medium,  z: 2}
+        - {element: headline,     zone: one_tile,    align: left,   size_weight: small,    z: 6}
+      focal_path: "hero tile -> supporting crops -> copy tile."
+      negative_space: "clean tile gutters; one clear hero tile dominates."
+    compatible_shots: [group, explore_bento_grid, collage_mosaic, detail, lifestyle]
+    copy_slots:
+      headline: "One discovery line."
+    prompt_scaffold: >
+      "{aspect} bento-grid post. An asymmetric mosaic of tiles: one large hero tile
+      ({hero shot}) plus smaller macro + lifestyle crops, and one tile with a short
+      line: "{headline}". Uniform color grade across all tiles, clean gutters,
+      one clear hero, legible."
+    best_for: [beauty_skincare, home_decor, food, cosmetics_makeup, health_supplements]
+    works_for: [beverage, apparel_fashion, electronics_gadgets, fragrance, bags_leather]
+    avoid: [jewelry_accessories]
+    needs_human: optional
+    model_tips: Uniform grade across tiles; one clear hero tile.
+    notes: Editorial discovery for multi-facet products / ingredient stories.
+
+  - id: post_editorial_full_bleed
+    name: Editorial full-bleed
+    surface: feed_post
+    formats: [feed_4x5]
+    objective: awareness
+    summary: Magazine-style full-frame photo with fine type in negative space.
+    layout_blueprint:
+      background: "full-bleed premium image; type lives in the image's empty space."
+      elements:
+        - {element: scene,    zone: full_canvas, align: center, size_weight: dominant, z: 0}
+        - {element: product,  zone: center,       align: center, size_weight: medium,   z: 2}
+        - {element: headline, zone: negative_space_region, align: left, size_weight: small, z: 6}
+        - {element: logo,     zone: bottom_center, align: center, size_weight: minimal,  z: 9}
+      focal_path: "atmosphere -> product -> restrained type."
+      negative_space: "fine type placed in a calm empty region (sky/wall/floor)."
+    compatible_shots: [editorial_full_bleed, on_model, scene, fragrance_luxe_hero, apparel_on_model_editorial, jewelry_styled_still, home_styled_vignette]
+    copy_slots:
+      headline: "Elegant short line."
+    prompt_scaffold: >
+      "{aspect} editorial full-bleed post. Atmospheric premium image filling the
+      frame, {product/scene} elegant and in focus. A restrained line of fine type
+      set into a calm empty region: "{headline}". Small logo bottom-center.
+      Magazine-grade, minimal type, generous negative space."
+    best_for: [fragrance, jewelry_accessories, apparel_fashion, bags_leather, beauty_skincare, home_decor]
+    works_for: [cosmetics_makeup, footwear]
+    avoid: [health_supplements, food, beverage, electronics_gadgets]
+    needs_human: optional
+    model_tips: Atmospheric, high-res imagery; minimal type.
+    notes: Premium brand-building post.
+
+  - id: post_ugc_social_proof
+    name: UGC / social-proof post
+    surface: feed_post
+    formats: [feed_1x1, feed_4x5]
+    objective: consideration
+    summary: Authentic in-hand/in-scene product with a customer quote + rating.
+    layout_blueprint:
+      background: "candid non-studio scene; feed-native."
+      elements:
+        - {element: product,         zone: center,       align: center, size_weight: dominant, z: 2}
+        - {element: badges_or_stars, zone: top_center,    align: center, size_weight: small,    z: 5}
+        - {element: testimonial_quote, zone: center_overlay, align: center, size_weight: medium, z: 6}
+        - {element: support_line,    zone: bottom_center, align: center, size_weight: minimal,  z: 7}  # attribution
+      focal_path: "stars -> quote -> candid product -> attribution."
+      negative_space: "quote sits on a soft/dimmed area for legibility."
+    compatible_shots: [lifestyle, ugc_quote_social_proof, skincare_in_hand_lifestyle, beverage_lifestyle_inhand, generic_lifestyle_inuse]
+    copy_slots:
+      quote: "Short real customer quote."
+      attribution: "Name / handle."
+      rating: "Stars."
+    prompt_scaffold: >
+      "{aspect} UGC-style post. Candid in-hand/in-scene {product}, non-studio light,
+      slightly imperfect. A row of five stars top-center. Centered quote:
+      "{quote}", attribution below: "{attribution}". Authentic, legible; stars
+      and quote must be real, no over-retouching."
+    best_for: [beauty_skincare, cosmetics_makeup, food, beverage, health_supplements, apparel_fashion]
+    works_for: [footwear, home_decor, electronics_gadgets, bags_leather]
+    avoid: [fragrance, jewelry_accessories]
+    needs_human: true
+    model_tips: Non-studio light; avoid over-retouching; quote on a soft area.
+    notes: Trust-building organic + paid; quotes must be real.
+
+  - id: post_ingredient_scene
+    name: Ingredient / what's-inside scene
+    surface: feed_post
+    formats: [feed_1x1, feed_4x5]
+    objective: awareness
+    summary: Product with its hero ingredients/components artfully arranged.
+    layout_blueprint:
+      background: "bright fresh surface; product amid its real ingredients."
+      elements:
+        - {element: product,         zone: center,    align: center, size_weight: dominant, z: 2}
+        - {element: props_decorative, zone: surrounding, align: center, size_weight: medium, z: 3}  # ingredients
+        - {element: headline,        zone: top_band,   align: center, size_weight: small,    z: 6}
+        - {element: callout_lines,   zone: surrounding, align: left,  size_weight: minimal,  z: 4}  # optional labels
+      focal_path: "ingredient hook -> product -> components -> optional labels."
+      negative_space: "ingredients frame, not bury, the product."
+    compatible_shots: [scene, skincare_ingredient_scene, food_ingredient_scene, beverage_ingredient_fresh, supplement_ingredient_efficacy]
+    copy_slots:
+      headline: ""What's inside" / ingredient hook."
+    prompt_scaffold: >
+      "{aspect} ingredient post, bright fresh light. {product} centered, sharp, amid
+      its real {ingredients/components} arranged artfully around it. Top hook:
+      "{headline}". Optional thin labels naming key ingredients. Fresh, clean,
+      ingredients match the real formula, no unproven claims."
+    best_for: [beauty_skincare, food, beverage, health_supplements]
+    works_for: [cosmetics_makeup, home_decor]
+    avoid: [fragrance, jewelry_accessories, bags_leather, electronics_gadgets, footwear, apparel_fashion]
+    needs_human: false
+    model_tips: Match ingredients to the real formula; bright, fresh light.
+    notes: Connects formula to nature/quality; avoid unproven claims.
+
+  - id: post_scene_vignette
+    name: Styled scene / room vignette
+    surface: feed_post
+    formats: [feed_1x1, feed_4x5]
+    objective: awareness
+    summary: Product as the anchor of an aspirational styled environment.
+    layout_blueprint:
+      background: "styled corner / room scene; soft natural window light."
+      elements:
+        - {element: scene,           zone: full_canvas, align: center, size_weight: dominant, z: 0}
+        - {element: product,         zone: center,       align: center, size_weight: medium,   z: 2}
+        - {element: props_decorative, zone: surrounding, align: center, size_weight: small,    z: 3}
+        - {element: headline,        zone: bottom_band,  align: left,   size_weight: small,     z: 6}
+      focal_path: "scene mood -> product as anchor -> optional mood line."
+      negative_space: "product clearly the hero of the styled space."
+    compatible_shots: [scene, home_styled_vignette, home_candle_ambiance, fragrance_mood_scene, jewelry_styled_still]
+    copy_slots:
+      headline: "Optional mood line."
+    prompt_scaffold: >
+      "{aspect} styled-scene post. {product} as the anchor of an aspirational
+      {styled corner/room}, complementary props, soft natural window light. Optional
+      mood line bottom-left: "{headline}". Product clearly the hero of the scene."
+    best_for: [home_decor, fragrance, jewelry_accessories, beauty_skincare]
+    works_for: [bags_leather, apparel_fashion, food, beverage]
+    avoid: [electronics_gadgets, health_supplements, footwear]
+    needs_human: false
+    model_tips: Soft natural window light; product clearly the hero of the scene.
+    notes: Sells the feeling/space, not just the object.
+
+  - id: post_action_moment
+    name: Action / motion moment
+    surface: feed_post
+    formats: [feed_1x1, feed_4x5]
+    objective: consideration
+    summary: Pour, drizzle, splash, snap or apply frozen mid-motion.
+    layout_blueprint:
+      background: "the motion fills the frame; hard/backlight to freeze it."
+      elements:
+        - {element: product,         zone: center,      align: center, size_weight: dominant, z: 2}
+        - {element: props_decorative, zone: center,     align: center, size_weight: medium,   z: 3}  # splash/drizzle
+        - {element: headline,        zone: bottom_band, align: center, size_weight: small,    z: 6}
+        - {element: logo,            zone: top_left,    align: left,   size_weight: minimal,  z: 9}
+      focal_path: "frozen motion -> product/label -> sensory line."
+      negative_space: "keep the label readable amid the motion."
+    compatible_shots: [action, food_action_moment, beverage_splash_action, skincare_texture_macro]
+    copy_slots:
+      headline: "One sensory / benefit line."
+    prompt_scaffold: >
+      "{aspect} action post. {pour/splash/drizzle/snap} of {product} frozen
+      mid-motion, hard/backlight, crisp droplets. Product/label readable. One sensory
+      line bottom-center: "{headline}". Small logo top-left. Thumb-stopping,
+      dynamic, legible."
+    best_for: [food, beverage, beauty_skincare, cosmetics_makeup]
+    works_for: [health_supplements, home_decor]
+    avoid: [jewelry_accessories, bags_leather, electronics_gadgets, apparel_fashion, footwear, fragrance]
+    needs_human: optional
+    model_tips: Hard/backlight to freeze motion; keep label readable.
+    notes: Thumb-stopping; great hook frame.
+
+  - id: post_on_model
+    name: On-model / worn
+    surface: feed_post
+    formats: [feed_1x1, feed_4x5]
+    objective: awareness
+    summary: Product worn to convey scale, fit and styling.
+    layout_blueprint:
+      background: "editorial or candid environment; model fills the frame."
+      elements:
+        - {element: model_or_person, zone: center,     align: center, size_weight: dominant, z: 1}
+        - {element: product,         zone: center,     align: center, size_weight: medium,   z: 2}
+        - {element: headline,        zone: bottom_band, align: center, size_weight: small,   z: 6}
+        - {element: logo,            zone: top_left,   align: left,   size_weight: minimal,  z: 9}
+      focal_path: "model+worn product -> optional styling line."
+      negative_space: "headline over a calmer region; product clearly readable."
+    compatible_shots: [on_model, apparel_on_model_editorial, makeup_on_model_beauty, jewelry_on_model, footwear_on_foot_lifestyle, bag_on_model_street]
+    copy_slots:
+      headline: "Optional styling / benefit line."
+    prompt_scaffold: >
+      "{aspect} on-model post. A real, diverse model wearing/holding {product},
+      product clearly readable and sharp, editorial or candid framing. Optional
+      styling line bottom-center: "{headline}". Small logo top-left. Conveys
+      scale + styling."
+    best_for: [apparel_fashion, footwear, jewelry_accessories, cosmetics_makeup, bags_leather]
+    works_for: [beauty_skincare, fragrance]
+    avoid: [food, beverage, electronics_gadgets, health_supplements, home_decor]
+    needs_human: true
+    model_tips: Use a real, diverse model; keep the product clearly readable.
+    notes: Conveys scale + styling better than product-only.
+
+# ============================================================================
+# 6. STORY / REELS TEMPLATES (9:16)
+# ============================================================================
+# Each story is composed AROUND its sticker, which we RENDER into the frame.
+# `widget_sticker` = the band the native sticker is drawn into (keep its backdrop
+# calm so it reads); `widget_native` = the visual energy that makes that sticker
+# perform. Non-interactive frames first, then widget-specific frames.
+# ============================================================================

@@ -1,0 +1,15 @@
+# Which templates fit which funnel stage, and the golden rules
+# From e-com-world's image specs (layout-first libraries). Placement blueprints, not text to paste.
+
+step_8_prompt: "assemble from prompt_scaffold using prompt_grammar; quote all on-image text; append guardrails."
+  funnel_quick_map:
+    TOFU: [ad_clean_product_hero, ad_lifestyle_aspiration, ad_in_use_demo, ad_problem_solution_twoline, ad_brand_statement_typographic, ad_new_arrival_launch, ad_founder_brand_story]
+    MOFU: [ad_feature_callout_annotated, ad_before_after_split, ad_star_rating_proof, ad_testimonial_quote_overlay, ad_versus_comparison, ad_listicle_three_reasons, ad_award_badge_authority, ad_value_proposition_pillars]
+    BOFU: [ad_discount_hero, ad_offer_flag_corner, ad_urgency_scarcity, ad_price_tag_value, ad_lead_gen_qualifier, ad_seasonal_sale_banner, ad_back_in_stock, ad_free_shipping_perk]
+  golden_rules:
+    - "default to MEDIUM text:image ratio: clear product + one message + CTA. (Databank: medium ratio scores highest.)"
+    - "clean solid/soft background behind any text-carrying ad."
+    - "one focal element, one message, one CTA."
+    - "lead with the product unless the archetype is testimonial/lifestyle/founder/celebrity."
+    - "all proof (stars, counts, press, awards, prices, stats) must be real & supplied; else omit."
+    - "render to the native placement; never reuse a feed crop in a 9:16 slot."

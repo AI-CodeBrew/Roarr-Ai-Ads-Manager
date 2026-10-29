@@ -1,0 +1,156 @@
+# Posts and Stories layout system: grid, Story safe zones, sticker bands, prompt grammar
+# From e-com-world's image specs (layout-first libraries). Placement blueprints, not text to paste.
+
+#   Stories are composed AROUND an interactive sticker that we RENDER into the
+#   image. Each story template declares a `widget` and a `widget_sticker` band
+#   where that native Instagram sticker is drawn (the band stays free of product
+#   detail/text so the sticker reads cleanly), plus a `widget_native` note
+#   describing the visual
+#   ENERGY that makes that specific sticker perform (a poll wants two contrasting
+#   options; a slider wants tactile/sensory emotion; a countdown wants suspense).
+#
+# Coordinate system: see `composition_grid` (shared with the ad library). Every
+# element references a zone id + alignment + size_weight + z (draw order).
+# ============================================================================
+
+version: 2
+intent: organic_owned
+pairs_with: [product-shoot/references (shot styles), paid-ads/references]
+shares_vocabulary_with: paid-ads/references  # same layout_grid / element z-order
+
+# ----------------------------------------------------------------------------
+# 1. COMPOSITION GRID  — shared coordinate vocabulary (+ story-specific bands)
+# ----------------------------------------------------------------------------
+composition_grid:
+  zones_3x3: [top_left, top_center, top_right, mid_left, center, mid_right, bottom_left, bottom_center, bottom_right]
+  bands:
+    top_band:       "full-width strip across the top ~15-22% (brand / eyebrow)"
+    bottom_band:    "full-width strip across the bottom ~22-30% (headline + cta/caption)"
+    left_rail:      "left vertical column ~30-40%"
+    right_rail:     "right vertical column ~30-40%"
+    center_overlay: "boxed copy floated over the image center"
+  feed_thirds:   { top_30: "brand/eyebrow", middle_40: "product focal", bottom_30: "headline + cta" }
+  story_thirds:  { top_third: "logo/brand + breathing room", middle_third: "subject focal", lower_third: "copy / sticker zone" }
+  safe_margins:
+    feed_1x1_4x5:    "keep text & logos within 6-8% of every edge"
+    story_reel_9x16: "PLATFORM UI: top ~14% (profile/close) and bottom ~20% (caption/send) reserved; never place key content there"
+  story_widget_bands:   # where each native sticker physically lands; this is the band the sticker is RENDERED into
+    poll:      "horizontal band ~30-50% from the bottom (two option pills)"
+    question:  "lower-center, bottom ~35-45% (typed-answer box)"
+    slider:    "horizontal belt centered ~55-65% from the top (single emoji on a track)"
+    quiz:      "lower third, bottom ~35% (four answer tiles)"
+    countdown: "lower third, bottom ~35% (timer)"
+    link:      "bottom ~20% (link/cta pill)"
+    add_yours: "lower-center, bottom ~30-45% (prompt label + square 'add yours' photo tile)"
+    reveal:    "center, ~40-60% (blurred 'tap to reveal' tile)"
+    reminder:  "lower third, bottom ~30-40% (event reminder pill with bell)"
+    rating:    "lower-center, bottom ~30-45% (horizontal 5-star drag rating)"
+    reaction:  "lower third, bottom ~30-40% (single emoji reaction sticker)"
+  text_blocks_max: { feed: 3, story: 2 }
+  notes: "GPT Image renders fewer, well-separated text blocks reliably. Group copy into bands; keep the widget band's backdrop calm so the rendered sticker stays legible."
+
+# ----------------------------------------------------------------------------
+# 2. ELEMENT TAXONOMY  — canonical parts + default draw order (z_order)
+# ----------------------------------------------------------------------------
+element_taxonomy:
+  z_order_default:   # lowest = back, highest = front
+    - {z: 0,  element: background_or_scene, note: "color field, set, or environment"}
+    - {z: 1,  element: model_or_person,     note: "human subject / hands; optional"}
+    - {z: 2,  element: product,             note: "hero SKU(s); sharpest, highest contrast"}
+    - {z: 3,  element: props_decorative,    note: "ingredients, swatches, shapes, shadows"}
+    - {z: 4,  element: callout_lines,       note: "feature leaders (rare in organic)"}
+    - {z: 5,  element: badges_or_stars,     note: "rating, award; must be real"}
+    - {z: 6,  element: headline_caption,    note: "the hook / caption — largest type"}
+    - {z: 7,  element: support_line,        note: "secondary copy / attribution"}
+    - {z: 8,  element: cta_or_sticker_cue,  note: "soft CTA, or a hint toward the sticker"}
+    - {z: 9,  element: logo,                note: "small brand mark"}
+    - {z: 10, element: widget_sticker,       note: "(stories) RENDER the native Instagram sticker (poll/quiz/slider/link/etc.) into its band — see widget_render for the look of each"}
+  rules:
+    product: "largest mass, sharpest focus; pass the REAL product image as reference."
+    widget_sticker: "(stories) DRAW the interactive sticker in its band so the frame looks like a real, ready-to-tap story; style it per widget_render.appearance."
+    logo: "minimal; a corner or the top band."
+
+# ----------------------------------------------------------------------------
+# 3. COMPOSITION PRINCIPLES  — apply to every template
+# ----------------------------------------------------------------------------
+composition_principles:
+  native_feel: "organic content should look feed-native, not like a polished banner. Lean candid for UGC/story; reserve studio polish for showcase/editorial posts."
+  visual_hierarchy: "one dominant focal element (usually the product/subject); caption second; cue/CTA third."
+  focal_path: "feed = Z/F path (brand top -> product -> caption -> cta). Story = vertical top-to-bottom path ending at the sticker zone."
+  negative_space: "protect a clean band for copy AND, in stories, keep the widget band's backdrop calm behind the rendered sticker."
+  thumb_stop: "the first frame must earn the stop: contrast, motion, face, or a bold focal crop."
+  widget_awareness: "(stories) design the upper frame to MOTIVATE the sticker action AND render the sticker itself in its band so the story reads as ready-to-tap; keep the band's backdrop calm so the rendered sticker stays legible."
+  one_message: "one idea per frame; extra points go to a carousel/next story, not a cluttered single frame."
+
+# ----------------------------------------------------------------------------
+# 4. PROMPT GRAMMAR  — blueprint -> GPT Image prompt
+# ----------------------------------------------------------------------------
+prompt_grammar:
+  structure: >
+    [format & aspect] + [scene/background] + [subject/product placement & shot recipe] +
+    [model if any] + [element-by-element placement with exact zones] +
+    [exact on-image text in quotes per slot] + [color/light/mood] +
+    [negative space + (story) widget sticker RENDERED in its band over a calm backdrop] + [guardrails].
+  placement_language:
+    - "name the zone: 'upper two-thirds', 'lower-center', 'bottom 20% left clean'."
+    - "state size + draw order for overlaps."
+    - "(story) explicitly RENDER the sticker in its band: 'in the band ~30-50% from the bottom, draw the Instagram poll sticker with the two option labels'."
+  text_rules:
+    - "wrap every on-image word in double quotes exactly as it should render."
+    - "respect text_blocks_max; group copy into bands."
+    - "font character in plain language (e.g. 'bold condensed sans', 'elegant serif'); never a font file name."
+  reference_images: ["always pass the REAL product photo(s); logo is the LAST reference."]
+  guardrails:
+    - "(stories) DO render the native Instagram sticker/UI for the chosen widget in its band — poll pills, quiz tiles, slider track, link/cta pill, etc. — so the frame looks like a real, tappable story. Style per widget_render.appearance."
+    - "NO fabricated proof: ratings, counts, press, awards, stats must be real & supplied; else omit. A rendered rating/quiz sticker should use neutral/empty states (no pre-filled stars, no fake vote %) unless real values are supplied; countdowns/reminders use a real date only."
+    - "render to the native placement size (a feed crop underperforms in a 9:16 slot)."
+    - "health/supplements: label fidelity exact; no disease claims."
+
+# ----------------------------------------------------------------------------
+# 4.5 WIDGET RENDER  — render the native sticker into every story
+# ----------------------------------------------------------------------------
+# STORIES RENDER THEIR WIDGET. Each story template declares a `widget`; the prompt
+# tells GPT Image to DRAW that Instagram sticker (poll pills, quiz tiles, slider
+# track, link pill, etc.) into its band so the frame looks like a real, ready-to-tap
+# story. `widget_key_map` resolves the template's `widget:` value to the band +
+# look spec below. Use `appearance[key]` to describe how the sticker should look.
+# Optional: set render_widget=off only if you specifically want a bare image with no
+# sticker drawn (rare) — default is ON (render).
+# ----------------------------------------------------------------------------
+widget_render:
+  flag: render_widget          # values: on (default, render the sticker) | off (bare image, no sticker)
+  default: on
+  guidance:
+    - "DRAW the declared widget's native Instagram sticker in its band — make it look real and tappable."
+    - "match the native look: rounded, semi-transparent frosted panel, system sans text, IG-style; the chosen accent/brand colors are fine."
+    - "data integrity only: use neutral/empty states (un-voted poll, blank answer box, un-dragged slider/stars) unless REAL values are supplied; countdowns/reminders use a real date."
+    - "the upper composition still does the persuading; place the sticker so it reads cleanly against a calm backdrop."
+  widget_key_map:   # template `widget:` value -> appearance/band key
+    poll_sticker: poll
+    question_sticker: question
+    emoji_slider: slider
+    quiz_sticker: quiz
+    countdown_sticker: countdown
+    link_sticker: link
+    add_yours_sticker: add_yours
+    reveal_sticker: reveal
+    reminder_sticker: reminder
+    rating_sticker: rating
+    reaction_sticker: reaction
+    none: none
+  appearance:   # how each rendered sticker should look
+    poll:      "two stacked or side-by-side rounded pills with the two option labels; thin divider; no vote percentages."
+    question:  "rounded box with a small prompt label on top and an empty 'type something...' answer field."
+    slider:    "horizontal track with a single emoji knob resting at the left/center; no result fill."
+    quiz:      "stacked question pill + four rounded answer tiles (A-D), all neutral (no correct/!% marks)."
+    countdown: "rounded pill showing an event title + a neutral DD:HH:MM:SS style timer (use a real date only)."
+    link:      "single rounded pill with a small link/chain glyph and short label (e.g. the cta text)."
+    add_yours: "small square photo tile with a '+' and a prompt label beside/above it."
+    reveal:    "centered rounded tile reading 'tap to reveal' over a blurred/obscured area."
+    reminder:  "rounded pill with a bell glyph + event name + date (real date only)."
+    rating:    "row of 5 outline stars (un-filled by default) with a small prompt label."
+    reaction:  "single large emoji reaction sticker on a small rounded chip."
+
+# ============================================================================
+# 5. FEED POST TEMPLATES (1:1 / 4:5)
+# ============================================================================

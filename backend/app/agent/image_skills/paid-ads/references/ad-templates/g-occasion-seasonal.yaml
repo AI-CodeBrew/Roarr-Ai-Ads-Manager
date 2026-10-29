@@ -1,0 +1,457 @@
+# Ad templates, Group G — Occasion / Seasonal   (Bofu; Time-Bound)
+# From e-com-world's image specs (layout-first libraries). Placement blueprints, not text to paste.
+
+templates:
+  # ==========================================================================
+  # GROUP G — OCCASION / SEASONAL   (BOFU; time-bound)
+  # ==========================================================================
+
+  - id: ad_seasonal_sale_banner
+    name: Seasonal sale banner
+    archetype: occasion_seasonal
+    funnel_stage: BOFU
+    objective: conversion
+    formats: [1x1, 4x5, 9x16]
+    text_image_ratio: medium
+    summary: >
+      Seasonal theme color + named sale (Spring Sale, Black Friday) over product
+      or scene; offer is the headline.
+    layout_blueprint:
+      background: "season-themed scene or solid; festive accent."
+      elements:
+        - {element: headline_sale, zone: top_band,    align: center, size_weight: large,    z: 7}
+        - {element: product,       zone: center,       align: center, size_weight: dominant, z: 2}
+        - {element: offer_badge,   zone: center_overlay, align: center, size_weight: medium, z: 6}
+        - {element: cta,           zone: bottom_band,  align: center, size_weight: small,    z: 9}
+        - {element: logo,          zone: top_left,     align: left,   size_weight: minimal,  z: 10}
+      focal_path: "sale name -> offer -> product -> CTA."
+      negative_space: "festive but keep the offer area clean."
+    copy_slots:
+      headline_sale: "named sale, e.g. 'Spring Sale'"
+      offer: "the discount, e.g. 'Up to 70% Off'"
+      cta: "Shop Now / Get Early Access"
+    elements_present: [headline_sale, product, offer_badge, cta, logo]
+    shots: [product_in_context, lifestyle_context, product_on_seamless]
+    prompt_scaffold: >
+      "{aspect} seasonal sale ad with a {season} theme. {product/scene} centered.
+      Top headline: "{headline_sale}". A bold offer flag: "{offer}". CTA chip
+      bottom: "{cta}". Small logo top-left. Festive accent color, offer legible
+      and dominant,."
+    category_fit:
+      best_for: [apparel_fashion, footwear, electronics_gadgets, home_decor, beauty_skincare, food]
+      works_for: [beverage, bags_leather, cosmetics_makeup, health_supplements, jewelry_accessories]
+      avoid: [fragrance]
+    model_tips: "one named sale + one offer; don't stack multiple discounts."
+    notes: "COLLAGE3 'Biggest Black Friday / Up to 70% Off' scored 9."
+
+  - id: ad_gift_guide
+    name: Gift guide / 'under $X'
+    archetype: occasion_seasonal
+    funnel_stage: BOFU
+    objective: conversion
+    formats: [1x1, 4x5]
+    text_image_ratio: medium
+    summary: >
+      Curated giftable products with a price-anchored headline ('Gifts under
+      $100'); warm, holiday styling.
+    layout_blueprint:
+      background: "warm holiday set; gift props."
+      elements:
+        - {element: headline,     zone: top_band,    align: center, size_weight: large,    z: 7}
+        - {element: product_grid, zone: center,       align: center, size_weight: dominant, z: 2}
+        - {element: gift_props,   zone: scattered,    align: center, size_weight: small,    z: 3}
+        - {element: logo,         zone: bottom_center, align: center, size_weight: minimal, z: 10}
+      focal_path: "price-anchored headline -> giftable products -> logo."
+      negative_space: "props frame, don't crowd, the products."
+    copy_slots:
+      headline: "'Our Gifts Under $100'"
+    elements_present: [headline, product_grid, gift_props, logo]
+    shots: [flat_lay, styled_set, product_on_seamless]
+    prompt_scaffold: >
+      "{aspect} gift-guide ad, warm holiday set with subtle gift boxes/props.
+      {n} giftable products arranged neatly, sharp. Top headline: "{headline}".
+      Small logo bottom-center. Inviting, festive, products clearly visible,
+      props subtle,."
+    category_fit:
+      best_for: [apparel_fashion, beauty_skincare, cosmetics_makeup, jewelry_accessories, home_decor, food]
+      works_for: [footwear, bags_leather, fragrance, beverage, electronics_gadgets]
+      avoid: [health_supplements]
+    model_tips: "keep props subtle; the products and the price anchor are the message."
+    notes: "UNTUCKit 'OUR GIFTS UNDER $100' scored 8."
+
+  - id: ad_new_arrival_launch
+    name: New arrival / launch reveal
+    archetype: occasion_seasonal
+    funnel_stage: TOFU
+    objective: awareness
+    formats: [1x1, 4x5, 9x16]
+    text_image_ratio: low
+    summary: >
+      'New' / 'Just Dropped' framing on a hero product; freshness is the message.
+    layout_blueprint:
+      background: "clean solid or seasonal; spotlight feel."
+      elements:
+        - {element: eyebrow,    zone: top_band,     align: center, size_weight: small,    z: 7}
+        - {element: product,    zone: center,        align: center, size_weight: dominant, z: 2}
+        - {element: headline,   zone: bottom_band,  align: center, size_weight: medium,   z: 7}
+        - {element: cta,        zone: bottom_band,  align: center, size_weight: small,    z: 9}
+        - {element: logo,       zone: top_center,   align: center, size_weight: minimal,  z: 10}
+      focal_path: "'New' eyebrow -> product -> name -> CTA."
+      negative_space: "spotlight the product; minimal text."
+    copy_slots:
+      eyebrow: "'New Season' / 'Just Dropped'"
+      headline: "product/collection name"
+      cta: "Shop / View Collection"
+    elements_present: [eyebrow, product, headline, cta, logo]
+    shots: [hero_pedestal, product_on_seamless, three_quarter_hero]
+    prompt_scaffold: >
+      "{aspect} launch ad, clean {background}, subtle spotlight. Small top eyebrow:
+      "{eyebrow}". {product} centered, hero-lit, sharp. Bottom name: "{headline}"
+      and CTA chip: "{cta}". Logo top-center. Fresh, premium, minimal text, no
+      fake UI."
+    category_fit:
+      best_for: [footwear, apparel_fashion, beauty_skincare, cosmetics_makeup, fragrance, jewelry_accessories, electronics_gadgets]
+      works_for: [bags_leather, home_decor, beverage, food, health_supplements]
+      avoid: []
+    model_tips: "give the launch a real benefit or name; POC's vague launch scored 4."
+    notes: "vague 'new' with no hook underperforms — pair freshness with one concrete reason."
+
+  - id: ad_back_in_stock
+    name: Back in stock / restock
+    archetype: occasion_seasonal
+    funnel_stage: BOFU
+    objective: conversion
+    formats: [1x1, 4x5]
+    text_image_ratio: medium
+    summary: >
+      Restock announcement with availability detail; demand signal + CTA.
+    layout_blueprint:
+      background: "clean solid; product hero."
+      elements:
+        - {element: headline,     zone: top_band,    align: center, size_weight: large,    z: 7}
+        - {element: product,      zone: center,       align: center, size_weight: dominant, z: 2}
+        - {element: subheading,   zone: bottom_band,  align: center, size_weight: small,    z: 8}
+        - {element: cta,          zone: bottom_band,  align: center, size_weight: small,    z: 9}
+        - {element: logo,         zone: top_left,     align: left,   size_weight: minimal,  z: 10}
+      focal_path: "'Back In Stock' -> product -> availability -> CTA."
+      negative_space: "product clean, headline band clean."
+    copy_slots:
+      headline: "'Back In Stock'"
+      subheading: "availability detail, e.g. 'Available in Medium & Wide'"
+      cta: "Shop Now"
+    elements_present: [headline, product, subheading, cta, logo]
+    shots: [product_on_seamless, three_quarter_hero]
+    prompt_scaffold: >
+      "{aspect} restock ad, clean {background}. {product} centered, sharp. Top
+      headline: "{headline}". Bottom line: "{subheading}" and CTA chip:
+      "{cta}". Small logo top-left. Clear, demand-driven, legible,."
+    category_fit:
+      best_for: [footwear, apparel_fashion, beauty_skincare, cosmetics_makeup, electronics_gadgets]
+      works_for: [bags_leather, home_decor, food, beverage, health_supplements]
+      avoid: [fragrance, jewelry_accessories]
+    model_tips: "keep availability specific and real; one CTA."
+    notes: "Everyhuman 'Back In Stock / Available in Medium & Wide' scored 8.5."
+
+  # ==========================================================================
+  # GROUP H — ADDITIONAL HIGH-VALUE STRUCTURES
+  # ==========================================================================
+
+  - id: ad_award_badge_authority
+    name: Award / 'Voted Best' authority
+    archetype: social_proof
+    funnel_stage: MOFU
+    objective: consideration
+    formats: [1x1, 4x5]
+    text_image_ratio: medium
+    summary: >
+      A real award/'Voted Best' badge anchors a dramatic product shot; authority
+      is the hook.
+    layout_blueprint:
+      background: "moody/low-key to make the product and badge pop."
+      elements:
+        - {element: product,        zone: center,       align: center, size_weight: dominant, z: 2}
+        - {element: award_badge,     zone: top_right,   align: right,  size_weight: small,    z: 5}
+        - {element: headline,       zone: top_band,     align: left,   size_weight: large,    z: 7}
+        - {element: attribution,    zone: bottom_center, align: center, size_weight: small,   z: 8}
+        - {element: logo,           zone: bottom_center, align: center, size_weight: minimal, z: 10}
+      focal_path: "award headline -> product -> source attribution -> logo."
+      negative_space: "dark calm areas hold the type."
+    copy_slots:
+      headline: "'Voted Best ...'"
+      attribution: "the real awarding source"
+    elements_present: [product, award_badge, headline, attribution, logo]
+    shots: [dramatic_hero, three_quarter_hero, product_on_seamless]
+    prompt_scaffold: >
+      "{aspect} authority ad, moody low-key background. {product} centered, dramatic
+      light, sharp. Top headline: "{headline}". A small award badge top-right.
+      Source attribution near the bottom: "{attribution}". Logo bottom-center.
+      Bold, premium; use only the real award, no fabricated badges,."
+    category_fit:
+      best_for: [electronics_gadgets, health_supplements, footwear, beauty_skincare]
+      works_for: [apparel_fashion, home_decor, bags_leather]
+      avoid: [fragrance, jewelry_accessories, food]
+    model_tips: "the badge and source must be real; keep the headline short and bold."
+    notes: "Musclegun 'Voted Best All Round Massage Gun / Men's Health' scored 8."
+
+  - id: ad_quote_card_minimal
+    name: Minimal quote card (no product)
+    archetype: testimonial_ugc
+    funnel_stage: MOFU
+    objective: consideration
+    formats: [1x1, 4x5, 9x16]
+    text_image_ratio: high
+    summary: >
+      A single short customer quote as the whole creative on a clean field;
+      product implied via brand. Cheap to produce, scroll-stopping.
+    layout_blueprint:
+      background: "solid brand color; quote-led."
+      elements:
+        - {element: testimonial_quote, zone: center, align: center, size_weight: dominant, z: 8}
+        - {element: attribution,    zone: bottom_center, align: center, size_weight: small,  z: 8}
+        - {element: logo,           zone: bottom_center, align: center, size_weight: minimal, z: 10}
+      focal_path: "the quote -> attribution -> logo."
+      negative_space: "generous; the quote breathes."
+    copy_slots:
+      testimonial_quote: "short verbatim quote"
+      attribution: "name / initial"
+    elements_present: [testimonial_quote, attribution, logo]
+    shots: [abstract_brand]
+    prompt_scaffold: >
+      "{aspect} quote card on a solid {brand color}. Centered short quote in clean
+      sans: "{testimonial_quote}", attribution below: "{attribution}". Small
+      logo bottom-center. Minimal, lots of space, high legibility; real quote only,
+     ."
+    category_fit:
+      best_for: [apparel_fashion, beauty_skincare, food, beverage, health_supplements]
+      works_for: [footwear, home_decor, cosmetics_makeup, bags_leather]
+      avoid: [fragrance, jewelry_accessories]
+    model_tips: "one short quote; don't add a product if the format is meant to be clean."
+    notes: "Logohere 'I seriously want a million. —EMMI W.' scored 8."
+
+  - id: ad_benefit_headline_over_model
+    name: Benefit headline over model
+    archetype: product_demo
+    funnel_stage: MOFU
+    objective: consideration
+    formats: [1x1, 4x5, 9x16]
+    text_image_ratio: medium
+    summary: >
+      Model wearing/using the product fills the frame; one benefit headline in
+      a top or bottom band; the body is the proof.
+    layout_blueprint:
+      background: "model in context fills the canvas."
+      elements:
+        - {element: model_or_person, zone: center,    align: center, size_weight: dominant, z: 1}
+        - {element: product,        zone: center,     align: center, size_weight: medium,   z: 2}
+        - {element: headline,       zone: bottom_band, align: center, size_weight: large,   z: 7}
+        - {element: cta,            zone: bottom_band, align: center, size_weight: small,    z: 9}
+        - {element: logo,           zone: top_left,   align: left,   size_weight: minimal,  z: 10}
+      focal_path: "model+product -> benefit headline -> CTA."
+      negative_space: "headline band over a calmer part of the image (legs/floor/sky)."
+    copy_slots:
+      headline: "the wear/use benefit"
+      cta: "Shop Now"
+    elements_present: [model, product, headline, cta, logo]
+    shots: [model_three_quarter, lifestyle_context, product_in_use]
+    prompt_scaffold: >
+      "{aspect} model ad. {model} wearing/using {product} in {context}, the product
+      clearly visible and sharp. Bottom band, large benefit headline: "{headline}",
+      CTA chip below: "{cta}". Small logo top-left. Place text over a calm region;
+      aspirational but legible,."
+    category_fit:
+      best_for: [apparel_fashion, footwear, beauty_skincare, cosmetics_makeup, bags_leather]
+      works_for: [health_supplements, electronics_gadgets, fragrance, jewelry_accessories]
+      avoid: [food, beverage]
+    model_tips: "find a low-detail region for the headline; keep product unobstructed."
+    notes: "NEZ 'These Heels Provide the Best Arch Support...' scored 7.5."
+
+  - id: ad_flat_lay_styled
+    name: Styled flat-lay
+    archetype: product_hero
+    funnel_stage: TOFU
+    objective: awareness
+    formats: [1x1, 4x5]
+    text_image_ratio: low
+    summary: >
+      Top-down arrangement of product + complementary props; aesthetic and
+      shoppable; one short line.
+    layout_blueprint:
+      background: "top-down surface; tonal props."
+      elements:
+        - {element: product,    zone: center,       align: center, size_weight: dominant, z: 2}
+        - {element: props,      zone: scattered,    align: center, size_weight: small,    z: 3}
+        - {element: headline,   zone: top_band,     align: left,   size_weight: small,    z: 7}
+        - {element: logo,       zone: bottom_right, align: right,  size_weight: minimal,  z: 10}
+      focal_path: "overall aesthetic -> hero product -> short line."
+      negative_space: "balanced negative space between props."
+    copy_slots:
+      headline: "short aesthetic line"
+    elements_present: [product, props, headline, logo]
+    shots: [flat_lay, styled_set]
+    prompt_scaffold: >
+      "{aspect} styled flat-lay, top-down on a tonal surface. {product} as the hero
+      with complementary props arranged with balanced negative space, soft light.
+      Small top-left line: "{headline}". Small logo bottom-right. Aesthetic,
+      tidy, product clearly the hero,."
+    category_fit:
+      best_for: [beauty_skincare, cosmetics_makeup, food, home_decor, jewelry_accessories, fragrance]
+      works_for: [apparel_fashion, bags_leather, beverage, footwear]
+      avoid: [electronics_gadgets]
+    model_tips: "balance props around the hero; keep text minimal."
+    notes: "cookware flat-lay 'most aesthetically pleasing cookware' scored 8 on appeal."
+
+  - id: ad_app_feature_interface
+    name: App / feature interface showcase
+    archetype: product_demo
+    funnel_stage: MOFU
+    objective: consideration
+    formats: [1x1, 4x5, 9x16]
+    text_image_ratio: medium
+    summary: >
+      A device or app screen shown with a benefit headline; for tech/wearable/
+      service products. Use a stylized, non-deceptive interface.
+    layout_blueprint:
+      background: "lifestyle or solid; device is the hero."
+      elements:
+        - {element: device_or_screen, zone: center,    align: center, size_weight: dominant, z: 2}
+        - {element: headline,       zone: top_band,    align: center, size_weight: large,    z: 7}
+        - {element: cta,            zone: bottom_band, align: center, size_weight: small,    z: 9}
+        - {element: logo,           zone: top_left,    align: left,   size_weight: minimal,  z: 10}
+      focal_path: "headline -> device/screen -> CTA."
+      negative_space: "screen content readable; surrounding clean."
+    copy_slots:
+      headline: "the capability claim"
+      cta: "Download / Shop"
+    elements_present: [device_or_screen, headline, cta, logo]
+    shots: [device_hero, product_in_use, lifestyle_context]
+    prompt_scaffold: >
+      "{aspect} product/app ad. {device or stylized app screen} centered, sharp.
+      Top headline: "{headline}". CTA chip bottom: "{cta}". Small logo top-left.
+      Clean, modern; the interface is a generic stylization, NOT a clone of a real
+      platform, no fabricated metrics, chrome."
+    category_fit:
+      best_for: [electronics_gadgets, health_supplements]
+      works_for: [home_decor, beauty_skincare, apparel_fashion]
+      avoid: [fragrance, jewelry_accessories, food, beverage]
+    model_tips: "stylize any UI so it isn't a deceptive copy; keep metrics generic/real."
+    notes: "Strava 'Track and analyze your active life / Download for free' scored 8.5."
+
+  - id: ad_problem_agitate_relief
+    name: Problem-agitate-relief (PAR)
+    archetype: problem_solution
+    funnel_stage: TOFU
+    objective: awareness
+    formats: [1x1, 4x5, 9x16]
+    text_image_ratio: medium
+    summary: >
+      First-person relatable pain at top, the product as relief in the middle,
+      payoff line at bottom. Conversational, UGC-adjacent.
+    layout_blueprint:
+      background: "plain or soft lifestyle; calm."
+      elements:
+        - {element: headline_pain, zone: top_band,    align: center, size_weight: large,    z: 7}
+        - {element: product,       zone: center,       align: center, size_weight: dominant, z: 2}
+        - {element: subheading_relief, zone: bottom_band, align: center, size_weight: small, z: 8}
+        - {element: offer_badge,   zone: bottom_right, align: right,  size_weight: small,    z: 6}
+      focal_path: "pain line -> product -> relief line -> small offer."
+      negative_space: "two clean text bands top and bottom."
+    copy_slots:
+      headline_pain: "first-person pain, e.g. 'I Sweat Really Easily So...'"
+      subheading_relief: "the relief / fabric / fix"
+      offer: "optional small discount"
+    elements_present: [headline, product, subheading, offer_badge]
+    shots: [product_detail, product_in_use, product_on_seamless]
+    prompt_scaffold: >
+      "{aspect} relatable problem ad, calm {background}. {product} centered, sharp.
+      Top, first-person headline: "{headline_pain}". Bottom, relief line:
+      "{subheading_relief}". Optional small offer flag bottom-right: "{offer}".
+      Conversational, legible, one product,."
+    category_fit:
+      best_for: [apparel_fashion, health_supplements, beauty_skincare]
+      works_for: [footwear, home_decor, food, beverage, cosmetics_makeup]
+      avoid: [jewelry_accessories, fragrance]
+    model_tips: "keep the pain line in first person; one relief line."
+    notes: "'I Sweat Really Easily So I Started Wearing Jambys' scored 8."
+
+  - id: ad_free_shipping_perk
+    name: Free shipping / perk bar
+    archetype: offer_promo
+    funnel_stage: BOFU
+    objective: conversion
+    formats: [1x1, 4x5]
+    text_image_ratio: medium
+    summary: >
+      A non-discount perk (free shipping, free returns, interest-free) as the
+      headline over a clean product.
+    layout_blueprint:
+      background: "clean solid; product hero."
+      elements:
+        - {element: perk_bar,    zone: top_band,    align: center, size_weight: medium,   z: 7}
+        - {element: product,     zone: center,       align: center, size_weight: dominant, z: 2}
+        - {element: cta,         zone: bottom_band,  align: center, size_weight: small,    z: 9}
+        - {element: logo,        zone: top_left,     align: left,   size_weight: minimal,  z: 10}
+      focal_path: "perk -> product -> CTA."
+      negative_space: "perk bar clean; product clean."
+    copy_slots:
+      perk: "the perk, e.g. 'FREE SHIPPING on orders over $129'"
+      cta: "Shop Now"
+    elements_present: [perk_bar, product, cta, logo]
+    shots: [product_on_seamless, three_quarter_hero]
+    prompt_scaffold: >
+      "{aspect} perk ad, clean {background}. {product} centered, sharp. Top band
+      perk: "{perk}". CTA chip bottom: "{cta}". Small logo top-left. Clear,
+      conversion-focused, legible."
+    category_fit:
+      best_for: [apparel_fashion, footwear, bags_leather, electronics_gadgets, home_decor]
+      works_for: [beauty_skincare, food, beverage, health_supplements, cosmetics_makeup]
+      avoid: [fragrance, jewelry_accessories]
+    model_tips: "state the real threshold; one perk only."
+    notes: "SHEIN 'FREE SHIPPING on orders over CA$129' scored 7.5."
+
+  - id: ad_emotional_gift_sentiment
+    name: Emotional gifting / sentiment
+    archetype: lifestyle_aspiration
+    funnel_stage: TOFU
+    objective: awareness
+    formats: [1x1, 4x5, 9x16]
+    text_image_ratio: medium
+    summary: >
+      Sentimental hook tying the product to a relationship/meaning; warm; for
+      giftable/personalized items.
+    layout_blueprint:
+      background: "warm, intimate; soft light."
+      elements:
+        - {element: product_in_hand, zone: center,    align: center, size_weight: dominant, z: 2}
+        - {element: headline,       zone: top_band,    align: center, size_weight: medium,  z: 7}
+        - {element: subheading,     zone: bottom_band, align: center, size_weight: small,   z: 8}
+        - {element: logo,           zone: bottom_center, align: center, size_weight: minimal, z: 10}
+      focal_path: "emotional hook -> product/meaning -> reassurance -> logo."
+      negative_space: "soft, intimate framing; calm text zones."
+    copy_slots:
+      headline: "the sentimental hook"
+      subheading: "the meaning / what it stands for"
+    elements_present: [product, headline, subheading, logo]
+    shots: [product_in_hand, detail_macro, lifestyle_context]
+    prompt_scaffold: >
+      "{aspect} sentimental gift ad, warm intimate setting, soft light. {product}
+      held/shown meaningfully, sharp. Top headline: "{headline}". Bottom line:
+      "{subheading}". Small logo bottom-center. Tender, emotional, legible."
+    category_fit:
+      best_for: [jewelry_accessories, beauty_skincare, home_decor, apparel_fashion]
+      works_for: [bags_leather, fragrance, food, cosmetics_makeup]
+      avoid: [electronics_gadgets, health_supplements]
+    model_tips: "keep it warm and specific; sentiment beats features here."
+    notes: "Lovecrafted 'I would melt if someone got me this' scored 8."
+
+# ============================================================================
+# 7. SELECTION LOGIC  — how the builder picks & assembles a template
+# ============================================================================
+selection_logic:
+  step_1_resolve: "category (via shots-library aliases) + objective -> funnel stage (awareness=TOFU, consideration=MOFU, conversion/lead=BOFU)."
+  step_2_consult_matrix: "read category_matrix in social-posts/references for the per-category ad_archetypes prior."
+  step_3_filter: "keep templates whose funnel_stage matches and whose category_fit.avoid does NOT contain the category."
+  step_4_rank: "prefer templates where the category is in best_for; then works_for. Break ties by databank score signal."
+  step_5_layout: "instantiate layout_blueprint: place each element by zone + align + size_weight, honor z_order for overlaps, respect safe_margins and text_blocks_max."
+  step_6_shot: "resolve `shots` against the shots library (specific id -> shot_type -> generic_*); pick one that fits the brand style guide."
+  step_7_copy: "fill copy_slots; enforce one_message and the template's text_image_ratio."
+  step_8_prompt: "assemble from prompt_scaffold using prompt_grammar; quote all on-image text; append guardrails."

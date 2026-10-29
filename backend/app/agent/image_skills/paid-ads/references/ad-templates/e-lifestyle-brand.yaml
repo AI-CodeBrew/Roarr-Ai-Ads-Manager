@@ -1,0 +1,153 @@
+# Ad templates, Group E — Lifestyle & Brand   (Tofu; Mood & Identity)
+# From e-com-world's image specs (layout-first libraries). Placement blueprints, not text to paste.
+
+templates:
+  # ==========================================================================
+  # GROUP E — LIFESTYLE & BRAND   (TOFU; mood & identity)
+  # ==========================================================================
+
+  - id: ad_lifestyle_aspiration
+    name: Lifestyle aspiration scene
+    archetype: lifestyle_aspiration
+    funnel_stage: TOFU
+    objective: awareness
+    formats: [1x1, 4x5, 9x16]
+    text_image_ratio: low
+    summary: >
+      Product lives inside an aspirational moment/environment; short evocative
+      line; sells the feeling, product visible but not isolated.
+    layout_blueprint:
+      background: "rich real environment (outdoor, interior, travel)."
+      elements:
+        - {element: scene,     zone: full_canvas,  align: center, size_weight: dominant, z: 0}
+        - {element: model_or_person, zone: center, align: center, size_weight: medium,  z: 1}
+        - {element: product,   zone: center,        align: center, size_weight: medium,  z: 2}
+        - {element: headline,  zone: bottom_band,   align: left,   size_weight: medium,  z: 7}
+        - {element: cta,       zone: bottom_right,  align: right,  size_weight: small,   z: 9}
+        - {element: logo,      zone: top_left,      align: left,   size_weight: minimal, z: 10}
+      focal_path: "scene mood -> person/product -> headline -> CTA."
+      negative_space: "use a calm area of the scene (sky, wall) for the text."
+    copy_slots:
+      headline: "the aspirational line"
+      cta: "Shop / Get into it"
+    elements_present: [scene, model, product, headline, cta, logo]
+    shots: [lifestyle_context, environmental_hero, action_moment]
+    prompt_scaffold: >
+      "{aspect} lifestyle ad. {product} within {aspirational scene}, person
+      naturally present, golden/natural light, cinematic. Bottom-left, an evocative
+      line: "{headline}". CTA chip bottom-right: "{cta}". Small logo top-left.
+      Place text over a calm low-detail area of the scene; product visible and in
+      focus,."
+    category_fit:
+      best_for: [apparel_fashion, footwear, beverage, home_decor, electronics_gadgets, bags_leather]
+      works_for: [beauty_skincare, food, fragrance, health_supplements]
+      avoid: [jewelry_accessories]
+    model_tips: "reserve a clean sky/wall region for the headline; keep one line."
+    notes: "Huckberry 'King of the Office' lifestyle scored 7."
+
+  - id: ad_founder_brand_story
+    name: Founder / brand-story editorial
+    archetype: founder_brand
+    funnel_stage: TOFU
+    objective: awareness
+    formats: [1x1, 4x5]
+    text_image_ratio: high
+    summary: >
+      Article/blog framing with an emotional headline + byline; reads like
+      storytelling, not an ad. High text ratio is acceptable here.
+    layout_blueprint:
+      background: "plain editorial; warm, personal."
+      elements:
+        - {element: headline,    zone: top_band,    align: left,   size_weight: large,    z: 7}
+        - {element: byline,      zone: top_band,    align: left,   size_weight: minimal,  z: 8}
+        - {element: image,       zone: center,       align: center, size_weight: dominant, z: 2}
+        - {element: body_excerpt, zone: bottom_band, align: left,  size_weight: small,    z: 8}
+      focal_path: "emotional headline -> byline -> image -> excerpt."
+      negative_space: "editorial margins; left-aligned text column."
+    copy_slots:
+      headline: "the emotional story hook"
+      byline: "'By [name] · date'"
+      body_excerpt: "1-2 line teaser"
+    elements_present: [headline, byline, image, body_excerpt]
+    shots: [editorial_hero, candid_story, lifestyle_context]
+    prompt_scaffold: >
+      "{aspect} editorial brand-story ad, plain warm background, article styling.
+      Large left-aligned headline: "{headline}", small byline below:
+      "{byline}". A candid emotional image centered. Bottom, a teaser line:
+      "{body_excerpt}". Personal, warm, magazine-like; legible,."
+    category_fit:
+      best_for: [apparel_fashion, jewelry_accessories, home_decor, beauty_skincare, food]
+      works_for: [footwear, bags_leather, health_supplements, fragrance]
+      avoid: [electronics_gadgets]
+    model_tips: "set body in a serif for editorial feel; keep the byline tiny."
+    notes: "JustLyne 'My Father Didn't Cry At My Wedding...' emotional story scored 7.5."
+
+  - id: ad_brand_statement_typographic
+    name: Bold typographic brand statement
+    archetype: founder_brand
+    funnel_stage: TOFU
+    objective: awareness
+    formats: [1x1, 4x5, 9x16]
+    text_image_ratio: high
+    summary: >
+      Oversized brand line as the hero element; product small or implied; pure
+      identity/attitude play.
+    layout_blueprint:
+      background: "bold solid or gradient; type IS the visual."
+      elements:
+        - {element: headline,  zone: center,      align: center, size_weight: dominant, z: 7}
+        - {element: product,   zone: bottom_center, align: center, size_weight: small,   z: 2}
+        - {element: logo,      zone: bottom_center, align: center, size_weight: minimal, z: 10}
+      focal_path: "the statement -> small product -> logo."
+      negative_space: "type dominates; one supporting product cue."
+    copy_slots:
+      headline: "the brand attitude line"
+    elements_present: [headline, product, logo]
+    shots: [product_on_seamless, abstract_brand]
+    prompt_scaffold: >
+      "{aspect} typographic brand ad on a bold {color/gradient}. Oversized centered
+      statement in confident sans: "{headline}". A small product cue lower-center.
+      Logo at the very bottom. Punchy, modern, the type is the hero, high contrast,
+      legible,."
+    category_fit:
+      best_for: [apparel_fashion, footwear, beverage, cosmetics_makeup]
+      works_for: [beauty_skincare, electronics_gadgets, health_supplements, home_decor]
+      avoid: [jewelry_accessories, fragrance]
+    model_tips: "one statement, big; don't let the product fight the type."
+    notes: "'Every. Single. Day.' (Every..png) scored 8.5 on attitude + clarity."
+
+  - id: ad_value_proposition_pillars
+    name: Brand value pillars / icon row
+    archetype: feature_callout
+    funnel_stage: TOFU
+    objective: awareness
+    formats: [1x1, 4x5]
+    text_image_ratio: medium
+    summary: >
+      Product plus a horizontal row of 3-4 benefit icons with one-word labels
+      (waterproof / breathable / lightweight).
+    layout_blueprint:
+      background: "clean solid; product hero with an icon footer."
+      elements:
+        - {element: product,       zone: center,      align: center, size_weight: dominant, z: 2}
+        - {element: headline,      zone: top_band,    align: center, size_weight: medium,   z: 7}
+        - {element: benefit_icons, zone: bottom_band, align: center, size_weight: small,    z: 4}
+        - {element: logo,          zone: top_left,    align: left,   size_weight: minimal,  z: 10}
+      focal_path: "headline -> product -> icon pillars -> logo."
+      negative_space: "icon row in a clean footer band, evenly spaced."
+    copy_slots:
+      headline: "core benefit"
+      icons: "3-4 one-word benefits"
+    elements_present: [product, headline, benefit_icons, logo]
+    shots: [product_on_seamless, product_in_context]
+    prompt_scaffold: >
+      "{aspect} value-pillars ad, clean {background}. {product} centered, sharp.
+      Top headline: "{headline}". A footer row of {n} simple line icons with
+      one-word labels: "{icon_1}", "{icon_2}", "{icon_3}". Small logo
+      top-left. Even spacing, minimal, legible,."
+    category_fit:
+      best_for: [footwear, apparel_fashion, electronics_gadgets, health_supplements, home_decor]
+      works_for: [beauty_skincare, bags_leather, food, beverage]
+      avoid: [fragrance, jewelry_accessories]
+    model_tips: "use simple line icons; cap at 4 with one-word labels."
+    notes: "Vessi 'Waterproof, Breathable, Lightweight, Ultracomfy' scored 8."

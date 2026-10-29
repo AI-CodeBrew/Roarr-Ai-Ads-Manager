@@ -1,0 +1,195 @@
+# Ad templates, Group A — Problem / Solution & Education   (Mostly Tofu/Mofu)
+# From e-com-world's image specs (layout-first libraries). Placement blueprints, not text to paste.
+
+templates:
+  # ==========================================================================
+  # GROUP A — PROBLEM / SOLUTION & EDUCATION   (mostly TOFU/MOFU)
+  # ==========================================================================
+
+  - id: ad_problem_solution_twoline
+    name: Problem -> Solution two-line hook
+    archetype: problem_solution
+    funnel_stage: TOFU
+    objective: awareness
+    formats: [1x1, 4x5, 9x16]
+    text_image_ratio: medium
+    summary: >
+      State the pain in the top band, resolve it in the bottom band, with the
+      clean product as the calm center that "answers" the problem.
+    layout_blueprint:
+      background: "clean solid or soft lifestyle field; keep top and bottom thirds uncluttered for text."
+      elements:
+        - {element: headline_problem, zone: top_band,    align: center, size_weight: large,    z: 7}
+        - {element: product,          zone: center,       align: center, size_weight: dominant, z: 2}
+        - {element: subheading_solution, zone: bottom_band, align: center, size_weight: small,  z: 8}
+        - {element: logo,             zone: bottom_center, align: center, size_weight: minimal, z: 10}
+      focal_path: "problem line (top) -> product (center) -> solution line (bottom) -> logo."
+      negative_space: "reserve top ~22% and bottom ~22% as clean text bands."
+    copy_slots:
+      headline_problem: "the pain/situation, conversational (<=6 words)"
+      subheading_solution: "the resolution / reassurance (<=8 words)"
+    elements_present: [headline, product, subheading, logo]
+    shots: [product_on_seamless, product_in_context, generic_hero]
+    prompt_scaffold: >
+      "{aspect} ecommerce ad. Clean {background} with ample negative space top and
+      bottom. The product centered, sharp, filling the middle 40%, soft natural
+      lighting [shot recipe]. Top band, centered, large friendly sans headline:
+      "{headline_problem}". Bottom band, centered, smaller text:
+      "{subheading_solution}". Small brand logo at the very bottom center.
+      High legibility, one clear message."
+    category_fit:
+      best_for: [health_supplements, beauty_skincare, apparel_fashion]
+      works_for: [footwear, home_decor, electronics_gadgets, food, beverage]
+      avoid: [jewelry_accessories, fragrance]
+    model_tips: "two short text blocks only; quote each verbatim. Keep the product unobstructed by text."
+    notes: "highest-scoring pattern when the two lines form a setup/payoff (Zbiotics: 'Enjoy your night out.' / 'Tomorrow's covered.')."
+
+  - id: ad_feature_callout_annotated
+    name: Annotated feature callout
+    archetype: feature_callout
+    funnel_stage: MOFU
+    objective: consideration
+    formats: [1x1, 4x5]
+    text_image_ratio: medium
+    summary: >
+      Hero product with 2-4 short benefit labels connected by thin leader lines
+      to the exact part of the product they describe.
+    layout_blueprint:
+      background: "plain or textured solid that contrasts the product; lots of margin for labels."
+      elements:
+        - {element: product,        zone: center,     align: center, size_weight: dominant, z: 2}
+        - {element: callout_lines,  zone: right_rail, align: left,   size_weight: small,    z: 4}
+        - {element: callout_lines,  zone: left_rail,  align: right,  size_weight: small,    z: 4}
+        - {element: headline,       zone: top_band,   align: center, size_weight: medium,   z: 7}
+        - {element: logo,           zone: top_left,   align: left,   size_weight: minimal,  z: 10}
+      focal_path: "headline -> product -> read callouts clockwise -> logo."
+      negative_space: "keep side rails clear so leader lines and labels don't crowd the product."
+    copy_slots:
+      headline: "the core benefit or product name (<=6 words)"
+      callouts: "2-4 feature labels, 2-4 words each"
+    elements_present: [product, callout_lines, headline, logo]
+    shots: [product_on_seamless, detail_macro, three_quarter_hero]
+    prompt_scaffold: >
+      "{aspect} feature ad. {product} centered on a clean {background}, sharp and
+      evenly lit. Thin leader lines point from the product to {n} short labels in
+      the left and right margins: "{callout_1}", "{callout_2}", "{callout_3}".
+      Top, centered medium headline: "{headline}". Small logo top-left. Crisp,
+      technical, uncluttered; labels legible,."
+    category_fit:
+      best_for: [electronics_gadgets, footwear, apparel_fashion, health_supplements]
+      works_for: [bags_leather, home_decor, beauty_skincare]
+      avoid: [fragrance, food]
+    model_tips: "cap labels at 4. Specify 'thin straight leader lines' or they merge with the product."
+    notes: "IceBarrel/Vuori style; labels must point at the real feature location."
+
+  - id: ad_listicle_three_reasons
+    name: 3 Reasons listicle
+    archetype: education
+    funnel_stage: MOFU
+    objective: consideration
+    formats: [1x1, 4x5, 9x16]
+    text_image_ratio: high
+    summary: >
+      Numbered 1-2-3 reasons stacked beside or below the product; the only
+      template where a HIGH text ratio is desirable.
+    layout_blueprint:
+      background: "solid brand color or studio; generous clean column for the list."
+      elements:
+        - {element: headline,       zone: top_band,   align: center, size_weight: large,    z: 7}
+        - {element: product,        zone: mid_right,  align: center, size_weight: medium,   z: 2}
+        - {element: numbered_list,  zone: left_rail,  align: left,   size_weight: medium,   z: 8}
+        - {element: logo,           zone: bottom_center, align: center, size_weight: minimal, z: 10}
+      focal_path: "headline -> reason 1 -> 2 -> 3 (down the left) -> product -> logo."
+      negative_space: "list and product split left/right; don't overlap them."
+    copy_slots:
+      headline: "'3 Reasons Why ...' hook"
+      list_items: "three benefits, each prefixed #1/#2/#3, <=6 words"
+    elements_present: [headline, product, numbered_list, logo]
+    shots: [product_on_seamless, detail_macro]
+    prompt_scaffold: >
+      "{aspect} listicle ad on a solid {color} background. Large top headline:
+      "{headline}". Left column, three stacked numbered points, left-aligned:
+      "{item_1}", "{item_2}", "{item_3}". The product on the right third,
+      sharp. Small logo bottom-center. Clear numbered hierarchy, bold condensed
+      sans for numbers, even spacing, legible,."
+    category_fit:
+      best_for: [apparel_fashion, health_supplements, beauty_skincare]
+      works_for: [footwear, electronics_gadgets, home_decor, food]
+      avoid: [jewelry_accessories, fragrance]
+    model_tips: "render numbers as graphic markers (#1/#2/#3) for scannability; keep each item to one line."
+    notes: "Jambys '3 Reasons Why You Should Be Wearing Jambys' scored 8 overall."
+
+  - id: ad_education_how_it_works
+    name: How-it-works / mechanism
+    archetype: education
+    funnel_stage: TOFU
+    objective: awareness
+    formats: [1x1, 4x5]
+    text_image_ratio: medium
+    summary: >
+      Show the product's mechanism or material in a clean diagrammatic way with
+      one explanatory line; teaches rather than sells.
+    layout_blueprint:
+      background: "plain seamless; clinical, lots of white space."
+      elements:
+        - {element: product,        zone: center,     align: center, size_weight: dominant, z: 2}
+        - {element: decorative,     zone: center,     align: center, size_weight: small,    z: 3}
+        - {element: headline,       zone: bottom_band, align: center, size_weight: medium,  z: 7}
+        - {element: subheading_body, zone: bottom_band, align: center, size_weight: small,  z: 8}
+        - {element: logo,           zone: top_center, align: center, size_weight: minimal,  z: 10}
+      focal_path: "logo -> product+mechanism -> explanatory line."
+      negative_space: "keep the mechanism area clean; one diagrammatic cue only."
+    copy_slots:
+      headline: "the mechanism claim (<=6 words)"
+      subheading_body: "one sentence of how/why"
+    elements_present: [product, decorative, headline, subheading, logo]
+    shots: [detail_macro, cross_section, product_on_seamless]
+    prompt_scaffold: >
+      "{aspect} educational ad, plain seamless background, clinical and clean.
+      {product} centered with a subtle diagrammatic cue showing {mechanism}.
+      Bottom, centered medium headline: "{headline}", with a smaller line below:
+      "{subheading_body}". Small logo top-center. Calm, trustworthy, lots of
+      white space,, no fabricated claims."
+    category_fit:
+      best_for: [health_supplements, beauty_skincare, electronics_gadgets]
+      works_for: [home_decor, food, beverage, footwear]
+      avoid: [fragrance, jewelry_accessories]
+    model_tips: "keep the 'diagram' to one cue; over-illustrating reads as fake science."
+    notes: "for supplements, never imply disease treatment."
+
+  - id: ad_objection_flip
+    name: Objection flip / reverse psychology
+    archetype: problem_solution
+    funnel_stage: MOFU
+    objective: consideration
+    formats: [1x1, 4x5]
+    text_image_ratio: medium
+    summary: >
+      Lead with a fake negative ('Why you'll regret...') that resolves into a
+      benefit; pattern-interrupt hook over a clean product.
+    layout_blueprint:
+      background: "solid color with a single accent; clean."
+      elements:
+        - {element: headline,        zone: top_band,    align: center, size_weight: large,    z: 7}
+        - {element: product,         zone: center,       align: center, size_weight: dominant, z: 2}
+        - {element: subheading_body, zone: bottom_band,  align: center, size_weight: small,    z: 8}
+        - {element: badges_or_stars, zone: bottom_center, align: center, size_weight: minimal, z: 5}
+      focal_path: "provocative headline -> product -> the flip line -> rating."
+      negative_space: "headline band kept clean so the hook lands first."
+    copy_slots:
+      headline: "the provocative 'negative' hook"
+      subheading_body: "the flip — quoted as if a happy review"
+    elements_present: [headline, product, subheading, stars]
+    shots: [product_on_seamless, three_quarter_hero]
+    prompt_scaffold: >
+      "{aspect} ad, solid {color} background with a {accent} accent. Large top
+      headline: "{headline}". Product centered and sharp. Bottom, a quoted line
+      in italics: "{subheading_body}", with a small row of five stars above it.
+      Bold, playful, high contrast, legible; stars only if the rating is real,
+     ."
+    category_fit:
+      best_for: [bags_leather, apparel_fashion, electronics_gadgets]
+      works_for: [footwear, home_decor, health_supplements]
+      avoid: [fragrance, jewelry_accessories, beauty_skincare]
+    model_tips: "the headline must read as deliberately ironic; keep the flip line short."
+    notes: "TESTIMONIAL1x1 'WHY YOU'LL REGRET BUYING THIS WALLET' -> 'IT'S TOO SLIM'."

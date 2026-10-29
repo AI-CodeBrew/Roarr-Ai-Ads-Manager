@@ -1,0 +1,115 @@
+# Category aliases and coverage packages (which shots, in what order, which are must-haves)
+# From e-com-world's image specs (layout-first libraries). Placement blueprints, not text to paste.
+
+category_aliases:
+  apparel_fashion:     [clothing, apparel, fashion, dress, shirt, outerwear, activewear, knitwear, denim, robe, gown]
+  small_accessories:   [socks, hosiery, stockings, tights, gloves, mittens, scarf, scarves, ties, tie, handkerchief, pocket square, hair accessories, headband, beanie, cap, hat]
+  footwear:            [shoes, sneakers, footwear, heels, boots, sandals]
+  beauty_skincare:     [skincare, serum, moisturizer, cleanser, sunscreen, beauty, lotion, oil]
+  cosmetics_makeup:    [makeup, cosmetics, lipstick, foundation, mascara, eyeshadow, palette]
+  fragrance:           [perfume, fragrance, cologne, eau de parfum, scent]
+  jewelry_accessories: [jewelry, jewellery, ring, necklace, earrings, watch, accessories, sunglasses, belt]
+  bags_leather:        [bag, handbag, backpack, wallet, purse, luggage, leather goods]
+  food:                [food, snack, chocolate, bakery, packaged food, condiment, sauce]
+  beverage:            [drink, beverage, coffee, tea, juice, soda, cocktail, water, kombucha]
+  health_supplements:  [supplement, vitamin, protein, powder, capsule, wellness, nutrition]
+  electronics_gadgets: [electronics, gadget, device, headphones, speaker, phone, tech, charger]
+  home_decor:          [home, decor, candle, furniture, kitchenware, homeware, textile, lamp]
+
+# =============================================================================
+# SHOT STYLES — the universal atomic catalog
+# =============================================================================
+
+category_packages:
+
+  apparel_fashion:
+    hero: model_full_length
+    default_count: 6
+    sequence: [model_full_length, model_three_quarter_pose, model_back_pose, macro_detail, model_in_motion, model_candid_gesture, model_seated, worn_detail_crop, lifestyle_environmental, colorway_grid]
+    must_have: [model_full_length, macro_detail]
+    notes: Always show garments on a real model — never ghost-mannequin / never headless. Lead with the full-length pose as the ANCHOR (it sets the model + environment the rest inherit), then vary poses and angles — three-quarter turn, back/over-shoulder, in-motion, candid, seated — for lookbook-grade diversity and authenticity, and exactly one isolated detail/macro (worn_detail_crop is the in-context counterpart, not a second macro). Direct natural, market-appropriate, modest posing; where a face would distract, frame so the camera position crops it (never headless). Show fit honestly; neutralize cultural/religious garment terms in prompt text.
+
+  footwear:
+    hero: three_quarter_hero
+    default_count: 5
+    sequence: [three_quarter_hero, side_profile, macro_detail, on_model, model_in_motion, scale_reference, color_block_hero, colorway_grid]
+    must_have: [three_quarter_hero, side_profile, macro_detail]
+    notes: Side profile is essential for silhouette; on-model shows intended use.
+
+  beauty_skincare:
+    hero: front_hero
+    default_count: 5
+    sequence: [front_hero, texture_closeup, ingredient_story, hands_interaction, flat_lay_styled, levitation_float]
+    must_have: [front_hero, texture_closeup, ingredient_story]
+    notes: Texture/formula macro is a core trust signal; keep label fidelity; no efficacy over-claims.
+
+  cosmetics_makeup:
+    hero: color_block_hero
+    default_count: 5
+    sequence: [color_block_hero, texture_closeup, colorway_grid, on_model, flat_lay_styled]
+    must_have: [texture_closeup, colorway_grid, packshot_white]
+    notes: Swatches/colorways carry true shade payoff; shade fidelity from references is paramount.
+
+  fragrance:
+    hero: dramatic_moody
+    default_count: 5
+    sequence: [dramatic_moody, front_hero, reflection_play, styled_still_life, macro_detail, levitation_float]
+    must_have: [dramatic_moody, reflection_play]
+    notes: Translate scent into set, light, and reflection; keep bottle/cap/label exact.
+
+  jewelry_accessories:
+    hero: macro_detail
+    default_count: 5
+    sequence: [macro_detail, reflection_play, on_model, scale_reference, three_quarter_hero, styled_still_life]
+    must_have: [macro_detail, scale_reference]
+    notes: Sparkle macro + reflection drive perceived value; scale shot reduces returns.
+
+  bags_leather:
+    hero: three_quarter_hero
+    default_count: 5
+    sequence: [three_quarter_hero, macro_detail, functional_detail, on_model, side_profile, scale_reference, lifestyle_environmental]
+    must_have: [three_quarter_hero, macro_detail, on_model]
+    notes: Show structure + craftsmanship; on-model conveys size and styling.
+
+  food:
+    hero: front_hero
+    default_count: 5
+    sequence: [front_hero, action_motion, texture_closeup, ingredient_story, flat_lay_styled, lifestyle_environmental]
+    must_have: [front_hero, texture_closeup, ingredient_story]
+    notes: Freshness/action cues raise appetite appeal; keep packaging faithful for packaged goods.
+
+  beverage:
+    hero: front_hero
+    default_count: 5
+    sequence: [front_hero, action_motion, ingredient_story, lifestyle_environmental, reflection_play, group_range_family]
+    must_have: [front_hero, action_motion, ingredient_story]
+    notes: Backlight liquids; show condensation/splash; keep label exact.
+
+  health_supplements:
+    hero: front_hero
+    default_count: 5
+    sequence: [front_hero, ingredient_story, back_view, exploded_components, infographic_base, hands_interaction]
+    must_have: [front_hero, ingredient_story, back_view]
+    notes: Capture facts panel faithfully; absolutely no medical/disease claims in any text.
+
+  electronics_gadgets:
+    hero: three_quarter_hero
+    default_count: 5
+    sequence: [three_quarter_hero, functional_detail, in_use_demo, knolling, side_profile, color_block_hero, infographic_base]
+    must_have: [three_quarter_hero, functional_detail, in_use_demo]
+    notes: Manage reflections/screens; knolling shows what's-in-the-box; plausible UI only.
+
+  home_decor:
+    hero: lifestyle_environmental
+    default_count: 5
+    sequence: [lifestyle_environmental, three_quarter_hero, texture_closeup, scale_reference, styled_still_life, group_range_family]
+    must_have: [lifestyle_environmental, texture_closeup]
+    notes: Sell the space/feeling; scale shot is key for furniture/decor.
+
+  # Fallback for unknown categories.
+  generic:
+    hero: three_quarter_hero
+    default_count: 4
+    sequence: [three_quarter_hero, macro_detail, lifestyle_environmental, back_view, color_block_hero, scale_reference, flat_lay_styled]
+    must_have: [three_quarter_hero, macro_detail]
+    notes: Safe, complete coverage for any physical product; always keep exact product fidelity.

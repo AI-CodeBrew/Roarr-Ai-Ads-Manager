@@ -1,0 +1,109 @@
+# Production stack for one server (e.g. an EC2 instance). See DEPLOY.md.
+#   docker compose -f docker-compose.prod.yml up -d --build
+# Settings and secrets come from .env in this folder (copy deploy/.env.production.example).
+# Only the web front (ports 80/443) is reachable from outside; Postgres, Redis and the backend
+# are on the private Compose network.
+name: kluck
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "20m", max-file: "5" }
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: kluck
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: kluck
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kluck"]
+      interval: 5s
+      retries: 20
+    logging: *logging
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+    logging: *logging
+
+  # Sandbox containers (one per conversation, started by the backend through the Docker socket) sit on
+  # the internal `kluck-sandbox` network with no internet. This gateway is their only way out, and it
+  # only forwards /api/sandbox/* to the backend's data proxy.
+  sandbox-gateway:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    environment:
+      KLUCK_BACKEND: backend:8000
+    volumes:
+      - ./sandbox/gateway/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+    networks: [default, sandbox]
+    depends_on: [backend]
+    logging: *logging
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APP_ENV: prod
+      DATABASE_URL: postgresql+asyncpg://kluck:${POSTGRES_PASSWORD}@postgres:5432/kluck
+      REDIS_URL: redis://redis:6379/0
+      MEDIA_DIR: /data/media  # used when S3_BUCKET isn't set
+      SANDBOX_MODE: ${SANDBOX_MODE:-docker}
+      SANDBOX_PROXY_URL: http://sandbox-gateway:8080
+    volumes:
+      - media:/data/media
+      - ./sandbox:/sandbox:ro                      # the sandbox image is built from here
+      - /var/run/docker.sock:/var/run/docker.sock  # to start sandbox containers
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    logging: *logging
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/web.Dockerfile
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:-:80}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy_data:/data      # HTTPS certificates
+      - caddy_config:/config
+    depends_on:
+      backend: { condition: service_healthy }
+    logging: *logging
+
+networks:
+  sandbox:
+    name: kluck-sandbox
+    internal: true
+
+volumes:
+  pgdata:
+  redisdata:
+  media:
+  caddy_data:
+  caddy_config:
