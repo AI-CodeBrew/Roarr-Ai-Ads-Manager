@@ -121,6 +121,13 @@ class _Meta:
         """The connected ad account id, e.g. "act_1234567890"."""
         return _call("/meta/account", {})["ad_account_id"]
 
+    def validate(self, path: str, params: dict[str, Any]) -> dict[str, Any]:
+        """Dry-run creating a campaign, ad set, creative or ad: `path` is "act_123/campaigns", "…/adsets",
+        "…/adcreatives" or "…/ads", `params` exactly what meta_write would send. Meta checks every field and
+        creates nothing (no approval needed). Returns {"success": True}; raises KluckError with Meta's
+        reason (and the field it blames) if the real call would fail."""
+        return _call("/meta", {"method": "POST", "path": path, "params": params or {}, "validate_only": True})
+
     def post(self, *_: Any, **__: Any) -> Any:
         raise WriteNeedsApproval("write_requires_approval", "Changing ads needs the merchant's approval: call the "
                                  "`meta_write` tool with the method, path, params and a one-line reason.")

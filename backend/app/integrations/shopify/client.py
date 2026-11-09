@@ -62,3 +62,20 @@ async def graphql(
                 )
             return body
     raise PlatformError("rate_limited", "Shopify is rate limiting requests; try a smaller query.", 429, retryable=True)
+
+
+async def access_scopes(*, shop_domain: str, access_token: str) -> list[str]:
+    """The permissions the token was granted (e.g. read_products, write_products)."""
+    url = f"https://{shop_domain}/admin/oauth/access_scopes.json"
+    async with httpx.AsyncClient(timeout=20.0) as client:
+        try:
+            r = await client.get(url, headers={"X-Shopify-Access-Token": access_token})
+        except httpx.HTTPError as exc:
+            raise PlatformError("network_error", f"Couldn't reach Shopify: {exc}", 502, retryable=True) from None
+    if r.status_code in (401, 403):
+        raise PlatformError("auth_failed", "Shopify rejected this access token.", 401)
+    if r.status_code == 404:
+        raise PlatformError("not_found", f"No Shopify store at {shop_domain}.", 404)
+    if r.status_code >= 400:
+        raise PlatformError("upstream_error", f"Shopify returned {r.status_code}: {r.text[:300]}", 502)
+    return sorted(s["handle"] for s in (r.json().get("access_scopes") or []) if s.get("handle"))

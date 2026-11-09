@@ -29,6 +29,7 @@ dump.rdb
 *.tgz
 *.tar.gz
 *.sql.gz
+kluck-report*
 
 # Editors / OS
 .DS_Store

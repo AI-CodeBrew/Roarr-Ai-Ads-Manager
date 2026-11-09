@@ -72,3 +72,8 @@ or delivery. Read the current values first. The merchant approves first:
 - Pause an ad, ad set or campaign: `POST "<id>"`, params `{"status": "PAUSED"}`.
 - Change a daily budget to 50.00: `POST "<adset_or_campaign_id>"`, params `{"daily_budget": 5000}`.
 - Create anything new with `"status": "PAUSED"`; activation is a separate change the merchant approves.
+- Building a new campaign, ad set, creative or ad, using Kluck's images or videos in an ad, or
+  duplicating a campaign: read the `meta-ad-creation` skill first. It has the required fields, the
+  upload step and `meta.validate` (a dry run that catches errors before the approval card).
+- When a write fails, read the error's `details` (Meta's `user_message` and blamed `fields`) and fix
+  that; never resend the same request unchanged.

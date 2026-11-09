@@ -6,6 +6,7 @@ os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://kluck:kluck@localhos
 os.environ.setdefault("REDIS_URL", "redis://localhost:6380/15")
 os.environ["MODEL"] = "scripted:demo"
 os.environ["MODEL_CATALOG_VERIFY"] = "false"
+os.environ["CONNECTOR_VERIFY"] = "false"  # tests that check it turn it on with faked platform calls
 os.environ["SANDBOX_MODE"] = "local"  # docker isn't available in CI; DockerSandbox has its own unit tests
 os.environ["SANDBOX_LOCAL_ROOT"] = __import__("tempfile").mkdtemp(prefix="kluck-test-sbx-")
 # Never use real provider keys from ../.env in tests.

@@ -48,6 +48,7 @@ class MetaRequestIn(BaseModel):
     method: str = "GET"
     path: str = Field(min_length=1, max_length=500)
     params: dict[str, Any] | None = None
+    validate_only: bool = False  # dry-run a creation: Meta checks it and creates nothing
 
 
 def _fail(exc: PlatformError) -> HTTPException:
@@ -71,7 +72,13 @@ async def shopify_graphql(body: ShopifyQueryIn, grant: Grant, db: DB) -> dict[st
 async def meta_request(body: MetaRequestIn, grant: Grant, db: DB) -> dict[str, Any]:
     try:
         result = await platform_data.meta_call(
-            db, grant.workspace_id, method=body.method, path=body.path, params=body.params, allow_write=False
+            db,
+            grant.workspace_id,
+            method=body.method,
+            path=body.path,
+            params=body.params,
+            allow_write=False,
+            validate_only=body.validate_only,
         )
     except PlatformError as exc:
         log.info("meta read refused run=%s code=%s", grant.run_id, exc.code)

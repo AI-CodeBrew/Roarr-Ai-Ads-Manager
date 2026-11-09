@@ -48,13 +48,23 @@ export interface ConnectorField {
   placeholder: string;
 }
 
+export interface ConnectorHealth {
+  checked_at?: string;
+  token_name?: string;
+  account_name?: string;
+  granted?: string[];
+  warnings?: string[];
+  error?: string;
+}
+
 export interface Connector {
   provider: "shopify" | "meta";
   name: string;
   description: string;
   fields: ConnectorField[];
-  status: "connected" | "disconnected";
+  status: "connected" | "needs_reconnect" | "disconnected";
   config: Record<string, string>;
+  health?: ConnectorHealth | null;
   secret_hints: Record<string, string>;
   updated_at: string | null;
 }

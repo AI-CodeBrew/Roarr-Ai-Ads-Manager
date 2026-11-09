@@ -17,6 +17,7 @@ from app.tools.assets import create_document, read_document, update_document
 from app.tools.creative import view_image
 from app.tools.image_plans import get_image_plan, render_image_plan, save_image_plan
 from app.tools.images import generate_image
+from app.tools.meta_creatives import meta_upload_creative
 from app.tools.platform_writes import meta_write, shopify_write
 from app.tools.questions import ask_question
 from app.tools.registry import requires_connector
@@ -73,4 +74,6 @@ def all_tools(settings: Settings | None = None) -> list[BaseTool]:
     s = settings or get_settings()
     images = [get_image_plan, render_image_plan] if s.openai_api_key else []
     videos = [get_video_plan, render_video_plan, view_video] if s.gemini_api_key else []
-    return [*MAIN_ONLY_TOOLS, *read_tools(s), *images, *videos, *WRITE_TOOLS]
+    # meta_upload_creative only adds a file to the ad account's media library (no approval); the creative and
+    # ad that use it go through meta_write.
+    return [*MAIN_ONLY_TOOLS, *read_tools(s), *images, *videos, meta_upload_creative, *WRITE_TOOLS]

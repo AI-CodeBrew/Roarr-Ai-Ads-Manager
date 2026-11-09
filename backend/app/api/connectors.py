@@ -28,9 +28,20 @@ async def save_connector(
         return await svc.save_credentials(
             db, workspace_id=ws.id, user_id=user.id, provider=_provider(provider), payload=body
         )
+    except svc.ConnectorCheckError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, {"fields": {exc.field: exc.message}}) from None
     except ValidationError as exc:
         errors = {str(e["loc"][0]) if e["loc"] else "_": e["msg"].removeprefix("Value error, ") for e in exc.errors()}
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, {"fields": errors}) from None
+
+
+@router.post("/{provider}/check")
+async def check_connector(provider: str, ws: CurrentWorkspace, db: DB) -> dict[str, Any]:
+    """Check the saved token with the platform again and refresh its status and warnings."""
+    result = await svc.recheck(db, workspace_id=ws.id, provider=_provider(provider))
+    if result is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not connected")
+    return result
 
 
 @router.delete("/{provider}", status_code=status.HTTP_204_NO_CONTENT)

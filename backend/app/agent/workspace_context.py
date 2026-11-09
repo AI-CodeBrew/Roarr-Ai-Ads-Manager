@@ -45,6 +45,15 @@ def format_connections(connections: list[dict[str, Any]]) -> str:
             lines.append(
                 f"- {c['name']} ({c['description'].rstrip('.')}): connected" + (f", {details}" if details else "")
             )
+            for w in c.get("warnings") or []:
+                lines.append(f"  - Limitation: {w}")
+        elif c.get("needs_reconnect"):
+            lines.append(
+                f"- {c['name']} ({c['description'].rstrip('.')}): needs reconnecting. Its token was rejected "
+                "(expired, revoked or the password changed), so its data and changes are unavailable. If the "
+                "merchant asks for anything that needs it, tell them to paste a new token on the Connectors page "
+                "(Settings → Connectors)."
+            )
         else:
             lines.append(f"- {c['name']} ({c['description'].rstrip('.')}): not connected")
     if any(c["connected"] for c in connections):

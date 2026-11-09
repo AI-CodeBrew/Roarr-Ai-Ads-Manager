@@ -1,8 +1,8 @@
-import { CheckCircle2, Circle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Circle } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { SettingsPage, SettingsSection } from "../components/settings/Settings";
 import { Button, Field, FormError } from "../components/ui";
-import { api, ApiError, type Connector } from "../lib/api";
+import { api, ApiError, type Connector, type ConnectorHealth } from "../lib/api";
 import { useWorkspaceId } from "../lib/auth";
 
 export default function ConnectorsPage() {
@@ -24,8 +24,16 @@ export default function ConnectorsPage() {
   );
 }
 
+const STATUS_LABEL: Record<Connector["status"], string> = {
+  connected: "Connected",
+  needs_reconnect: "Needs reconnect",
+  disconnected: "Not connected",
+};
+
 function ConnectorCard({ ws, connector, onChange }: { ws: string; connector: Connector; onChange: (c: Connector) => void }) {
-  const connected = connector.status === "connected";
+  const connected = connector.status !== "disconnected";
+  const broken = connector.status === "needs_reconnect";
+  const health = connector.health ?? undefined;
   const [editing, setEditing] = useState(!connected);
   const [values, setValues] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -59,11 +67,23 @@ function ConnectorCard({ ws, connector, onChange }: { ws: string; connector: Con
     }
   }
 
+  async function recheck() {
+    setBusy(true);
+    setFormError("");
+    try {
+      onChange(await api<Connector>(`/workspaces/${ws}/connectors/${connector.provider}/check`, { method: "POST" }));
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Couldn't check. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function disconnect() {
     setBusy(true);
     try {
       await api(`/workspaces/${ws}/connectors/${connector.provider}`, { method: "DELETE" });
-      onChange({ ...connector, status: "disconnected", config: {}, secret_hints: {}, updated_at: null });
+      onChange({ ...connector, status: "disconnected", config: {}, health: null, secret_hints: {}, updated_at: null });
       setValues({});
       setEditing(true);
     } finally {
@@ -80,11 +100,11 @@ function ConnectorCard({ ws, connector, onChange }: { ws: string; connector: Con
         </div>
         <span
           className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] tracking-[0.06em] uppercase ${
-            connected ? "border-coral text-ink" : "border-hairline bg-canvas text-faint"
+            broken ? "border-danger/40 bg-danger-soft text-danger" : connected ? "border-coral text-ink" : "border-hairline bg-canvas text-faint"
           }`}
         >
-          {connected ? <CheckCircle2 className="size-3.5" /> : <Circle className="size-3.5" />}
-          {connected ? "Connected" : "Not connected"}
+          {broken ? <AlertTriangle className="size-3.5" /> : connected ? <CheckCircle2 className="size-3.5" /> : <Circle className="size-3.5" />}
+          {STATUS_LABEL[connector.status]}
         </span>
       </div>
 
@@ -100,8 +120,11 @@ function ConnectorCard({ ws, connector, onChange }: { ws: string; connector: Con
               </div>
             ))}
           </dl>
+          <HealthNotes health={health} broken={broken} />
+          <FormError>{formError}</FormError>
           <div className="mt-5 flex flex-wrap gap-2 border-t border-hairline/80 pt-5">
-            <Button size="sm" variant="secondary" onClick={startEdit} disabled={busy}>Update credentials</Button>
+            <Button size="sm" variant="secondary" onClick={startEdit} disabled={busy}>{broken ? "Paste a new token" : "Update credentials"}</Button>
+            <Button size="sm" variant="ghost" onClick={recheck} disabled={busy}>{busy ? "Checking…" : "Check connection"}</Button>
             <Button size="sm" variant="danger" onClick={disconnect} disabled={busy}>Disconnect</Button>
           </div>
         </>
@@ -128,5 +151,37 @@ function ConnectorCard({ ws, connector, onChange }: { ws: string; connector: Con
         </form>
       )}
     </section>
+  );
+}
+
+function HealthNotes({ health, broken }: { health?: ConnectorHealth; broken: boolean }) {
+  const warnings = health?.warnings ?? [];
+  const checked = health?.checked_at ? new Date(health.checked_at).toLocaleString() : null;
+  if (!broken && !warnings.length && !checked) return null;
+  return (
+    <div className="mt-4 space-y-2.5">
+      {broken ? (
+        <p className="rounded-lg border border-danger/30 bg-danger-soft px-3 py-2.5 text-sm text-danger">
+          {health?.error ?? "The platform rejected this token (expired, revoked or the password changed). Paste a new one to reconnect."}
+        </p>
+      ) : null}
+      {warnings.length ? (
+        <ul className="space-y-1.5 rounded-lg border border-warn/40 bg-warn-soft px-3 py-2.5 text-sm text-ink">
+          {warnings.map((w) => (
+            <li key={w} className="flex gap-2">
+              <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-warn" />
+              <span>{w}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {checked ? (
+        <p className="text-xs text-faint">
+          Checked {checked}
+          {health?.token_name ? ` · token of ${health.token_name}` : ""}
+          {health?.account_name ? ` · ${health.account_name}` : ""}
+        </p>
+      ) : null}
+    </div>
   );
 }

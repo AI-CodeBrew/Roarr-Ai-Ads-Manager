@@ -42,6 +42,8 @@ class Settings(BaseSettings):
     # Check each key against the provider's model list (cached), so the picker only
     # offers models the key can use and a rejected key is reported clearly.
     model_catalog_verify: bool = True
+    # Check Shopify/Meta tokens with the platform when they're saved (what they can do, missing permissions).
+    connector_verify: bool = True
 
     # Web search (Exa). The web tools are offered to the agent only when this is set.
     exa_api_key: str | None = None

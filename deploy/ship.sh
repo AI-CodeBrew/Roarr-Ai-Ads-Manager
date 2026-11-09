@@ -24,7 +24,7 @@ rsync -az --delete \
   --exclude 'var/' --exclude 'backups/' --exclude 'node_modules/' --exclude 'node_modules' \
   --exclude 'dist/' --exclude '.venv/' --exclude '__pycache__/' --exclude '.pytest_cache/' \
   --exclude '.ruff_cache/' --exclude '.mypy_cache/' --exclude '*.tsbuildinfo' --exclude 'dump.rdb' \
-  --exclude '*.tgz' --exclude '.DS_Store' --exclude '.idea/' --exclude '.vscode/' \
+  --exclude '*.tgz' --exclude '.DS_Store' --exclude '.idea/' --exclude '.vscode/' --exclude 'kluck-report*' \
   -e "${SSH[*]}" ./ "$SERVER:kluck-v2/"
 
 echo "==> Deploying"

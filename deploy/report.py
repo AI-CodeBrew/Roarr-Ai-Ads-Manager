@@ -243,7 +243,8 @@ async def main() -> None:
     head("7. WHAT KLUCK TOLD THEM (refusals / errors / permissions)")
     said = [m for m in rows if m["role"] == "assistant" and SAY.search(m["content"] or "")]
     for m in said[-40:]:
-        print(f"{m['created_at']:%Y-%m-%d %H:%M} [{ws(m['workspace_id'])}] ({m['conv']}): {snippet(m['content'], SAY, 200)}")
+        text = snippet(m["content"], SAY, 200)
+        print(f"{m['created_at']:%Y-%m-%d %H:%M} [{ws(m['workspace_id'])}] ({m['conv']}): {text}")
     if not said:
         print("none")
 
