@@ -1,31 +1,34 @@
+# Every dependency has an upper bound: a deploy builds a fresh image, and an unbounded major
+# release (google-genai 3.0 broke Omni video) would ship untested.
+
 # Agent harness
 deepagents==0.7.32
 langchain==1.4.7
 langgraph==1.2.17
 langchain-anthropic==1.7.6
 langchain-openai>=1.7,<2
-pillow>=11
+pillow>=11,<13
 langchain-google-genai>=4.4.2,<5
-google-genai>=2.33  # Interactions API (Gemini Omni video)
-imageio-ffmpeg>=0.6  # bundled ffmpeg for joining video segments and reading frames
+google-genai>=2.33,<3  # Interactions API (Gemini Omni video). 3.0 changed the default API path: Omni 404s
+imageio-ffmpeg>=0.6,<1  # bundled ffmpeg for joining video segments and reading frames
 langchain-deepseek>=1.1,<2
 langgraph-checkpoint-postgres>=3.0,<4
 
 # Web / data
 fastapi>=0.135,<1
-uvicorn[standard]>=0.35
+uvicorn[standard]>=0.35,<1
 pydantic>=2.11,<3
 pydantic-settings>=2.10,<3
-email-validator>=2.2
+email-validator>=2.2,<3
 sqlalchemy[asyncio]>=2.0.40,<2.2
-asyncpg>=0.30
-alembic>=1.16
-psycopg[binary,pool]>=3.2
-redis[hiredis]>=5.2
-httpx>=0.28
-graphql-core>=3.2
-docker>=7.1
-boto3>=1.35
+asyncpg>=0.30,<1
+alembic>=1.16,<2
+psycopg[binary,pool]>=3.2,<4
+redis[hiredis]>=5.2,<9
+httpx>=0.28,<1
+graphql-core>=3.2,<4
+docker>=7.1,<8
+boto3>=1.35,<2
 
 # Security
-argon2-cffi>=25.1
+argon2-cffi>=25.1,<26

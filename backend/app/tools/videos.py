@@ -132,6 +132,9 @@ def _transient(exc: BaseException) -> bool:
     return not isinstance(exc, VideoError) and any(marker in text for marker in _TRANSIENT)
 
 
+OMNI_API_VERSION = "v1beta"
+
+
 async def call_gemini(
     *,
     model: str,
@@ -144,7 +147,9 @@ async def call_gemini(
     """One Interactions API call (retried on transient errors). Separate so tests can replace it."""
     from google import genai
 
-    client = genai.Client(api_key=get_settings().gemini_api_key)
+    # Omni lives on v1beta. google-genai 3.0 changed its default to v1 (where Omni is "not found"), so the
+    # version is explicit rather than left to the library.
+    client = genai.Client(api_key=get_settings().gemini_api_key, http_options={"api_version": OMNI_API_VERSION})
     response_format: dict[str, Any] = {"type": "video", "resolution": resolution}
     if not previous_interaction_id:
         response_format["aspect_ratio"] = aspect  # a continuation keeps the first clip's frame
