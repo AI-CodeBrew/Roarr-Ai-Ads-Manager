@@ -136,7 +136,7 @@ async def test_agent_and_subagent_see_live_connection_status(client):
             assert SHOPIFY_TOKEN not in prompt
         # After the stable instructions (cacheable prefix); only workspace memory follows it.
         block = main[0].index("## Connected accounts")
-        assert main[0].index("You are Kluck") < main[0].index("write_todos") < block
+        assert main[0].index("You are Roarr") < main[0].index("write_todos") < block
 
         # Disconnect mid-conversation: the next turn sees it immediately.
         await client.delete(f"/api/workspaces/{ws}/connectors/shopify")

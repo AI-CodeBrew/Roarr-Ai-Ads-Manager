@@ -75,7 +75,7 @@ MODEL=$model
 DIRECTOR_MODEL=$director
 
 S3_BUCKET=$bucket
-S3_PREFIX=kluck-v2/
+S3_PREFIX=roarr-v2/
 AWS_REGION=$region
 
 SANDBOX_MODE=docker

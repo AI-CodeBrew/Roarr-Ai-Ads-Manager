@@ -1,6 +1,6 @@
-# UGC playbook (e-com-world's UGC spec, adapted for Kluck)
+# UGC playbook (e-com-world's UGC spec, adapted for Roarr)
 
-The general sub-15-second UGC conversion ad. In Kluck the output is a video plan of segments
+The general sub-15-second UGC conversion ad. In Roarr the output is a video plan of segments
 (video-direction), not one prompt; Omni speaks the lines itself in any language, so there is no
 separate voiceover track.
 

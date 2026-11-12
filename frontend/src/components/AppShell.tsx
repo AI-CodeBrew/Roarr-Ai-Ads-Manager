@@ -13,7 +13,7 @@ export interface ShellContext {
   workspaceUsage: WorkspaceUsage | null;
 }
 
-const COLLAPSED_KEY = "kluck.sidebarCollapsed";
+const COLLAPSED_KEY = "roarr.sidebarCollapsed";
 
 function readCollapsed(): boolean {
   try {
@@ -120,7 +120,7 @@ export default function AppShell() {
             ) : (
               <>
                 <div className="min-w-0 flex-1">
-                  <Brand label={inSettings ? "Settings" : "Kluck"} collapsed={false} />
+                  <Brand label={inSettings ? "Settings" : "Roarr AI"} collapsed={false} />
                 </div>
                 {inSettings ? (
                   <IconButton label="Back" onClick={() => navigate(preSettingsPath())}>
@@ -262,7 +262,7 @@ export default function AppShell() {
           <button onClick={() => setMobileOpen(true)} aria-label="Open menu" className="rounded p-1 text-muted">
             <Menu className="size-5" />
           </button>
-          <Brand label={inSettings ? "Settings" : "Kluck"} collapsed={false} />
+          <Brand label={inSettings ? "Settings" : "Roarr AI"} collapsed={false} />
         </div>
         <ModelsProvider>
           <Outlet context={{ refreshConversations, refreshUsage, workspaceUsage } satisfies ShellContext} />

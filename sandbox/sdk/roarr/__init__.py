@@ -1,6 +1,6 @@
-"""Kluck data SDK, available inside the agent's sandbox.
+"""Roarr data SDK, available inside the agent's sandbox.
 
-    from kluck import shopify, meta
+    from roarr import shopify, meta
 
     data = shopify.query("{ shop { name currencyCode } }")
     for order in shopify.paginate(ORDERS_QUERY, {"q": "created_at:>=2026-09-01"}, path="orders"):
@@ -10,7 +10,7 @@
     rows = meta.get_all(f"{acct}/insights", {"level": "campaign", "date_preset": "last_7d",
                                              "fields": "campaign_name,spend,purchase_roas"})
 
-Credentials never live here: calls go to Kluck's data proxy with a short-lived token that
+Credentials never live here: calls go to Roarr's data proxy with a short-lived token that
 only allows reads. Changing data (Shopify mutations, Meta POST/DELETE) raises
 WriteNeedsApproval: use the `shopify_write` / `meta_write` tools instead, which ask the
 merchant to approve.
@@ -24,24 +24,24 @@ import urllib.request
 from collections.abc import Iterator
 from typing import Any
 
-__all__ = ["KluckError", "WriteNeedsApproval", "shopify", "meta"]
+__all__ = ["RoarrError", "WriteNeedsApproval", "shopify", "meta"]
 
 
-class KluckError(Exception):
+class RoarrError(Exception):
     def __init__(self, code: str, message: str) -> None:
         super().__init__(f"[{code}] {message}")
         self.code, self.message = code, message
 
 
-class WriteNeedsApproval(KluckError):
+class WriteNeedsApproval(RoarrError):
     pass
 
 
 def _call(path: str, payload: dict[str, Any]) -> Any:
-    base = os.environ.get("KLUCK_PROXY_URL", "").rstrip("/")
-    token = os.environ.get("KLUCK_TOKEN", "")
+    base = os.environ.get("ROARR_PROXY_URL", "").rstrip("/")
+    token = os.environ.get("ROARR_TOKEN", "")
     if not base or not token:
-        raise KluckError("no_access", "Platform access is only available inside a Kluck agent run.")
+        raise RoarrError("no_access", "Platform access is only available inside a Roarr agent run.")
     req = urllib.request.Request(
         f"{base}/api/sandbox/v1{path}",
         data=json.dumps(payload).encode(),
@@ -57,11 +57,11 @@ def _call(path: str, payload: dict[str, Any]) -> Any:
         except ValueError:
             detail = None
         if isinstance(detail, dict):
-            cls = WriteNeedsApproval if detail.get("code") == "write_requires_approval" else KluckError
+            cls = WriteNeedsApproval if detail.get("code") == "write_requires_approval" else RoarrError
             raise cls(detail.get("code", "error"), detail.get("message", str(detail))) from None
-        raise KluckError("http_error", f"{exc.code}: {detail or exc.reason}") from None
+        raise RoarrError("http_error", f"{exc.code}: {detail or exc.reason}") from None
     except urllib.error.URLError as exc:
-        raise KluckError("unreachable", f"Couldn't reach the Kluck data proxy: {exc.reason}") from None
+        raise RoarrError("unreachable", f"Couldn't reach the Roarr data proxy: {exc.reason}") from None
 
 
 class _Shopify:
@@ -70,10 +70,10 @@ class _Shopify:
         return _call("/shopify/graphql", {"query": query, "variables": variables or {}})
 
     def query(self, query: str, variables: dict[str, Any] | None = None) -> dict[str, Any]:
-        """Run a read query and return `data`. Raises KluckError on GraphQL errors."""
+        """Run a read query and return `data`. Raises RoarrError on GraphQL errors."""
         body = self.raw(query, variables)
         if body.get("errors") and not body.get("data"):
-            raise KluckError("graphql_error", json.dumps(body["errors"])[:2000])
+            raise RoarrError("graphql_error", json.dumps(body["errors"])[:2000])
         return body.get("data") or {}
 
     def paginate(
@@ -124,7 +124,7 @@ class _Meta:
     def validate(self, path: str, params: dict[str, Any]) -> dict[str, Any]:
         """Dry-run creating a campaign, ad set, creative or ad: `path` is "act_123/campaigns", "…/adsets",
         "…/adcreatives" or "…/ads", `params` exactly what meta_write would send. Meta checks every field and
-        creates nothing (no approval needed). Returns {"success": True}; raises KluckError with Meta's
+        creates nothing (no approval needed). Returns {"success": True}; raises RoarrError with Meta's
         reason (and the field it blames) if the real call would fail."""
         return _call("/meta", {"method": "POST", "path": path, "params": params or {}, "validate_only": True})
 

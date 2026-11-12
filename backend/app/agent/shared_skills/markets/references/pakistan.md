@@ -1,7 +1,7 @@
 # Pakistan
 
-From e-com-world's Pakistan UGC and explainer specs, adapted for Kluck. Their "graphics layer" does
-not exist here: in Kluck, any on-screen words are planned in the segment (video-direction 8) and
+From e-com-world's Pakistan UGC and explainer specs, adapted for Roarr. Their "graphics layer" does
+not exist here: in Roarr, any on-screen words are planned in the segment (video-direction 8) and
 usually there are none in UGC. Everything else (the viewer, the guardrails, the hook engine, the
 register, the line bank, the room) applies to video, and the viewer, guardrails and register apply
 to images and copy too.

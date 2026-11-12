@@ -27,7 +27,7 @@ from app.db.session import SessionLocal
 from app.services.connectors import connection_summary
 
 REFRESH_SECONDS = 5.0
-# What Kluck knows about the store (economics, brand, customers, …), built by the strategy skills.
+# What Roarr knows about the store (economics, brand, customers, …), built by the strategy skills.
 # Loaded into the main agent's prompt by the memory middleware; skipped while it doesn't exist.
 STORE_PROFILE = "/memories/store-profile.md"
 _DETAIL_LABELS = {"shop_domain": "store", "ad_account_id": "ad account"}
@@ -58,7 +58,7 @@ def format_connections(connections: list[dict[str, Any]]) -> str:
             lines.append(f"- {c['name']} ({c['description'].rstrip('.')}): not connected")
     if any(c["connected"] for c in connections):
         lines.append(
-            "Read connected accounts' data with Python in your sandbox (`from kluck import shopify, meta`; "
+            "Read connected accounts' data with Python in your sandbox (`from roarr import shopify, meta`; "
             "skills: shopify-data, meta-ads-data). Change them only with `shopify_write` / `meta_write`."
         )
     lines.append(

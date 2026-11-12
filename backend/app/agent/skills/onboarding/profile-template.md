@@ -1,6 +1,6 @@
 # Store profile
 
-_Updated YYYY-MM-DD by Kluck from store data, the merchant's answers and research. Facts, numbers
+_Updated YYYY-MM-DD by Roarr from store data, the merchant's answers and research. Facts, numbers
 and dates; detail lives in the documents named below. Keep under ~1,200 words._
 
 ## Basics

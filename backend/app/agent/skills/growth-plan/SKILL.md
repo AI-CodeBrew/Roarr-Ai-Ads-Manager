@@ -17,7 +17,7 @@ the first two weeks are concrete enough to start tomorrow.
 - Calendar: `web_search` the market's sales events in the next 90 days (e.g. Eid, 11.11, Black
   Friday / White Friday, Ramadan, payday weekends) with dates.
 
-## Do the maths first (sandbox, using kluck.economics where needed)
+## Do the maths first (sandbox, using roarr.economics where needed)
 - Baseline: last 30 days orders, revenue, ad spend, cost per purchase, blended ROAS.
 - Goal → orders needed → spend needed at the target cost per purchase. Compare with the budget:
   if they don't meet, say so plainly and offer the two honest options (lower goal or more budget),
@@ -47,7 +47,7 @@ the first two weeks are concrete enough to start tomorrow.
 ## Output
 1. Document with `create_document`, title "90-day growth plan (<Mon YYYY>)": a one-paragraph
    summary, the maths table, then the sections above. Weeks 1-2 as a checklist with owners
-   (Kluck / merchant).
+   (Roarr / merchant).
 2. The `## Plan` profile section (format in `/skills/onboarding/profile-template.md`): goal,
    budget, current phase, next checkpoint date, metrics to watch.
 3. Nothing is launched or changed by the plan. Each change later goes through the write tools

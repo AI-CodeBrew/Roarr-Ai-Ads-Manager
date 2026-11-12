@@ -93,7 +93,7 @@ class ConnectorCheckError(ValueError):
         self.field, self.message = field, message
 
 
-# What Kluck uses from Meta, and what each missing permission stops.
+# What Roarr uses from Meta, and what each missing permission stops.
 META_PERMISSIONS = {
     "ads_management": "change ads (pause, budgets, create campaigns and ads)",
     "ads_read": "read ad results",
@@ -154,7 +154,7 @@ async def check_meta(access_token: str, ad_account_id: str) -> dict[str, Any]:
             "the token's user is assigned to this ad account.",
         )
     warnings = [
-        f"Missing permission {p}: Kluck can't {what}." for p, what in META_PERMISSIONS.items() if p not in granted
+        f"Missing permission {p}: Roarr can't {what}." for p, what in META_PERMISSIONS.items() if p not in granted
     ]
     status = account.get("account_status")
     if status not in (None, 1):
@@ -183,7 +183,7 @@ async def check_shopify(shop_domain: str, access_token: str) -> dict[str, Any]:
             "access_token", "Shopify rejected this token. Copy the Admin API access token (shpat_…) of your app again."
         ) from None
     have = set(scopes)
-    warnings = [f"Missing scope {s}: Kluck can't {what}." for s, what in SHOPIFY_SCOPES.items() if s not in have]
+    warnings = [f"Missing scope {s}: Roarr can't {what}." for s, what in SHOPIFY_SCOPES.items() if s not in have]
     return {"checked_at": _now(), "granted": scopes, "warnings": warnings}
 
 

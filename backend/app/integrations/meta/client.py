@@ -24,7 +24,7 @@ def normalize_path(path: str) -> str:
     if not p or ".." in p.split("/") or "?" in p or "#" in p:
         raise PlatformError("invalid_path", f"Invalid Graph API path '{path}'. Put query values in params.")
     if p.lower().startswith(_BLOCKED_PREFIXES):
-        raise PlatformError("blocked_path", f"'{p}' isn't available through Kluck")
+        raise PlatformError("blocked_path", f"'{p}' isn't available through Roarr")
     return p
 
 
@@ -157,7 +157,7 @@ async def request(
     params: dict[str, Any] | None = None,
     internal: bool = False,
 ) -> dict[str, Any]:
-    """`internal`: Kluck's own checks may read token metadata (me/permissions), which the agent can't."""
+    """`internal`: Roarr's own checks may read token metadata (me/permissions), which the agent can't."""
     method = method.upper()
     if method not in {"GET", *WRITE_METHODS}:
         raise PlatformError("invalid_method", "Method must be GET, POST or DELETE")

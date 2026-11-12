@@ -11,9 +11,9 @@ jobs:
     services:
       postgres:
         image: postgres:16-alpine
-        env: { POSTGRES_USER: kluck, POSTGRES_PASSWORD: kluck, POSTGRES_DB: kluck_test }
+        env: { POSTGRES_USER: roarr, POSTGRES_PASSWORD: roarr, POSTGRES_DB: roarr_ai_test }
         ports: ["5434:5432"]
-        options: --health-cmd "pg_isready -U kluck" --health-interval 3s --health-retries 20
+        options: --health-cmd "pg_isready -U roarr" --health-interval 3s --health-retries 20
       redis:
         image: redis:7-alpine
         ports: ["6380:6379"]

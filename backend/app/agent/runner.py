@@ -41,7 +41,7 @@ def graph_config(conversation_id: uuid.UUID, run: Run) -> dict[str, Any]:
         "configurable": {"thread_id": str(conversation_id)},
         "recursion_limit": get_settings().agent_recursion_limit,
         "metadata": {"workspace_id": str(run.workspace_id), "run_id": str(run.id)},
-        "run_name": "kluck",
+        "run_name": "roarr",
     }
 
 
@@ -53,7 +53,7 @@ def merchant_message(msg: Message | None) -> HumanMessage:
         return HumanMessage(content="")
     attached = [p for p in msg.parts or [] if p.get("type") == "attachment"]
     text = "\n\n".join(t for t in (msg.content, describe_for_agent(attached)) if t)
-    return HumanMessage(content=text, additional_kwargs={"kluck_attachments": attached} if attached else {})
+    return HumanMessage(content=text, additional_kwargs={"roarr_attachments": attached} if attached else {})
 
 
 async def _unanswered_tool_calls(agent: Any, config: dict[str, Any]) -> list[dict[str, Any]]:

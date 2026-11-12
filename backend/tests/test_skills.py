@@ -24,7 +24,7 @@ from tests.conftest import read_events, signup
 from tests.test_sandbox import SCRIPT, ExecModel
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "sandbox" / "sdk"))
-from kluck.economics import sensitivity, unit_economics  # noqa: E402
+from roarr.economics import sensitivity, unit_economics  # noqa: E402
 
 STRATEGY = {
     "onboarding",

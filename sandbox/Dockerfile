@@ -6,10 +6,10 @@ RUN pip install --no-cache-dir "pandas>=2.2" "numpy>=2.0" "python-dateutil>=2.9"
  && useradd --create-home --uid 1000 agent \
  && mkdir -p /workspace && chown agent:agent /workspace
 
-COPY sdk/kluck /opt/kluck/kluck
+COPY sdk/roarr /opt/roarr/roarr
 # COPY keeps file modes from the checkout (often 0600); the sandbox user must be able to read them.
-RUN chmod -R a+rX /opt/kluck
-ENV PYTHONPATH=/opt/kluck PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 MPLCONFIGDIR=/tmp
+RUN chmod -R a+rX /opt/roarr
+ENV PYTHONPATH=/opt/roarr PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 MPLCONFIGDIR=/tmp
 
 USER agent
 WORKDIR /workspace

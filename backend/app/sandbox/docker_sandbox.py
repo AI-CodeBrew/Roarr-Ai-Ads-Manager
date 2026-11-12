@@ -1,6 +1,6 @@
 """One locked-down Docker container per conversation.
 
-The container runs the `kluck-sandbox` image (Python, pandas, the kluck SDK) as an
+The container runs the `roarr-sandbox` image (Python, pandas, the roarr SDK) as an
 unprivileged user, with no Linux capabilities, CPU/memory/process limits, and only one
 network: an internal Docker network whose sole other member is the sandbox gateway,
 which forwards to the backend's data proxy. No internet, no credentials.
@@ -38,7 +38,7 @@ class SandboxUnavailable(Exception):
 
 
 def container_name(conversation_id: str) -> str:
-    return f"kluck-sbx-{conversation_id}"
+    return f"roarr-sbx-{conversation_id}"
 
 
 def build_context_hash(root: Path = BUILD_CONTEXT) -> str:
@@ -60,7 +60,7 @@ class DockerManager:
 
     @property
     def image(self) -> str:
-        """`kluck-sandbox:<hash>`: a change to sandbox/ means a new image and fresh containers."""
+        """`roarr-sandbox:<hash>`: a change to sandbox/ means a new image and fresh containers."""
         if self._image_tag is None:
             repo = self.settings.sandbox_image.split(":", 1)[0]
             self._image_tag = f"{repo}:{build_context_hash()}"
@@ -124,7 +124,7 @@ class DockerManager:
             cap_drop=["ALL"],
             security_opt=["no-new-privileges"],
             tmpfs={"/tmp": "size=256m"},
-            labels={"kluck.sandbox": "1", "kluck.conversation": conversation_id, "kluck.image": self.image},
+            labels={"roarr.sandbox": "1", "roarr.conversation": conversation_id, "roarr.image": self.image},
         )
 
     def container_for(self, conversation_id: str) -> Any:
@@ -133,7 +133,7 @@ class DockerManager:
         with self._lock:
             try:
                 container = self.client().containers.get(container_name(conversation_id))
-                if (container.labels or {}).get("kluck.image") != self.image:
+                if (container.labels or {}).get("roarr.image") != self.image:
                     log.info("sandbox for %s uses an outdated image; recreating", conversation_id)
                     container.remove(force=True)
                     container = self._create(conversation_id)

@@ -6,7 +6,7 @@ from typing import Any
 from langchain.agents.middleware import AgentMiddleware, ModelRequest, ModelResponse
 from langchain_core.messages import AIMessage, BaseMessage
 
-PROVIDER_KEY = "kluck_provider"
+PROVIDER_KEY = "roarr_provider"
 
 
 def _text_only(msg: AIMessage) -> AIMessage:

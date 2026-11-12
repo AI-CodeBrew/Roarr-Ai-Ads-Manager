@@ -38,16 +38,16 @@ class ConversationSandbox(SandboxBackendProtocol):
 
     @property
     def id(self) -> str:
-        return "kluck-sandbox"
+        return "roarr-sandbox"
 
     def _target(self) -> SandboxBackendProtocol:
         ctx = get_runtime().context
-        env = {"KLUCK_TOKEN": ctx.sandbox_token, "KLUCK_PROXY_URL": self.settings.sandbox_proxy_url}
+        env = {"ROARR_TOKEN": ctx.sandbox_token, "ROARR_PROXY_URL": self.settings.sandbox_proxy_url}
         if self.settings.sandbox_mode == "docker":
             if self.docker is None:
                 raise RuntimeError("Docker sandbox manager missing")
             return DockerSandbox(self.docker, ctx.conversation_id, env)
-        root = Path(self.settings.sandbox_local_root or Path(tempfile.gettempdir()) / "kluck-sandboxes")
+        root = Path(self.settings.sandbox_local_root or Path(tempfile.gettempdir()) / "roarr-sandboxes")
         workdir = root / ctx.conversation_id
         workdir.mkdir(parents=True, exist_ok=True)
         env |= {

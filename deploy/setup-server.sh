@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time setup of a fresh Ubuntu 24.04 server (EC2) for Kluck. Run as the default user (ubuntu):
+# One-time setup of a fresh Ubuntu 24.04 server (EC2) for Roarr. Run as the default user (ubuntu):
 #   curl -fsSL https://raw.githubusercontent.com/... | bash      (or copy this file and run it)
 #   bash deploy/setup-server.sh
 # Installs Docker Engine + Compose, adds swap, the AWS CLI (for backups to S3), a daily backup cron,

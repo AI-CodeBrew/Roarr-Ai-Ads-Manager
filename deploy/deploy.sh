@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy or update Kluck on this server: pull the latest code, rebuild, restart, check health.
+# Deploy or update Roarr on this server: pull the latest code, rebuild, restart, check health.
 #   bash deploy/deploy.sh            # pull main and deploy
 #   bash deploy/deploy.sh --no-pull  # deploy what's here (code shipped by deploy/ship.sh has no .git)
 # A restart ends any agent run in progress (it's marked interrupted), so deploy at a quiet moment.

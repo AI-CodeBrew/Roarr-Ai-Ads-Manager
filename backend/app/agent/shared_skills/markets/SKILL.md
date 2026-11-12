@@ -8,7 +8,7 @@ description: Making creative native to any market, region, language or audience 
 A creative that could run unchanged in Dubai, Delhi and Dallas is weak everywhere. Local
 specificity (our prices, our weather, our rooms, our occasions, our way of talking) is what makes a
 viewer stop. Merchants can ask for any market, language, dialect or community; this is the method,
-with deep references for the two markets Kluck sees most.
+with deep references for the two markets Roarr sees most.
 
 ## 1. Resolve the market
 In order: what the merchant asked for → the store profile (markets shipped to, top cities, the

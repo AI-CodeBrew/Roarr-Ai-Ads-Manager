@@ -162,18 +162,18 @@ class FakeDocker:
 def test_docker_sandbox_is_locked_down():
     fake = FakeDocker()
     manager = DockerManager(get_settings(), client=fake)
-    sb = DockerSandbox(manager, "conv-1", {"KLUCK_TOKEN": "ksb_x", "KLUCK_PROXY_URL": "http://sandbox-gateway:8080"})
+    sb = DockerSandbox(manager, "conv-1", {"ROARR_TOKEN": "ksb_x", "ROARR_PROXY_URL": "http://sandbox-gateway:8080"})
     res = sb.execute("python3 -c 'print(1)'", timeout=30)
     assert res.output == "hello\n" and res.exit_code == 0
     c = fake.created
-    assert c["image"] == manager.image and c["image"].startswith("kluck-sandbox:") and len(c["image"]) == 26
-    assert c["labels"]["kluck.image"] == manager.image
-    assert c["name"] == "kluck-sbx-conv-1" and c["network"] == "kluck-sandbox"
+    assert c["image"] == manager.image and c["image"].startswith("roarr-sandbox:") and len(c["image"]) == 26
+    assert c["labels"]["roarr.image"] == manager.image
+    assert c["name"] == "roarr-sbx-conv-1" and c["network"] == "roarr-sandbox"
     assert c["user"] == "agent" and c["cap_drop"] == ["ALL"] and c["security_opt"] == ["no-new-privileges"]
     assert c["pids_limit"] == 256 and c["mem_limit"] == "1g" and "environment" not in c  # no secrets baked in
     cmd, kw = fake.container.execs[-1]
     assert cmd[:4] == ["timeout", "--signal=KILL", "30s", "bash"]
-    assert kw["environment"]["KLUCK_TOKEN"] == "ksb_x" and kw["user"] == "agent"
+    assert kw["environment"]["ROARR_TOKEN"] == "ksb_x" and kw["user"] == "agent"
 
 
 # ---- end to end: agent runs Python in the sandbox against the proxy ----------------------
@@ -256,7 +256,7 @@ async def test_agent_reads_shopify_from_sandbox_code(client, live_proxy, monkeyp
     code = textwrap.dedent("""
         python3 - <<'PY'
         import os
-        from kluck import shopify, WriteNeedsApproval
+        from roarr import shopify, WriteNeedsApproval
         print("SHOP", shopify.query("{ shop { name currencyCode } }")["shop"]["name"])
         try:
             shopify.query('mutation { productDelete(input: {id: "1"}) { deletedProductId } }')
@@ -267,7 +267,7 @@ async def test_agent_reads_shopify_from_sandbox_code(client, live_proxy, monkeyp
     """).strip()
     SCRIPT["call"] = {"name": "execute", "args": {"command": code}}
     redis = get_runtime().redis
-    tokens_before = {k async for k in redis.scan_iter("kluck:sbx-token:*")}
+    tokens_before = {k async for k in redis.scan_iter("roarr:sbx-token:*")}
     events = await _run(client, ws, "what's my store called?")
     assert events[-1]["status"] == "completed", events[-3:]
     out = next(e for e in events if e["type"] == "tool.result")["output"]
@@ -279,7 +279,7 @@ async def test_agent_reads_shopify_from_sandbox_code(client, live_proxy, monkeyp
     assert "execute" in SCRIPT["bound"][0]
 
     # The run's token is revoked when the run ends.
-    assert {k async for k in redis.scan_iter("kluck:sbx-token:*")} == tokens_before
+    assert {k async for k in redis.scan_iter("roarr:sbx-token:*")} == tokens_before
 
 
 async def test_shopify_write_needs_approval(client, live_proxy, monkeypatch):
@@ -324,7 +324,7 @@ async def test_subagents_never_get_write_tools(client, live_proxy):
 def test_outdated_sandbox_container_is_recreated():
     fake = FakeDocker()
     manager = DockerManager(get_settings(), client=fake)
-    old = FakeContainer({"kluck.image": "kluck-sandbox:000000000000"})
+    old = FakeContainer({"roarr.image": "roarr-sandbox:000000000000"})
     fake.created, fake.container = {"image": "old"}, old
     container = manager.container_for("conv-2")
     assert old.removed and container is not old
@@ -343,9 +343,9 @@ def test_image_tag_tracks_sandbox_folder(tmp_path):
 
 
 def test_sandbox_image_makes_sdk_readable():
-    """Regression: COPY keeps 0600 modes from the checkout; the non-root sandbox user couldn't import kluck."""
+    """Regression: COPY keeps 0600 modes from the checkout; the non-root sandbox user couldn't import roarr."""
     from app.sandbox.docker_sandbox import BUILD_CONTEXT
 
     dockerfile = (BUILD_CONTEXT / "Dockerfile").read_text()
-    assert dockerfile.index("COPY sdk/kluck /opt/kluck/kluck") < dockerfile.index("RUN chmod -R a+rX /opt/kluck")
-    assert dockerfile.index("RUN chmod -R a+rX /opt/kluck") < dockerfile.index("USER agent")
+    assert dockerfile.index("COPY sdk/roarr /opt/roarr/roarr") < dockerfile.index("RUN chmod -R a+rX /opt/roarr")
+    assert dockerfile.index("RUN chmod -R a+rX /opt/roarr") < dockerfile.index("USER agent")

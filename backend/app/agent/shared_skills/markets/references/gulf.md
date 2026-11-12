@@ -1,7 +1,7 @@
 # Gulf (Saudi Arabia, UAE and the wider GCC)
 
-From e-com-world's Gulf UGC, explainer and branded specs, adapted for Kluck. Their "graphics layer"
-does not exist here: in Kluck, on-screen words are planned in the segment (video-direction 8). UGC
+From e-com-world's Gulf UGC, explainer and branded specs, adapted for Roarr. Their "graphics layer"
+does not exist here: in Roarr, on-screen words are planned in the segment (video-direction 8). UGC
 usually carries none; Gulf brand and promo films carry the Arabic offer end card below, which Omni
 renders.
 

@@ -21,7 +21,7 @@ export const SETTINGS_SECTIONS: { heading: string; items: { id: string; label: s
   },
 ];
 
-const BACK_KEY = "kluck.preSettingsPath";
+const BACK_KEY = "roarr.preSettingsPath";
 
 /** Where "Back" in settings goes: the page you opened settings from. */
 export function rememberPreSettingsPath(path: string) {

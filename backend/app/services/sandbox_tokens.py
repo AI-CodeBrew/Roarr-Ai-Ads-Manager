@@ -14,7 +14,7 @@ from redis.asyncio import Redis
 
 from app.services.security import hash_token
 
-_PREFIX = "kluck:sbx-token:"
+_PREFIX = "roarr:sbx-token:"
 
 
 @dataclass(frozen=True)

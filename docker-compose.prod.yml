@@ -3,7 +3,7 @@
 # Settings and secrets come from .env in this folder (copy deploy/.env.production.example).
 # Only the web front (ports 80/443) is reachable from outside; Postgres, Redis and the backend
 # are on the private Compose network.
-name: kluck
+name: roarr-ai
 
 x-logging: &logging
   driver: json-file
@@ -14,13 +14,13 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: kluck
+      POSTGRES_USER: roarr
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: kluck
+      POSTGRES_DB: roarr_ai
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U kluck"]
+      test: ["CMD-SHELL", "pg_isready -U roarr"]
       interval: 5s
       retries: 20
     logging: *logging
@@ -38,13 +38,13 @@ services:
     logging: *logging
 
   # Sandbox containers (one per conversation, started by the backend through the Docker socket) sit on
-  # the internal `kluck-sandbox` network with no internet. This gateway is their only way out, and it
+  # the internal `roarr-sandbox` network with no internet. This gateway is their only way out, and it
   # only forwards /api/sandbox/* to the backend's data proxy.
   sandbox-gateway:
     image: nginx:1.27-alpine
     restart: unless-stopped
     environment:
-      KLUCK_BACKEND: backend:8000
+      ROARR_BACKEND: backend:8000
     volumes:
       - ./sandbox/gateway/default.conf.template:/etc/nginx/templates/default.conf.template:ro
     networks: [default, sandbox]
@@ -57,7 +57,7 @@ services:
     env_file: .env
     environment:
       APP_ENV: prod
-      DATABASE_URL: postgresql+asyncpg://kluck:${POSTGRES_PASSWORD}@postgres:5432/kluck
+      DATABASE_URL: postgresql+asyncpg://roarr:${POSTGRES_PASSWORD}@postgres:5432/roarr_ai
       REDIS_URL: redis://redis:6379/0
       MEDIA_DIR: /data/media  # used when S3_BUCKET isn't set
       SANDBOX_MODE: ${SANDBOX_MODE:-docker}
@@ -98,7 +98,7 @@ services:
 
 networks:
   sandbox:
-    name: kluck-sandbox
+    name: roarr-sandbox
     internal: true
 
 volumes:

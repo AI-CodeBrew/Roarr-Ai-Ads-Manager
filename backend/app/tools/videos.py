@@ -271,7 +271,7 @@ async def render_clip(ctx: RunContext, req: ClipRequest) -> VideoResult:
     cost = video_cost(result.usage)
     if cost:
         with contextlib.suppress(RuntimeError):
-            await adispatch_custom_event("kluck_cost", {"usd": cost, "source": "gemini-video"})
+            await adispatch_custom_event("roarr_cost", {"usd": cost, "source": "gemini-video"})
     return result
 
 

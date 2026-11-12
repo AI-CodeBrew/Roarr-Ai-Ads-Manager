@@ -1,7 +1,7 @@
 """Read-only troubleshooting report: failed Meta/Shopify actions, connector permissions, failed runs.
 
 Run on the server, from the repository folder:
-    docker compose -f docker-compose.prod.yml exec -T -e DAYS=14 backend python - < deploy/report.py > ~/kluck-report.txt
+    docker compose -f docker-compose.prod.yml exec -T -e DAYS=14 backend python - < deploy/report.py > ~/roarr-report.txt
 
 Changes nothing. Prints no tokens or API keys: it calls Meta's /me/permissions and Shopify's
 access_scopes with each workspace's stored token and shows only the permission names.
@@ -142,7 +142,7 @@ async def main() -> None:
     s = get_settings()
     db = await asyncpg.connect(s.database_url.replace("+asyncpg", ""))
     since = datetime.now(UTC) - timedelta(days=DAYS)
-    print(f"Kluck report  {datetime.now(UTC):%Y-%m-%d %H:%M} UTC  (last {DAYS} days)")
+    print(f"Roarr report  {datetime.now(UTC):%Y-%m-%d %H:%M} UTC  (last {DAYS} days)")
 
     workspaces = {
         r["id"]: r
@@ -240,7 +240,7 @@ async def main() -> None:
     if not asked:
         print("none")
 
-    head("7. WHAT KLUCK TOLD THEM (refusals / errors / permissions)")
+    head("7. WHAT ROARR TOLD THEM (refusals / errors / permissions)")
     said = [m for m in rows if m["role"] == "assistant" and SAY.search(m["content"] or "")]
     for m in said[-40:]:
         text = snippet(m["content"], SAY, 200)

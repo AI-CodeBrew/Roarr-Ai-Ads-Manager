@@ -1,21 +1,21 @@
 # Local development stack. `docker compose up --build`, then open http://localhost:5180
 # Running backend/frontend directly instead? `docker compose up -d postgres redis sandbox-gateway`
 # Ports are offset from the old e-com-world stack (5433/6379/8000) so both can run at once.
-name: kluck
+name: roarr-ai
 
 services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: kluck
-      POSTGRES_PASSWORD: kluck
-      POSTGRES_DB: kluck
+      POSTGRES_USER: roarr
+      POSTGRES_PASSWORD: roarr
+      POSTGRES_DB: roarr_ai
     ports: ["5434:5432"]
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U kluck"]
+      test: ["CMD-SHELL", "pg_isready -U roarr"]
       interval: 3s
       retries: 20
 
@@ -28,13 +28,13 @@ services:
       retries: 20
 
   # Sandbox containers (one per conversation, started by the backend) live on the
-  # internal `kluck-sandbox` network: no internet. This gateway is their only way out,
+  # internal `roarr-sandbox` network: no internet. This gateway is their only way out,
   # and it only forwards /api/sandbox/* to the backend's data proxy.
   sandbox-gateway:
     image: nginx:1.27-alpine
     environment:
       # Backend running directly on your machine (default). Inside compose use backend:8000.
-      KLUCK_BACKEND: ${KLUCK_BACKEND:-host.docker.internal:8010}
+      ROARR_BACKEND: ${ROARR_BACKEND:-host.docker.internal:8010}
     volumes:
       - ./sandbox/gateway/default.conf.template:/etc/nginx/templates/default.conf.template:ro
     extra_hosts:
@@ -45,7 +45,7 @@ services:
     build: ./backend
     env_file: .env
     environment:
-      DATABASE_URL: postgresql+asyncpg://kluck:kluck@postgres:5432/kluck
+      DATABASE_URL: postgresql+asyncpg://roarr:roarr@postgres:5432/roarr_ai
       REDIS_URL: redis://redis:6379/0
       DOCKER_HOST: unix:///var/run/docker.sock
     # --reload for development; agent runs are in-process, so a reload ends any run in flight.
@@ -73,7 +73,7 @@ services:
 
 networks:
   sandbox:
-    name: kluck-sandbox
+    name: roarr-sandbox
     internal: true
 
 volumes:

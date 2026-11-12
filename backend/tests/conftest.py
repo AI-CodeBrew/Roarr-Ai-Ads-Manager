@@ -2,13 +2,13 @@ import os
 
 # Configure before the app is imported.
 os.environ.setdefault("APP_ENV", "test")
-os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://kluck:kluck@localhost:5434/kluck_test")
+os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://roarr:roarr@localhost:5434/roarr_ai_test")
 os.environ.setdefault("REDIS_URL", "redis://localhost:6380/15")
 os.environ["MODEL"] = "scripted:demo"
 os.environ["MODEL_CATALOG_VERIFY"] = "false"
 os.environ["CONNECTOR_VERIFY"] = "false"  # tests that check it turn it on with faked platform calls
 os.environ["SANDBOX_MODE"] = "local"  # docker isn't available in CI; DockerSandbox has its own unit tests
-os.environ["SANDBOX_LOCAL_ROOT"] = __import__("tempfile").mkdtemp(prefix="kluck-test-sbx-")
+os.environ["SANDBOX_LOCAL_ROOT"] = __import__("tempfile").mkdtemp(prefix="roarr-test-sbx-")
 # Never use real provider keys from ../.env in tests.
 for _key in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "DEEPSEEK_API_KEY", "EXA_API_KEY"):
     os.environ[_key] = ""

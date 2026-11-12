@@ -87,7 +87,7 @@ def current_attachments(messages: list[Any]) -> tuple[int, list[dict[str, Any]]]
     for i in range(len(messages) - 1, -1, -1):
         m = messages[i]
         if isinstance(m, HumanMessage):
-            return i, list(m.additional_kwargs.get("kluck_attachments") or [])
+            return i, list(m.additional_kwargs.get("roarr_attachments") or [])
     return -1, []
 
 

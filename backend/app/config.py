@@ -11,10 +11,10 @@ class Settings(BaseSettings):
 
     app_env: Literal["dev", "test", "prod"] = "dev"
 
-    database_url: str = "postgresql+asyncpg://kluck:kluck@localhost:5434/kluck"
+    database_url: str = "postgresql+asyncpg://roarr:roarr@localhost:5434/roarr_ai"
     redis_url: str = "redis://localhost:6380/0"
 
-    session_cookie_name: str = "kluck_session"
+    session_cookie_name: str = "roarr_session"
     session_ttl_days: int = 30
     cookie_secure: bool = False
     cors_origins: list[str] = ["http://localhost:5180"]
@@ -66,7 +66,7 @@ class Settings(BaseSettings):
     # (credentials from the usual AWS_* variables).
     media_dir: str = ""  # default: <project>/var/media
     s3_bucket: str | None = None
-    s3_prefix: str = "kluck-v2/"
+    s3_prefix: str = "roarr-v2/"
     aws_region: str | None = None
 
     # Platform APIs
@@ -78,8 +78,8 @@ class Settings(BaseSettings):
     #   local:  temp folder + subprocess on this machine. NOT isolated; tests only.
     #   off:    no sandbox; agent has file tools only.
     sandbox_mode: Literal["docker", "local", "off"] = "docker"
-    sandbox_image: str = "kluck-sandbox"  # tag is a hash of the sandbox/ folder
-    sandbox_network: str = "kluck-sandbox"
+    sandbox_image: str = "roarr-sandbox"  # tag is a hash of the sandbox/ folder
+    sandbox_network: str = "roarr-sandbox"
     # How code inside the sandbox reaches the data proxy (docker: via the gateway container).
     sandbox_proxy_url: str = "http://sandbox-gateway:8080"
     sandbox_exec_timeout: int = 180

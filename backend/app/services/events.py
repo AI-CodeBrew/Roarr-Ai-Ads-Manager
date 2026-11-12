@@ -20,7 +20,7 @@ class EventBus:
 
     @staticmethod
     def key(run_id: uuid.UUID | str) -> str:
-        return f"kluck:run:{run_id}:events"
+        return f"roarr:run:{run_id}:events"
 
     async def publish(self, run_id: uuid.UUID | str, event: dict[str, Any]) -> str:
         return await self.redis.xadd(self.key(run_id), {"e": json.dumps(event, default=str)})

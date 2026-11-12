@@ -1,6 +1,6 @@
 """Unit economics for an e-commerce store, per order. Pure Python, no platform calls.
 
-    from kluck.economics import unit_economics, sensitivity
+    from roarr.economics import unit_economics, sensitivity
 
     e = unit_economics(aov=4500, cogs=1600, shipping=250, packaging=60,
                        payment_fee_pct=0, cod_fee=0, return_rate=0.22, return_cost=250,

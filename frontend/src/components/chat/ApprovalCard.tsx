@@ -52,7 +52,7 @@ export default function ApprovalCard({ approval, onResumed }: { approval: Approv
 
       <div className="max-h-[46vh] overflow-y-auto">
         {many ? (
-          <p className="px-4 pt-2 text-[15px] leading-snug font-medium text-ink">Kluck wants to make {items.length} changes</p>
+          <p className="px-4 pt-2 text-[15px] leading-snug font-medium text-ink">Roarr AI wants to make {items.length} changes</p>
         ) : null}
         {items.map((d, i) => (
           <Action key={i} d={d} index={many ? i + 1 : null} />
@@ -64,7 +64,7 @@ export default function ApprovalCard({ approval, onResumed }: { approval: Approv
       {rejecting ? (
         <div className="border-t border-hairline px-4 py-3">
           <label className="block text-[12.5px] text-muted" htmlFor={`reject-${approval.id}`}>
-            Tell Kluck why, so it can suggest something better (optional)
+            Tell Roarr AI why, so it can suggest something better (optional)
           </label>
           <textarea
             id={`reject-${approval.id}`}

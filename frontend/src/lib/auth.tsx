@@ -10,7 +10,7 @@ interface AuthState {
 }
 
 export type WorkspaceInfo = Me["workspaces"][number];
-const WORKSPACE_KEY = "kluck.workspace";
+const WORKSPACE_KEY = "roarr.workspace";
 
 function storedWorkspace(): string | null {
   try {

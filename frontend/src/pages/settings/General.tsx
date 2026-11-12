@@ -26,7 +26,7 @@ export default function GeneralSettings() {
   }
 
   return (
-    <SettingsPage title="General" description="Your profile on Kluck.">
+    <SettingsPage title="General" description="Your profile on Roarr AI.">
       <SettingsSection heading="Profile">
         <SettingsRow
           title="Name"

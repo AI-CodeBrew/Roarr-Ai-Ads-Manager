@@ -1,6 +1,6 @@
 ---
 name: meta-ad-creation
-description: Create new Meta (Facebook/Instagram) ads end to end - campaign, ad set, creative and ad - including ads that use Kluck's own images and videos, plus duplicating campaigns. Read this before creating or copying any campaign, ad set, creative or ad, and whenever a Meta write fails.
+description: Create new Meta (Facebook/Instagram) ads end to end - campaign, ad set, creative and ad - including ads that use Roarr's own images and videos, plus duplicating campaigns. Read this before creating or copying any campaign, ad set, creative or ad, and whenever a Meta write fails.
 ---
 
 # Creating Meta ads
@@ -18,7 +18,7 @@ approves.
 ## 1. Gather what you need first (sandbox reads)
 
 ```python
-from kluck import meta
+from roarr import meta
 
 acct = meta.ad_account()
 meta.get(acct, {"fields": "name,currency,account_status,disable_reason"})  # account_status 1 = active
@@ -36,9 +36,9 @@ meta.get(page_id, {"fields": "instagram_business_account{id,username}"})  # opti
 - **The money.** Budgets are in **minor units** of the account currency: Rs 1,500 a day is
   `"daily_budget": 150000`. Show the merchant the major units.
 
-## 2. Use Kluck's images and videos
+## 2. Use Roarr's images and videos
 
-Creatives can't link to Kluck's files. Upload them first with **`meta_upload_creative`**, passing the
+Creatives can't link to Roarr's files. Upload them first with **`meta_upload_creative`**, passing the
 asset id, or the file id of something the merchant attached. It needs no approval, and it returns:
 
 - **For an image:** `image_hash`.
@@ -66,7 +66,7 @@ Validation needs the ids of objects that already exist. So validate each step ju
 ## 4. The requests
 
 Pass params as a dict. Nested values (targeting, object_story_spec, promoted_object) can be dicts:
-Kluck JSON-encodes them. Don't hand-build JSON strings.
+Roarr JSON-encodes them. Don't hand-build JSON strings.
 
 ### Campaign: `POST act_<id>/campaigns`
 

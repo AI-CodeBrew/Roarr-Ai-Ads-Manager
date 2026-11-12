@@ -20,7 +20,7 @@ async def _report_cost(data: dict[str, Any]) -> None:
     usd = (data.get("costDollars") or {}).get("total")
     if usd:
         with contextlib.suppress(RuntimeError):  # no run context (direct invocation)
-            await adispatch_custom_event("kluck_cost", {"usd": float(usd), "source": "exa"})
+            await adispatch_custom_event("roarr_cost", {"usd": float(usd), "source": "exa"})
 
 
 def _wrap(source: str, body: str) -> str:

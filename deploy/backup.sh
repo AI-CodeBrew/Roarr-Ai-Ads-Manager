@@ -13,15 +13,15 @@ mkdir -p backups
 env_value() { grep -E "^$1=" .env 2>/dev/null | tail -1 | cut -d= -f2- ; }
 bucket="$(env_value S3_BUCKET)"
 prefix="$(env_value S3_PREFIX)"
-prefix="${prefix:-kluck-v2/}"
+prefix="${prefix:-roarr-v2/}"
 
 db="backups/db-$stamp.sql.gz"
-"${COMPOSE[@]}" exec -T postgres pg_dump -U kluck --no-owner kluck | gzip > "$db"
+"${COMPOSE[@]}" exec -T postgres pg_dump -U roarr --no-owner roarr | gzip > "$db"
 echo "$(date -u +%FT%TZ) database -> $db ($(du -h "$db" | cut -f1))"
 
 if [ -z "$bucket" ]; then
   media="backups/media-$stamp.tgz"
-  docker run --rm -v kluck_media:/data/media:ro -v "$PWD/backups:/out" alpine \
+  docker run --rm -v roarr_media:/data/media:ro -v "$PWD/backups:/out" alpine \
     tar czf "/out/$(basename "$media")" -C /data media
   echo "$(date -u +%FT%TZ) media -> $media ($(du -h "$media" | cut -f1))"
 fi

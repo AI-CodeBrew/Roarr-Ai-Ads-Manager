@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { api, type ModelCatalog, type ModelOption } from "./api";
 
-const STORAGE_KEY = "kluck.model";
+const STORAGE_KEY = "roarr.model";
 
 interface ModelsState {
   catalog: ModelCatalog | null;

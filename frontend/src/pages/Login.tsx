@@ -28,7 +28,7 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthLayout title="Log in" footer={<>New to Kluck? <Link to="/signup" className="text-link underline underline-offset-4">Create an account</Link></>}>
+    <AuthLayout title="Log in" footer={<>New to Roarr AI? <Link to="/signup" className="text-link underline underline-offset-4">Create an account</Link></>}>
       <form onSubmit={submit} className="space-y-4">
         <Field label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus required />
         <Field label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />

@@ -5,11 +5,11 @@ description: Read the merchant's Shopify store (orders, products, inventory, cus
 
 # Shopify data
 
-Run Python with `execute`. The `kluck` SDK talks to the Shopify **Admin GraphQL API** (version set
-by Kluck) through Kluck's proxy. Reads only; mutations raise `WriteNeedsApproval`.
+Run Python with `execute`. The `roarr` SDK talks to the Shopify **Admin GraphQL API** (version set
+by Roarr) through Roarr's proxy. Reads only; mutations raise `WriteNeedsApproval`.
 
 ```python
-from kluck import shopify
+from roarr import shopify
 
 shopify.query(query, variables=None)  # -> data dict; raises on GraphQL errors
 shopify.raw(query, variables=None)  # -> {"data", "errors", "extensions": {"cost": ...}}

@@ -101,7 +101,7 @@ function AssetMenu({ assets, current, onSelect }: { assets: Asset[]; current: As
 }
 
 const TEXT_SIZES = [10, 11, 12, 13, 15, 16, 18, 20, 24];
-const TEXT_SIZE_KEY = "kluck.assetTextSize";
+const TEXT_SIZE_KEY = "roarr.assetTextSize";
 
 function readTextSize() {
   try {

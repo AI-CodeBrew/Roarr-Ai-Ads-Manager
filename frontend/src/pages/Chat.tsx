@@ -31,7 +31,7 @@ import { useRunStream } from "../lib/useRunStream";
 const ASSET_MIN = 280;
 const ASSET_MAX = 640;
 const ASSET_DEFAULT = 380;
-const ASSET_WIDTH_KEY = "kluck.assetPanelWidth";
+const ASSET_WIDTH_KEY = "roarr.assetPanelWidth";
 
 /** Keep a usable chat column: sidebar plus a minimum chat width. */
 function assetWidthBounds() {
@@ -325,7 +325,7 @@ export default function ChatPage({ conversationId }: { conversationId: string | 
                     What should we work on?
                   </h1>
                   <p className="mt-5 max-w-lg text-lg leading-[1.4] text-muted">
-                    Kluck reads your connected store and ad account, researches the web, plans multi-step work with helper
+                    Roarr AI reads your connected store and ad account, researches the web, plans multi-step work with helper
                     agents, and asks before changing anything.
                   </p>
                 </div>
@@ -372,7 +372,7 @@ export default function ChatPage({ conversationId }: { conversationId: string | 
             {question && questionClosed && !approvals.length ? (
               <div className="mb-2 flex items-center gap-2 px-1 text-[12.5px] text-muted">
                 <MessageCircleQuestion className="size-3.5 shrink-0" />
-                <span>Kluck is waiting on {question.questions.length === 1 ? "your answer" : "your answers"}. Reply below, or</span>
+                <span>Roarr AI is waiting on {question.questions.length === 1 ? "your answer" : "your answers"}. Reply below, or</span>
                 <button
                   onClick={() =>
                     setClosedQuestions((s) => {
@@ -410,9 +410,9 @@ export default function ChatPage({ conversationId }: { conversationId: string | 
                   ? "Approve or reject the action above first"
                   : question
                     ? questionClosed
-                      ? "Reply to Kluck"
+                      ? "Reply to Roarr AI"
                       : "Answer the question above"
-                    : "Message Kluck"
+                    : "Message Roarr AI"
               }
               toolbar={<ModelPicker value={model} onChange={chooseModel} disabled={running} />}
             />
@@ -616,7 +616,7 @@ function AssistantTurn({ messages, parts, streaming }: { messages: Message[]; pa
 
 function Thinking() {
   return (
-    <div className="flex items-center gap-1.5 py-2" aria-label="Kluck is working">
+    <div className="flex items-center gap-1.5 py-2" aria-label="Roarr AI is working">
       {[0, 1, 2].map((i) => (
         <span
           key={i}

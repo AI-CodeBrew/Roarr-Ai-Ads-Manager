@@ -151,7 +151,7 @@ async def test_save_refuses_page_tokens_and_keeps_warnings(client, monkeypatch):
     saved = r.json()
     assert saved["status"] == "connected" and "health" not in saved["config"]
     assert saved["config"] == {"ad_account_id": "act_42"}
-    assert saved["health"]["warnings"] == ["Missing permission pages_manage_ads: Kluck can't create ads for a Page."]
+    assert saved["health"]["warnings"] == ["Missing permission pages_manage_ads: Roarr can't create ads for a Page."]
     assert seen["access_token"] == META_TOKEN and seen["ad_account_id"] == "act_42"
     assert META_TOKEN not in json.dumps(saved)
 
@@ -211,7 +211,7 @@ async def test_sandbox_can_validate_creations_without_approval(client, monkeypat
     assert len(calls) == 2
 
 
-# ---- uploading Kluck creatives ---------------------------------------------------------------
+# ---- uploading Roarr creatives ---------------------------------------------------------------
 
 
 def _png() -> bytes:

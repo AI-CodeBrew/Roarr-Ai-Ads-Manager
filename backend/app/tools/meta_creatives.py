@@ -1,6 +1,6 @@
-"""Put Kluck's images and videos into the merchant's Meta ad account, so ads can use them.
+"""Put Roarr's images and videos into the merchant's Meta ad account, so ads can use them.
 
-Ad creatives can't point at Kluck's files (they're private), so the file itself is uploaded to the ad
+Ad creatives can't point at Roarr's files (they're private), so the file itself is uploaded to the ad
 account's media library: an image gives back an image hash, a video a video id (plus a thumbnail hash,
 which video creatives need). Uploading publishes nothing and spends nothing, so it needs no approval;
 creating the creative and the ad (meta_write) does.
@@ -100,7 +100,7 @@ async def _video_status(workspace_id: uuid.UUID, video_id: str) -> str:
 @requires_connector("meta")
 @tool
 async def meta_upload_creative(asset: str, runtime: ToolRuntime[RunContext]) -> str:
-    """Put an image or video from Kluck into the connected Meta ad account's media library, so an ad
+    """Put an image or video from Roarr into the connected Meta ad account's media library, so an ad
     creative can use it. `asset`: an image or video asset id from the asset panel (its current version is
     uploaded) or the file id of an image/video the merchant attached.
 
@@ -128,7 +128,7 @@ async def meta_upload_creative(asset: str, runtime: ToolRuntime[RunContext]) -> 
             body, ext = _meta_image(data, row.content_type)
             async with SessionLocal() as db:
                 up = await platform_data.meta_upload(
-                    db, workspace_id, kind="image", filename=f"kluck-{row.id}.{ext}", data=body, title=title
+                    db, workspace_id, kind="image", filename=f"roarr-{row.id}.{ext}", data=body, title=title
                 )
             result = {"ad_account_id": up["ad_account_id"], "image_hash": up["hash"], "image_url": up.get("url")}
         else:
@@ -137,7 +137,7 @@ async def meta_upload_creative(asset: str, runtime: ToolRuntime[RunContext]) -> 
             else:
                 async with SessionLocal() as db:
                     up = await platform_data.meta_upload(
-                        db, workspace_id, kind="video", filename=f"kluck-{row.id}.mp4", data=data, title=title
+                        db, workspace_id, kind="video", filename=f"roarr-{row.id}.mp4", data=data, title=title
                     )
                 video_id, thumb = up["video_id"], None
                 try:
@@ -147,7 +147,7 @@ async def meta_upload_creative(asset: str, runtime: ToolRuntime[RunContext]) -> 
                             db,
                             workspace_id,
                             kind="image",
-                            filename=f"kluck-{row.id}-thumb.jpg",
+                            filename=f"roarr-{row.id}-thumb.jpg",
                             data=still,
                             title=title,
                         )

@@ -52,7 +52,7 @@ so this comes before any budget increase. Read `meta-ads-data` and `shopify-data
 ## Cash-on-delivery stores
 Purchase fires when the order is placed, so Meta also learns from orders that are later refused.
 Note the return/refusal rate from the store profile, and that sending only delivered orders back
-to Meta is the long-term fix (a later Kluck feature). Don't propose hacks.
+to Meta is the long-term fix (a later Roarr feature). Don't propose hacks.
 
 ## Verdict
 - **Broken**: no purchases tracked, ratio far off, pixel not firing. Not safe to scale.
@@ -64,5 +64,5 @@ to Meta is the long-term fix (a later Kluck feature). Don't propose hacks.
    scale", the Meta vs Shopify table, each finding with the fix as clear steps (most fixes are in
    Events Manager or the Shopify app settings, which the merchant does; say exactly where).
 2. The `## Tracking` profile section (format in `/skills/onboarding/profile-template.md`).
-3. No changes during the audit. Anything Kluck can change through the API goes via `meta_write`
+3. No changes during the audit. Anything Roarr can change through the API goes via `meta_write`
    with approval.

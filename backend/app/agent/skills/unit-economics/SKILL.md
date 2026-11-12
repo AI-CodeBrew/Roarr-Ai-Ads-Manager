@@ -1,6 +1,6 @@
 ---
 name: unit-economics
-description: Work out the store's unit economics - contribution per order, break-even and target cost per purchase and ROAS - from Shopify orders, product costs, delivery, fees and returns (including cash-on-delivery refusals), with the kluck.economics calculator. Use for "what ROAS do I need", "am I profitable", "how much can I pay per order", budget questions, or before judging any ad results.
+description: Work out the store's unit economics - contribution per order, break-even and target cost per purchase and ROAS - from Shopify orders, product costs, delivery, fees and returns (including cash-on-delivery refusals), with the roarr.economics calculator. Use for "what ROAS do I need", "am I profitable", "how much can I pay per order", budget questions, or before judging any ad results.
 ---
 
 # Unit economics
@@ -11,7 +11,7 @@ the numbers the merchant sees in Meta. Everything else (audits, budgets, scaling
 **Never do this arithmetic in your head.** Gather the inputs in the sandbox, then use the calculator:
 
 ```python
-from kluck.economics import unit_economics, sensitivity
+from roarr.economics import unit_economics, sensitivity
 
 base = dict(
     aov=4500,  # average placed order value incl. delivery charged to the customer

@@ -42,7 +42,7 @@ from app.services.assets import ASSET_EVENT
 _LS_PROVIDERS = {"openai": "openai", "anthropic": "anthropic", "google_genai": "google", "deepseek": "deepseek"}
 
 MAIN = "main"
-COST_EVENT = "kluck_cost"  # tools report external costs (e.g. Exa) with adispatch_custom_event
+COST_EVENT = "roarr_cost"  # tools report external costs (e.g. Exa) with adispatch_custom_event
 MAX_OUTPUT_CHARS = 8000
 
 

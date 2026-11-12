@@ -56,7 +56,7 @@ const Composer = forwardRef<
     toolbar?: ReactNode;
     workspaceId: string;
   }
->(function Composer({ onSend, onStop, running, disabled, placeholder = "Message Kluck", toolbar, workspaceId }, handle) {
+>(function Composer({ onSend, onStop, running, disabled, placeholder = "Message Roarr AI", toolbar, workspaceId }, handle) {
   const [text, setText] = useState("");
   const [items, setItems] = useState<Pending[]>([]);
   const [notice, setNotice] = useState("");

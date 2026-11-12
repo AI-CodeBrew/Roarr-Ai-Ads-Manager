@@ -1,6 +1,6 @@
-# Kluck v2
+# Roarr AI
 
-A fresh rebuild of Kluck on the [LangChain Deep Agents](https://github.com/langchain-ai/deepagents) harness.
+A fresh rebuild of Roarr AI on the [LangChain Deep Agents](https://github.com/langchain-ai/deepagents) harness.
 Phase 1 is the platform skeleton: accounts, connectors, and a chat agent that streams its thinking,
 plans, subagents and tool calls to the UI. No commerce tools or skills yet; those plug into the
 places marked below.
@@ -36,7 +36,7 @@ tool turns, which DeepSeek requires).
 |----------|-------------------------|
 | Web app  | http://localhost:5180   |
 | API      | http://localhost:8010/api (docs at /docs) |
-| Postgres | localhost:5434 (kluck / kluck) |
+| Postgres | localhost:5434 (roarr / roarr / roarr_ai) |
 | Redis    | localhost:6380          |
 
 Ports are offset from the old e-com-world stack, so both can run at the same time.
@@ -82,8 +82,8 @@ When Shopify or Meta is connected, the agent reads data by writing Python and ru
 `execute` in a sandbox, then summarises the results. Credentials never enter the sandbox:
 
 ```
-Agent ──execute──▶ Sandbox container (Python + pandas + kluck SDK; no credentials, no internet)
-                     from kluck import shopify, meta
+Agent ──execute──▶ Sandbox container (Python + pandas + roarr SDK; no credentials, no internet)
+                     from roarr import shopify, meta
                      │  HTTP, with a token that only lives for this agent run
                      ▼
                    sandbox-gateway (nginx; the container's only network route)
@@ -96,13 +96,13 @@ Agent ──execute──▶ Sandbox container (Python + pandas + kluck SDK; no 
                    Shopify Admin GraphQL API / Meta Graph API
 ```
 
-- **One container per conversation** (`kluck-sbx-<conversation id>`): runs as an unprivileged user,
+- **One container per conversation** (`roarr-sbx-<conversation id>`): runs as an unprivileged user,
   with no Linux capabilities and with CPU, memory and process limits. Its only network is the
-  internal `kluck-sandbox` network, which leads to the gateway. Files in `/workspace` persist
+  internal `roarr-sandbox` network, which leads to the gateway. Files in `/workspace` persist
   between turns. Containers stop after 30 idle minutes and are removed when the chat is deleted.
 - **Image:** `sandbox/Dockerfile`. It is built automatically on first use, which takes about a
-  minute; or build it yourself with `docker build -t kluck-sandbox:latest sandbox/`.
-- **SDK:** `sandbox/sdk/kluck`. Calls are `shopify.query`, `shopify.paginate`, `meta.get`,
+  minute; or build it yourself with `docker build -t roarr-sandbox:latest sandbox/`.
+- **SDK:** `sandbox/sdk/roarr`. Calls are `shopify.query`, `shopify.paginate`, `meta.get`,
   `meta.get_all` and `meta.ad_account()`. The skills `shopify-data` and `meta-ads-data` (in
   `backend/app/agent/skills/`) teach the agent the query patterns. They're read-only to the agent.
 - **Writes need approval.** The sandbox can't change anything. The agent calls `shopify_write`
@@ -122,7 +122,7 @@ POST /api/workspaces/{ws}/conversations/{id}/messages
 agent/runner.execute_run
   → graph.astream_events(...)            Deep Agent: thread_id = conversation id
   → agent/stream.StreamTranslator        LangGraph events → app events
-  → services/events.EventBus             Redis Stream  kluck:run:{id}:events
+  → services/events.EventBus             Redis Stream  roarr:run:{id}:events
   → agent/transcript.Transcript          folds events into message parts → messages.parts
 
 GET /api/runs/{id}/events (SSE)
@@ -186,7 +186,7 @@ with a stub tool.
   panel can step through them); editing an image saves a new version of it. Tables: `assets`
   (title, kind, current version) and `files` (one row per version; bytes in `MEDIA_DIR`, default
   `var/media`, or S3 under `S3_PREFIX` when `S3_BUCKET` is set). Tools announce assets with the
-  `kluck_asset` custom event, which becomes `asset.created` / `asset.updated` run events and an
+  `roarr_asset` custom event, which becomes `asset.created` / `asset.updated` run events and an
   `asset` transcript part; `GET /api/files/{id}` serves a version to members of that workspace only.
   The agent sees the chat's assets (titles and ids) in its context so it can revise them later. In the
   offline demo, include "document" in a message to see one; "image" runs the image director and
@@ -265,7 +265,7 @@ with a stub tool.
   description and reads the full SKILL.md when it needs it. Results go two places: a document asset
   for the merchant, and a short section in `/memories/store-profile.md` (template in
   `skills/onboarding/profile-template.md`), which is loaded into every conversation like
-  `AGENTS.md`. Money maths never happens in the model's head: `kluck.economics` in the sandbox SDK
+  `AGENTS.md`. Money maths never happens in the model's head: `roarr.economics` in the sandbox SDK
   computes contribution, break-even and target cost per purchase and ROAS (cash-on-delivery
   refusals included).
 - **Connected accounts:** `agent/workspace_context.py` adds a live status block, such as
@@ -293,7 +293,7 @@ backend/
     runtime.py      process-wide objects (agent, redis, run tasks)
   alembic/          migrations (LangGraph's own tables are excluded)
   tests/            auth, connectors, full chat turns, cancel, approvals
-sandbox/            sandbox image, kluck SDK, gateway config
+sandbox/            sandbox image, roarr SDK, gateway config
 frontend/
   src/pages/        SignUp, Login, Connectors, Chat
   src/components/   AppShell, chat/{Parts, TodoPanel, ApprovalCard, Composer}

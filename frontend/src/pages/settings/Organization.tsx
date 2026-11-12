@@ -108,7 +108,7 @@ export default function OrganizationSettings() {
   }
 
   return (
-    <SettingsPage title="Organization" description="Your company on Kluck. Each workspace is a separate store or brand.">
+    <SettingsPage title="Organization" description="Your company on Roarr AI. Each workspace is a separate store or brand.">
       <SettingsSection heading="Organization">
         <SettingsRow
           title="Name"

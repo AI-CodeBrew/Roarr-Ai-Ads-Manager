@@ -1,4 +1,4 @@
-# Kluck web front: serves the built UI and proxies /api to the backend.
+# Roarr web front: serves the built UI and proxies /api to the backend.
 # DOMAIN comes from .env: a real hostname (app.example.com) gets HTTPS from Let's Encrypt
 # automatically; ":80" serves plain HTTP on the server's IP (first boot, before DNS is set).
 {

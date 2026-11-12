@@ -4,7 +4,7 @@ server {
     client_max_body_size 1m;
 
     location /api/sandbox/ {
-        proxy_pass http://${KLUCK_BACKEND};
+        proxy_pass http://${ROARR_BACKEND};
         proxy_set_header Host $host;
         proxy_read_timeout 180s;
     }

@@ -146,7 +146,7 @@ def build_agent(
         checkpointer=checkpointer,
         store=store,
         context_schema=RunContext,
-        name="kluck",
+        name="roarr",
     )
 
 

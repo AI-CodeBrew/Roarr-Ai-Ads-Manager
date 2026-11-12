@@ -269,7 +269,7 @@ async def render(ctx: RunContext, req: RenderRequest) -> RenderResult:
     cost = image_cost(getattr(result, "usage", None))
     if cost:
         with contextlib.suppress(RuntimeError):
-            await adispatch_custom_event("kluck_cost", {"usd": cost, "source": "openai-image"})
+            await adispatch_custom_event("roarr_cost", {"usd": cost, "source": "openai-image"})
     images = [
         base64.b64decode(item.b64_json)
         for item in getattr(result, "data", None) or []

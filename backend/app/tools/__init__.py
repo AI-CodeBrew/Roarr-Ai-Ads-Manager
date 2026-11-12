@@ -1,6 +1,6 @@
 """Agent tools.
 
-Reading platform data happens in the sandbox (`execute` + the `kluck` SDK), not here.
+Reading platform data happens in the sandbox (`execute` + the `roarr` SDK), not here.
 Tools here run on the host: asking the merchant questions, web research (Exa), assets
 (documents and images, shown in the asset panel), and changes to the merchant's platforms,
 which always pause for approval.

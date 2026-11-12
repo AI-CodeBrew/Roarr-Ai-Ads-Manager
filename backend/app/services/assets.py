@@ -3,7 +3,7 @@
 An asset has a title and a kind, and its content lives in `files` rows. Documents are edited in
 place: an update replaces the current file (new file id, so caches stay correct; same version).
 Images and videos keep versions: a revision is a new `files` row with the next version number.
-Tools create assets here and announce them with the `kluck_asset` custom event, which the
+Tools create assets here and announce them with the `roarr_asset` custom event, which the
 stream translator turns into `asset.created` / `asset.updated` run events. The UI opens
 assets in the panel next to the chat; the chat itself only shows a small card.
 """
@@ -21,7 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models import Asset, File
 from app.services.files import delete_stored, file_url, read_file, save_file
 
-ASSET_EVENT = "kluck_asset"
+ASSET_EVENT = "roarr_asset"
 KINDS = {"image", "document", "video"}
 EXTENSIONS = {
     "image/png": ".png",

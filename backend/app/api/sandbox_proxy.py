@@ -18,7 +18,7 @@ from app.services import platform_data, sandbox_tokens
 from app.services.connectors import get_credentials
 from app.services.sandbox_tokens import SandboxGrant
 
-log = logging.getLogger("kluck.sandbox_proxy")
+log = logging.getLogger("roarr.sandbox_proxy")
 router = APIRouter(prefix="/sandbox/v1", tags=["sandbox"])
 
 

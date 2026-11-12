@@ -4,7 +4,7 @@ export function Logo({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2 font-display text-[15px] font-normal tracking-[-0.02em] ${className}`}>
       <img src="/favicon.svg" alt="" className="size-6" />
-      Kluck
+      Roarr AI
     </span>
   );
 }
