@@ -8,6 +8,8 @@ from app.api.deps import DB, CurrentUser
 from app.config import get_settings
 from app.db.models import Organization, OrganizationMember, User, Workspace, WorkspaceMember
 from app.services import accounts
+from app.services.permissions import effective
+from app.services.security import hash_password, verify_password
 
 router = APIRouter(tags=["auth"])
 
@@ -56,7 +58,7 @@ async def me_payload(db: DB, user: User) -> dict[str, Any]:
     ).all()
     workspaces = (
         await db.execute(
-            select(Workspace, WorkspaceMember.role)
+            select(Workspace, WorkspaceMember.role, WorkspaceMember.permissions)
             .join(WorkspaceMember, WorkspaceMember.workspace_id == Workspace.id)
             .where(WorkspaceMember.user_id == user.id)
             .order_by(Workspace.created_at)
@@ -66,8 +68,14 @@ async def me_payload(db: DB, user: User) -> dict[str, Any]:
         "user": {"id": str(user.id), "name": user.name, "email": user.email},
         "organizations": [{"id": str(o.id), "name": o.name, "role": r} for o, r in orgs],
         "workspaces": [
-            {"id": str(w.id), "name": w.name, "organization_id": str(w.organization_id), "role": r}
-            for w, r in workspaces
+            {
+                "id": str(w.id),
+                "name": w.name,
+                "organization_id": str(w.organization_id),
+                "role": r,
+                "permissions": effective(r, p),
+            }
+            for w, r, p in workspaces
         ],
     }
 
@@ -84,7 +92,12 @@ async def signup(body: SignUpIn, response: Response, db: DB) -> dict[str, Any]:
 
 @router.post("/auth/login")
 async def login(body: LoginIn, response: Response, db: DB) -> dict[str, Any]:
-    user = await accounts.authenticate(db, email=body.email, password=body.password)
+    try:
+        user = await accounts.authenticate(db, email=body.email, password=body.password)
+    except accounts.DeactivatedError:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, "This account has been deactivated. Ask your workspace admin to turn it back on."
+        ) from None
     if user is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Incorrect email or password")
     _set_cookie(response, await accounts.create_session(db, user.id))
@@ -97,6 +110,21 @@ async def logout(request: Request, response: Response, db: DB) -> None:
     if token := request.cookies.get(s.session_cookie_name):
         await accounts.delete_session(db, token)
     response.delete_cookie(s.session_cookie_name, path="/")
+
+
+class ChangePasswordIn(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=8, max_length=200)
+
+
+@router.post("/me/password", status_code=status.HTTP_204_NO_CONTENT)
+async def change_my_password(body: ChangePasswordIn, request: Request, user: CurrentUser, db: DB) -> None:
+    """Change your own password. Other devices are signed out; this one stays signed in."""
+    if not verify_password(user.password_hash, body.current_password):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Your current password is incorrect")
+    user.password_hash = hash_password(body.new_password)
+    await accounts.end_sessions(db, user.id, keep_token=request.cookies.get(get_settings().session_cookie_name))
+    await db.commit()
 
 
 @router.get("/me")

@@ -1,13 +1,14 @@
-import { AlertTriangle, CheckCircle2, Circle } from "lucide-react";
+import { AlertTriangle, Megaphone, Plug, Store } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
-import { SettingsPage, SettingsSection } from "../components/settings/Settings";
+import { cardClass, SettingsPage, SettingsSection } from "../components/settings/Settings";
 import { Button, Field, FormError } from "../components/ui";
 import { api, ApiError, type Connector, type ConnectorHealth } from "../lib/api";
-import { useWorkspaceId } from "../lib/auth";
+import { useAccess, useWorkspaceId } from "../lib/auth";
 
 export default function ConnectorsPage() {
   const ws = useWorkspaceId();
   const [connectors, setConnectors] = useState<Connector[] | null>(null);
+  const canEdit = useAccess().can("integrations", "write");
 
   useEffect(() => {
     api<Connector[]>(`/workspaces/${ws}/connectors`).then(setConnectors).catch(console.error);
@@ -16,9 +17,11 @@ export default function ConnectorsPage() {
   const replace = (c: Connector) => setConnectors((list) => list?.map((x) => (x.provider === c.provider ? c : x)) ?? null);
 
   return (
-    <SettingsPage title="Connectors" description="Credentials for your store and ad account. They're saved to this workspace and never shown to the agent.">
-      <SettingsSection heading="Accounts">
-        {connectors?.map((c) => <ConnectorCard key={c.provider} ws={ws} connector={c} onChange={replace} />)}
+    <SettingsPage title="Integrations" description="Connect your store and ad account. Credentials are saved to this workspace and never shown to the agent.">
+      <SettingsSection heading={connectors ? `${connectors.filter((c) => c.status === "connected").length} of ${connectors.length} connected` : "Accounts"}>
+        {connectors === null ? <p className="text-sm text-faint">Loading…</p> : null}
+        {connectors?.map((c) => <ConnectorCard key={c.provider} ws={ws} connector={c} onChange={replace} canEdit={canEdit} />)}
+        {canEdit ? null : <p className="text-[13px] text-muted">You have view-only access to integrations. Ask a workspace admin to change them.</p>}
       </SettingsSection>
     </SettingsPage>
   );
@@ -30,15 +33,16 @@ const STATUS_LABEL: Record<Connector["status"], string> = {
   disconnected: "Not connected",
 };
 
-function ConnectorCard({ ws, connector, onChange }: { ws: string; connector: Connector; onChange: (c: Connector) => void }) {
+function ConnectorCard({ ws, connector, onChange, canEdit }: { ws: string; connector: Connector; onChange: (c: Connector) => void; canEdit: boolean }) {
   const connected = connector.status !== "disconnected";
   const broken = connector.status === "needs_reconnect";
   const health = connector.health ?? undefined;
-  const [editing, setEditing] = useState(!connected);
+  const [editing, setEditing] = useState(!connected && canEdit);
   const [values, setValues] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState("");
   const [busy, setBusy] = useState(false);
+  const ProviderIcon = connector.provider === "shopify" ? Store : connector.provider === "meta" ? Megaphone : Plug;
 
   function startEdit() {
     setValues(Object.fromEntries(connector.fields.map((f) => [f.name, f.secret ? "" : (connector.config[f.name] ?? "")])));
@@ -92,29 +96,32 @@ function ConnectorCard({ ws, connector, onChange }: { ws: string; connector: Con
   }
 
   return (
-    <section className="min-w-0 rounded-xl border border-hairline bg-canvas p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h2 className="text-base font-medium">{connector.name}</h2>
-          <p className="mt-1 text-sm text-muted">{connector.description}</p>
+    <section className={`min-w-0 ${cardClass} p-5`}>
+      <div className="flex items-start gap-3.5">
+        <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-wash text-link">
+          <ProviderIcon className="size-5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[15px] font-semibold tracking-[-0.01em]">{connector.name}</h2>
+          <p className="mt-0.5 text-[13px] leading-relaxed text-muted">{connector.description}</p>
         </div>
         <span
-          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] tracking-[0.06em] uppercase ${
-            broken ? "border-danger/40 bg-danger-soft text-danger" : connected ? "border-coral text-ink" : "border-hairline bg-canvas text-faint"
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium ${
+            broken ? "bg-danger-soft text-danger" : connected ? "bg-success-soft text-green" : "bg-stone text-muted"
           }`}
         >
-          {broken ? <AlertTriangle className="size-3.5" /> : connected ? <CheckCircle2 className="size-3.5" /> : <Circle className="size-3.5" />}
+          <span className={`size-1.5 rounded-full ${broken ? "bg-danger" : connected ? "bg-success" : "bg-faint"}`} />
           {STATUS_LABEL[connector.status]}
         </span>
       </div>
 
-      {connected && !editing ? (
+      {!connected && !canEdit ? null : connected && !editing ? (
         <>
-          <dl className="mt-5 space-y-2.5 text-sm">
+          <dl className="mt-5 divide-y divide-line rounded-[10px] border border-line bg-paper text-sm">
             {connector.fields.map((f) => (
-              <div key={f.name} className="flex justify-between gap-4">
-                <dt className="text-muted">{f.label}</dt>
-                <dd className="truncate font-mono text-[13px]">
+              <div key={f.name} className="flex items-center justify-between gap-4 px-3.5 py-2.5">
+                <dt className="shrink-0 text-muted">{f.label}</dt>
+                <dd className="truncate font-mono text-[12.5px]">
                   {f.secret ? connector.secret_hints[f.name] : connector.config[f.name]}
                 </dd>
               </div>
@@ -122,10 +129,10 @@ function ConnectorCard({ ws, connector, onChange }: { ws: string; connector: Con
           </dl>
           <HealthNotes health={health} broken={broken} />
           <FormError>{formError}</FormError>
-          <div className="mt-5 flex flex-wrap gap-2 border-t border-hairline/80 pt-5">
-            <Button size="sm" variant="secondary" onClick={startEdit} disabled={busy}>{broken ? "Paste a new token" : "Update credentials"}</Button>
-            <Button size="sm" variant="ghost" onClick={recheck} disabled={busy}>{busy ? "Checking…" : "Check connection"}</Button>
-            <Button size="sm" variant="danger" onClick={disconnect} disabled={busy}>Disconnect</Button>
+          <div className={`mt-5 flex flex-wrap items-center gap-2 ${canEdit ? "" : "hidden"}`}>
+            <Button size="sm" variant={broken ? "primary" : "secondary"} onClick={startEdit} disabled={busy}>{broken ? "Paste a new token" : "Update credentials"}</Button>
+            <Button size="sm" variant="secondary" onClick={recheck} disabled={busy}>{busy ? "Checking…" : "Check connection"}</Button>
+            <Button size="sm" variant="danger" className="ml-auto" onClick={disconnect} disabled={busy}>Disconnect</Button>
           </div>
         </>
       ) : (
@@ -146,7 +153,7 @@ function ConnectorCard({ ws, connector, onChange }: { ws: string; connector: Con
           <FormError>{formError}</FormError>
           <div className="flex flex-wrap gap-2 pt-1">
             <Button size="sm" type="submit" disabled={busy}>{busy ? "Saving…" : connected ? "Save changes" : `Connect ${connector.name}`}</Button>
-            {connected ? <Button type="button" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button> : null}
+            {connected ? <Button size="sm" type="button" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button> : null}
           </div>
         </form>
       )}
@@ -161,12 +168,12 @@ function HealthNotes({ health, broken }: { health?: ConnectorHealth; broken: boo
   return (
     <div className="mt-4 space-y-2.5">
       {broken ? (
-        <p className="rounded-lg border border-danger/30 bg-danger-soft px-3 py-2.5 text-sm text-danger">
+        <p className="rounded-[10px] border border-danger/25 bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
           {health?.error ?? "The platform rejected this token (expired, revoked or the password changed). Paste a new one to reconnect."}
         </p>
       ) : null}
       {warnings.length ? (
-        <ul className="space-y-1.5 rounded-lg border border-warn/40 bg-warn-soft px-3 py-2.5 text-sm text-ink">
+        <ul className="space-y-1.5 rounded-[10px] border border-warn/30 bg-warn-soft px-3.5 py-2.5 text-sm text-ink">
           {warnings.map((w) => (
             <li key={w} className="flex gap-2">
               <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-warn" />

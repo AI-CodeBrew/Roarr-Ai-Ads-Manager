@@ -1,6 +1,6 @@
-import { Layers, ListChecks, MessageCircleQuestion } from "lucide-react";
+import { ArrowRight, Check, Copy, ImageIcon, Layers, ListChecks, Megaphone, MessageCircleQuestion, Plug, Store, TrendingUp, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import type { ShellContext } from "../components/AppShell";
 import AssetPanel from "../components/assets/AssetPanel";
 import ApprovalCard from "../components/chat/ApprovalCard";
@@ -11,6 +11,7 @@ import ModelPicker from "../components/chat/ModelPicker";
 import { Parts } from "../components/chat/Parts";
 import PlanPanel, { collectSubagents } from "../components/chat/PlanPanel";
 import UsagePill, { type ChatStats } from "../components/UsageCard";
+import { Mark } from "../components/ui";
 import {
   api,
   ApiError,
@@ -23,7 +24,10 @@ import {
   type Run,
 } from "../lib/api";
 import { AssetContext, assetRefs, mergeAssets, type OpenAsset } from "../lib/assets";
-import { useWorkspaceId } from "../lib/auth";
+import { stripHighlights } from "../lib/highlight";
+import { useAccess, useAuth, useWorkspaceId } from "../lib/auth";
+import { BRAND } from "../lib/brand";
+import { rememberPreSettingsPath } from "../lib/settings-nav";
 import { pickModel, useModels } from "../lib/models";
 import { hasUsage, sessionUsage } from "../lib/session";
 import { useRunStream } from "../lib/useRunStream";
@@ -35,7 +39,7 @@ const ASSET_WIDTH_KEY = "roarr.assetPanelWidth";
 
 /** Keep a usable chat column: sidebar plus a minimum chat width. */
 function assetWidthBounds() {
-  const room = window.innerWidth - 264 - 440;
+  const room = window.innerWidth - 272 - 440;
   return { min: ASSET_MIN, max: Math.max(ASSET_MIN, Math.min(ASSET_MAX, room)) };
 }
 
@@ -62,6 +66,11 @@ export default function ChatPage({ conversationId }: { conversationId: string | 
   const [runId, setRunId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notFound, setNotFound] = useState(false);
+  const { me } = useAuth();
+  const access = useAccess();
+  const canChat = access.can("chat", "write");
+  const canApprove = access.can("approvals", "write");
+  const firstName = me?.user.name.trim().split(/\s+/)[0] ?? "";
   const models = useModels();
   const [chosenModel, setChosenModel] = useState<string | null>(null);
   const model = pickModel(models, chosenModel, detail?.model, models.remembered());
@@ -219,7 +228,17 @@ export default function ChatPage({ conversationId }: { conversationId: string | 
   );
 
   if (notFound) {
-    return <div className="grid flex-1 place-items-center text-muted">This chat doesn't exist or was deleted.</div>;
+    return (
+      <div className="grid flex-1 place-items-center px-6 text-center">
+        <div>
+          <p className="font-display text-[20px] font-semibold tracking-[-0.01em]">Chat not found</p>
+          <p className="mt-1.5 text-sm text-muted">This chat doesn't exist or was deleted.</p>
+          <Link to="/chat" className="mt-5 inline-flex h-9 items-center rounded-[10px] bg-near px-4 text-[13px] font-medium text-white hover:bg-near-hover">
+            Start a new chat
+          </Link>
+        </div>
+      </div>
+    );
   }
 
   const messages = detail?.messages ?? [];
@@ -243,6 +262,7 @@ export default function ChatPage({ conversationId }: { conversationId: string | 
       usage={usage}
       shopDomain={shop?.config.shop_domain}
       adAccount={meta?.config.ad_account_id}
+      running={running}
       onClose={onClose}
     />
   );
@@ -280,191 +300,319 @@ export default function ChatPage({ conversationId }: { conversationId: string | 
   const waiting = approvals.length > 0 || (!!question && !questionClosed);
   const empty = !conversationId || (detail && messages.length === 0 && !running);
 
+  const isDesktop = () => window.matchMedia("(min-width: 1024px)").matches;
+  function toggleProgress() {
+    if (planVisible && isDesktop()) closeProgress();
+    else openProgress();
+  }
+  function toggleAssets() {
+    if (shownAsset) setOpenAsset(null);
+    else if (latestAsset) setOpenAsset({ id: latestAsset.id, version: null });
+  }
+  const notConnected = connectors.filter((c) => c.status !== "connected");
+  const modelName = models.find(model)?.name;
+
+  // Everything docked with the message box: a waiting question or approval, errors, then the composer.
+  const dock = (
+    <>
+      {question && !questionClosed && canChat ? (
+        <QuestionCard
+          key={question.id}
+          pending={question}
+          onDismiss={() => setClosedQuestions((s) => new Set(s).add(question.id))}
+          onResumed={(run) => {
+            if (run) setRunId(run.id);
+            void load();
+          }}
+        />
+      ) : null}
+      {question && questionClosed && canChat && !approvals.length ? (
+        <div className="mb-2 flex items-center gap-2 px-1 text-[12.5px] text-muted">
+          <MessageCircleQuestion className="size-3.5 shrink-0 text-link" />
+          <span>
+            {BRAND} is waiting on {question.questions.length === 1 ? "your answer" : "your answers"}. Reply below, or
+          </span>
+          <button
+            onClick={() =>
+              setClosedQuestions((s) => {
+                const next = new Set(s);
+                next.delete(question.id);
+                return next;
+              })
+            }
+            className="font-medium text-link underline-offset-2 hover:underline"
+          >
+            show the {question.questions.length === 1 ? "question" : "questions"}
+          </button>
+        </div>
+      ) : null}
+      {approvals.map((a) => (
+        <ApprovalCard
+          key={a.id}
+          approval={a}
+          canDecide={canApprove}
+          onResumed={(run) => {
+            if (run) setRunId(run.id);
+            void load();
+          }}
+        />
+      ))}
+      {error ? <p className="mb-2 rounded-[10px] border border-danger/25 bg-danger-soft px-3.5 py-2.5 text-sm text-danger">{error}</p> : null}
+      <Composer
+        ref={composer}
+        workspaceId={ws}
+        onSend={send}
+        onStop={stop}
+        running={running}
+        disabled={waiting || !canChat}
+        placeholder={
+          !canChat
+            ? "You have view-only access to chats"
+            : approvals.length
+            ? "Approve or reject the action above first"
+            : question
+              ? questionClosed
+                ? `Reply to ${BRAND}`
+                : "Answer the question above"
+              : empty
+                ? "Ask anything about your store, ads or growth"
+                : `Message ${BRAND}`
+        }
+        toolbar={<ModelPicker value={model} onChange={chooseModel} disabled={running} />}
+      />
+    </>
+  );
+
   return (
     <AssetContext.Provider value={assetCtx}>
-      <div className="relative flex min-h-0 flex-1">
-        <div
-          className="relative flex min-w-0 flex-1 flex-col"
-          onDragOver={(e) => {
-            if (waiting || !e.dataTransfer.types.includes("Files")) return;
-            e.preventDefault();
-            setDropping(true);
-          }}
-          onDragLeave={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropping(false);
-          }}
-          onDrop={(e) => {
-            setDropping(false);
-            if (waiting || !e.dataTransfer.files.length) return;
-            e.preventDefault();
-            composer.current?.addFiles(e.dataTransfer.files);
-          }}
-        >
-          {dropping ? (
-            <div className="pointer-events-none absolute inset-3 z-30 grid place-items-center rounded-2xl border-2 border-dashed border-link bg-wash/80 text-[15px] text-link">
-              Drop images or videos to attach them
+      <div className="flex min-h-0 flex-1 flex-col">
+        {conversationId ? (
+          <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-canvas px-4 sm:px-5">
+            <div className="min-w-0 flex-1">
+              <h1 className="truncate text-[14px] leading-tight font-semibold tracking-[-0.01em]">{detail?.title ?? " "}</h1>
+              <p className="mt-0.5 flex items-center gap-1.5 truncate text-[12px] leading-tight text-faint">
+                {running ? (
+                  <>
+                    <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-accent" />
+                    Working
+                  </>
+                ) : waiting ? (
+                  <>
+                    <span className="size-1.5 shrink-0 rounded-full bg-warn" />
+                    Waiting for you
+                  </>
+                ) : (
+                  (modelName ?? " ")
+                )}
+              </p>
             </div>
-          ) : null}
-          {stats ? (
-            <div className="absolute top-3 left-3 z-10">
-              <UsagePill chat={stats} workspace={workspaceUsage} />
+            <div className="flex shrink-0 items-center gap-1.5">
+              {stats ? <UsagePill chat={stats} workspace={workspaceUsage} /> : null}
+              {assets.length ? (
+                <HeaderButton
+                  icon={Layers}
+                  label="Assets"
+                  badge={String(assets.length)}
+                  active={!!shownAsset}
+                  title={shownAsset ? "Hide assets" : "Show assets"}
+                  onClick={toggleAssets}
+                />
+              ) : null}
+              {hasProgress ? (
+                <HeaderButton
+                  icon={ListChecks}
+                  label="Activity"
+                  badge={todos?.length ? progressLabel : undefined}
+                  active={planVisible}
+                  title={planVisible ? "Hide activity" : "Show activity"}
+                  onClick={toggleProgress}
+                />
+              ) : null}
             </div>
-          ) : null}
+          </header>
+        ) : null}
+
+        <div className="relative flex min-h-0 flex-1">
           <div
-            ref={scroller}
-            className="min-h-0 flex-1 overflow-y-auto"
-            onScroll={(e) => {
-              const el = e.currentTarget;
-              pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+            className="relative flex min-w-0 flex-1 flex-col"
+            onDragOver={(e) => {
+              if (waiting || !canChat || !e.dataTransfer.types.includes("Files")) return;
+              e.preventDefault();
+              setDropping(true);
+            }}
+            onDragLeave={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropping(false);
+            }}
+            onDrop={(e) => {
+              setDropping(false);
+              if (waiting || !canChat || !e.dataTransfer.files.length) return;
+              e.preventDefault();
+              composer.current?.addFiles(e.dataTransfer.files);
             }}
           >
-            <div className="mx-auto max-w-[760px] px-5 pt-8 pb-6">
-              {empty ? (
-                <div className="pt-[18vh]">
-                  <h1 className="font-display text-[48px] leading-none font-normal tracking-[-0.96px] sm:text-[60px] sm:tracking-[-1.2px]">
-                    What should we work on?
+            {dropping ? (
+              <div className="pointer-events-none absolute inset-3 z-30 grid place-items-center rounded-2xl border-2 border-dashed border-agent bg-wash/85 text-[15px] font-medium text-link">
+                Drop images or videos to attach them
+              </div>
+            ) : null}
+
+            {empty ? (
+              <div className="min-h-0 flex-1 overflow-y-auto">
+                <div className="rise-in mx-auto flex min-h-full w-full max-w-[720px] flex-col justify-center px-5 py-10">
+                  <Mark className="size-12" />
+                  <h1 className="mt-6 font-display text-[32px] leading-[1.1] font-semibold tracking-[-0.03em] text-near sm:text-[40px]">
+                    What should we work on{firstName ? `, ${firstName}` : ""}?
                   </h1>
-                  <p className="mt-5 max-w-lg text-lg leading-[1.4] text-muted">
-                    Roarr AI reads your connected store and ad account, researches the web, plans multi-step work with helper
+                  <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">
+                    {BRAND} reads your connected store and ad account, researches the web, plans multi-step work with helper
                     agents, and asks before changing anything.
                   </p>
+                  <div className="mt-7">{dock}</div>
+                  <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+                    {STARTERS.map((st) => (
+                      <button
+                        key={st.title}
+                        type="button"
+                        disabled={waiting || !canChat}
+                        onClick={() => composer.current?.setText(st.prompt)}
+                        className="group flex items-start gap-3 rounded-xl border border-line bg-canvas p-3.5 text-left shadow-card transition-colors hover:border-agent/60 hover:bg-wash/50 disabled:opacity-50"
+                      >
+                        <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-wash text-link transition-colors group-hover:bg-canvas">
+                          <st.icon className="size-[18px]" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-[13.5px] font-semibold tracking-[-0.01em]">{st.title}</span>
+                          <span className="mt-0.5 block text-[12.5px] leading-snug text-muted">{st.prompt}</span>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                  {notConnected.length && access.can("integrations", "write") ? (
+                    <Link
+                      to="/settings/connectors"
+                      onClick={() => rememberPreSettingsPath("/chat")}
+                      className="group mt-4 flex items-center gap-2.5 rounded-xl border border-warn/30 bg-warn-soft px-3.5 py-2.5 text-[13px] text-ink"
+                    >
+                      <Plug className="size-4 shrink-0 text-warn" />
+                      <span className="min-w-0 flex-1">
+                        {notConnected.every((c) => c.status === "needs_reconnect") ? "Reconnect" : "Connect"}{" "}
+                        {notConnected.map((c) => c.name).join(" and ")} so answers use your real data.
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1 font-medium">
+                        Integrations <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                      </span>
+                    </Link>
+                  ) : null}
                 </div>
-              ) : null}
-
-              <div className="space-y-7">
-                {turns.map((t, i) =>
-                  t.kind === "user" ? (
-                    <UserMessage key={t.message.id} message={t.message} />
-                  ) : (
-                    <AssistantTurn
-                      key={t.key}
-                      messages={t.messages}
-                      parts={liveContinues && i === turns.length - 1 ? mergeParts(t.parts, live!.transcript.parts) : t.parts}
-                      streaming={liveContinues && i === turns.length - 1 && running}
-                    />
-                  ),
-                )}
-                {showLive && !liveContinues ? (
-                  <div>
-                    {live.transcript.parts.length ? (
-                      <Parts parts={live.transcript.parts} streaming={running} />
-                    ) : running ? (
-                      <Thinking />
+              </div>
+            ) : (
+              <>
+                <div
+                  ref={scroller}
+                  className="min-h-0 flex-1 overflow-y-auto"
+                  onScroll={(e) => {
+                    const el = e.currentTarget;
+                    pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+                  }}
+                >
+                  <div className="mx-auto max-w-[800px] space-y-8 px-5 pt-7 pb-6">
+                    {turns.map((t, i) =>
+                      t.kind === "user" ? (
+                        <UserMessage key={t.message.id} message={t.message} />
+                      ) : (
+                        <AssistantTurn
+                          key={t.key}
+                          messages={t.messages}
+                          parts={liveContinues && i === turns.length - 1 ? mergeParts(t.parts, live!.transcript.parts) : t.parts}
+                          streaming={liveContinues && i === turns.length - 1 && running}
+                        />
+                      ),
+                    )}
+                    {showLive && !liveContinues && (live.transcript.parts.length || running) ? (
+                      <AssistantFrame>
+                        {live.transcript.parts.length ? <Parts parts={live.transcript.parts} streaming={running} /> : <Thinking />}
+                      </AssistantFrame>
                     ) : null}
                   </div>
-                ) : null}
-              </div>
-            </div>
+                </div>
+
+                <div className="mx-auto w-full max-w-[800px] px-5 pb-3">
+                  {dock}
+                  <p className="mt-2 hidden text-center text-[11.5px] text-faint sm:block">
+                    {BRAND} asks before it changes anything in your store or ad account.
+                  </p>
+                </div>
+              </>
+            )}
           </div>
 
-          <div className="mx-auto w-full max-w-[760px] px-5 pb-5">
-            {question && !questionClosed ? (
-              <QuestionCard
-                key={question.id}
-                pending={question}
-                onDismiss={() => setClosedQuestions((s) => new Set(s).add(question.id))}
-                onResumed={(run) => {
-                  if (run) setRunId(run.id);
-                  void load();
-                }}
-              />
-            ) : null}
-            {question && questionClosed && !approvals.length ? (
-              <div className="mb-2 flex items-center gap-2 px-1 text-[12.5px] text-muted">
-                <MessageCircleQuestion className="size-3.5 shrink-0" />
-                <span>Roarr AI is waiting on {question.questions.length === 1 ? "your answer" : "your answers"}. Reply below, or</span>
-                <button
-                  onClick={() =>
-                    setClosedQuestions((s) => {
-                      const next = new Set(s);
-                      next.delete(question.id);
-                      return next;
-                    })
-                  }
-                  className="text-ink underline underline-offset-2 hover:text-near"
-                >
-                  show the {question.questions.length === 1 ? "question" : "questions"}
-                </button>
-              </div>
-            ) : null}
-          {approvals.map((a) => (
-              <ApprovalCard
-                key={a.id}
-                approval={a}
-                onResumed={(run) => {
-                  if (run) setRunId(run.id);
-                  void load();
-                }}
-              />
-            ))}
-            {error ? <p className="mb-2 rounded border border-danger/30 px-3 py-2 text-sm text-danger">{error}</p> : null}
-            <Composer
-              ref={composer}
-              workspaceId={ws}
-              onSend={send}
-              onStop={stop}
-              running={running}
-              disabled={waiting}
-              placeholder={
-                approvals.length
-                  ? "Approve or reject the action above first"
-                  : question
-                    ? questionClosed
-                      ? "Reply to Roarr AI"
-                      : "Answer the question above"
-                    : "Message Roarr AI"
-              }
-              toolbar={<ModelPicker value={model} onChange={chooseModel} disabled={running} />}
-            />
-          </div>
-        </div>
-        {assetPanel ? (
-          <div className={`panel-in hidden h-full shrink-0 pr-3 pb-3 lg:flex ${hasProgress ? "pt-14" : "pt-3"}`}>
-            <AssetResize width={assetWidth} onWidth={setAssetWidth}>
-              {assetPanel}
-            </AssetResize>
-          </div>
-        ) : null}
-        {assetPanel ? <div className="fixed inset-0 z-40 flex flex-col bg-ink/20 p-3 lg:hidden">{assetPanel}</div> : null}
-        {planVisible ? (
-          <div className={`panel-in hidden h-full shrink-0 pr-3 pb-3 lg:flex ${assets.length ? "pt-14" : "pt-3"}`}>
-            <div className="flex h-full min-h-0 w-[320px] flex-col">{panel(closeProgress)}</div>
-          </div>
-        ) : null}
-        {drawerOpen && hasProgress ? (
-          <div className="fixed inset-0 z-40 flex justify-end bg-ink/20 p-3 lg:hidden">
-            <button className="absolute inset-0" aria-label="Hide progress" onClick={() => setDrawerOpen(false)} />
-            <div className="relative flex h-full w-[320px] max-w-full flex-col">{panel(() => setDrawerOpen(false))}</div>
-          </div>
-        ) : null}
-        <div className="absolute top-3 right-3 z-20 flex flex-col items-end gap-2">
-          {assets.length && !shownAsset ? (
-            <button
-              onClick={() => latestAsset && setOpenAsset({ id: latestAsset.id, version: null })}
-              title="Show assets"
-              className="panel-in flex items-center gap-1.5 rounded-full border border-ink bg-canvas px-3 py-1.5 text-xs text-ink hover:bg-stone"
-            >
-              <Layers className="size-3.5" />
-              <span className="tabular-nums">
-                {assets.length} {assets.length === 1 ? "asset" : "assets"}
-              </span>
-            </button>
+          {assetPanel ? (
+            <div className="panel-in hidden h-full shrink-0 py-3 pr-3 lg:flex">
+              <AssetResize width={assetWidth} onWidth={setAssetWidth}>
+                {assetPanel}
+              </AssetResize>
+            </div>
           ) : null}
-          {hasProgress ? (
-            <button
-              onClick={openProgress}
-              title="Show progress"
-              className={`panel-in flex items-center gap-1.5 rounded-full border border-ink bg-canvas px-3 py-1.5 text-xs text-ink hover:bg-stone ${
-                planVisible ? "lg:hidden" : ""
-              }`}
-            >
-              <ListChecks className="size-3.5" />
-              <span className="tabular-nums">{progressLabel}</span>
-            </button>
+          {assetPanel ? <div className="fixed inset-0 z-40 flex flex-col bg-near/40 p-3 lg:hidden">{assetPanel}</div> : null}
+          {planVisible ? (
+            <div className="panel-in hidden h-full shrink-0 py-3 pr-3 lg:flex">
+              <div className="flex h-full min-h-0 w-[320px] flex-col">{panel(closeProgress)}</div>
+            </div>
+          ) : null}
+          {drawerOpen && hasProgress ? (
+            <div className="fixed inset-0 z-40 flex justify-end bg-near/40 p-3 lg:hidden">
+              <button className="absolute inset-0" aria-label="Hide activity" onClick={() => setDrawerOpen(false)} />
+              <div className="relative flex h-full w-[320px] max-w-full flex-col">{panel(() => setDrawerOpen(false))}</div>
+            </div>
           ) : null}
         </div>
       </div>
     </AssetContext.Provider>
+  );
+}
+
+const STARTERS: { icon: LucideIcon; title: string; prompt: string }[] = [
+  { icon: Store, title: "Audit my store", prompt: "Audit my store and tell me the three biggest growth opportunities." },
+  { icon: Megaphone, title: "Review my Meta ads", prompt: "Review the last 30 days of my Meta ads and tell me what to scale, fix or pause." },
+  { icon: TrendingUp, title: "Build a growth plan", prompt: "Build a 90-day growth plan for my store." },
+  { icon: ImageIcon, title: "Create ad creatives", prompt: "Create three ad creative concepts for my best-selling product." },
+];
+
+/** A toggle in the chat header: icon, label, an optional count, lit while its panel is open. */
+function HeaderButton({
+  icon: Icon,
+  label,
+  badge,
+  active,
+  title,
+  onClick,
+}: {
+  icon: LucideIcon;
+  label: string;
+  badge?: string;
+  active: boolean;
+  title: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={title}
+      aria-label={title}
+      aria-pressed={active}
+      className={`flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12.5px] font-medium transition-colors ${
+        active ? "border-agent/50 bg-wash text-link" : "border-line bg-canvas text-ink hover:bg-hover"
+      }`}
+    >
+      <Icon className="size-3.5" />
+      <span className="hidden sm:inline">{label}</span>
+      {badge ? (
+        <span className={`rounded-md px-1.5 text-[11px] leading-[18px] tabular-nums ${active ? "bg-canvas text-link" : "bg-stone text-muted"}`}>
+          {badge}
+        </span>
+      ) : null}
+    </button>
   );
 }
 
@@ -528,7 +676,7 @@ function AssetResize({
         onKeyDown={onKeyDown}
         className="group absolute inset-y-0 -left-1.5 z-10 w-3 cursor-col-resize touch-none"
       >
-        <span className="absolute top-1/2 left-1/2 h-12 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-line transition-colors group-hover:bg-ink/45 group-focus-visible:bg-ink/55" />
+        <span className="absolute top-1/2 left-1/2 h-12 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-line transition-colors group-hover:bg-agent group-focus-visible:bg-agent" />
       </div>
       {children}
     </div>
@@ -541,12 +689,58 @@ function UserMessage({ message }: { message: Message }) {
     <div className="flex flex-col items-end gap-2">
       {attached.length ? <MessageAttachments items={attached} /> : null}
       {message.content ? (
-        <div className="max-w-[85%] rounded-lg bg-stone px-4 py-3 text-[15px] leading-[1.5] whitespace-pre-wrap">
+        <div className="max-w-[85%] rounded-2xl rounded-br-md border border-agent/15 bg-wash px-4 py-2.5 text-[15px] leading-[1.55] whitespace-pre-wrap text-ink">
           {message.content}
         </div>
       ) : null}
     </div>
   );
+}
+
+/** A reply: the brand mark and name, then whatever the agent did and said. */
+function AssistantFrame({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="group/turn sm:flex sm:gap-3">
+      <Mark className="hidden size-7 sm:block" />
+      <div className="min-w-0 flex-1">
+        <p className="mb-1 flex items-center gap-2 text-[13px] leading-7 font-semibold text-near">
+          <Mark className="size-5 sm:hidden" />
+          {BRAND}
+        </p>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        void navigator.clipboard.writeText(text).then(() => {
+          setCopied(true);
+          window.setTimeout(() => setCopied(false), 1500);
+        });
+      }}
+      className="-ml-1.5 flex h-7 items-center gap-1.5 rounded-md px-1.5 text-[12px] text-muted hover:bg-hover hover:text-ink"
+    >
+      {copied ? <Check className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
+      {copied ? "Copied" : "Copy"}
+    </button>
+  );
+}
+
+/** The reply's answer: the text after the agent's last step. */
+function answerOf(parts: Part[]): string {
+  const out: string[] = [];
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i];
+    if (p.type === "text") out.unshift(p.text);
+    else if (p.type !== "asset" && p.type !== "error") break;
+  }
+  return out.join("\n\n");
 }
 
 type Turn = { kind: "user"; message: Message } | { kind: "assistant"; key: string; messages: Message[]; parts: Part[] };
@@ -596,34 +790,41 @@ function AssistantTurn({ messages, parts, streaming }: { messages: Message[]; pa
     }),
     { tokens: 0, calls: 0 },
   );
+  const answer = streaming ? "" : answerOf(parts);
+  // Model and token details stay out of the way until the reply is hovered or focused.
+  const quiet = "opacity-0 transition-opacity group-hover/turn:opacity-100 group-focus-within/turn:opacity-100";
   return (
-    <div className="group">
+    <AssistantFrame>
       <Parts parts={parts} streaming={streaming} />
       {!streaming ? (
-        <div className="mt-1 flex gap-3 text-xs text-faint opacity-0 transition-opacity group-hover:opacity-100">
-          {modelName ? <span>{modelName}</span> : null}
-          {status && status !== "completed" && status !== "interrupted" ? <span className="capitalize">{status}</span> : null}
+        <div className="mt-2 flex min-h-7 flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-faint">
+          {answer ? <CopyButton text={stripHighlights(answer)} /> : null}
+          {modelName ? <span className={quiet}>{modelName}</span> : null}
+          {status === "cancelled" || status === "failed" ? (
+            <span className="rounded-md bg-warn-soft px-2 py-0.5 font-medium text-warn">
+              {status === "cancelled" ? "Stopped before finishing" : "Failed before finishing"}. Send a message to continue.
+            </span>
+          ) : null}
           {usage.calls ? (
-            <span>
-              {usage.tokens.toLocaleString()} tokens across {usage.calls} model {usage.calls === 1 ? "call" : "calls"}
+            <span className={`tabular-nums ${quiet}`}>
+              {usage.tokens.toLocaleString()} tokens · {usage.calls} model {usage.calls === 1 ? "call" : "calls"}
             </span>
           ) : null}
         </div>
       ) : null}
-    </div>
+    </AssistantFrame>
   );
 }
 
 function Thinking() {
   return (
-    <div className="flex items-center gap-1.5 py-2" aria-label="Roarr AI is working">
-      {[0, 1, 2].map((i) => (
-        <span
-          key={i}
-          className="size-1.5 animate-pulse rounded-full bg-faint"
-          style={{ animationDelay: `${i * 150}ms` }}
-        />
-      ))}
+    <div className="flex h-7 items-center gap-2 text-sm" aria-label={`${BRAND} is working`}>
+      <span className="flex items-center gap-1">
+        {[0, 1, 2].map((i) => (
+          <span key={i} className="size-1.5 animate-pulse rounded-full bg-agent" style={{ animationDelay: `${i * 150}ms` }} />
+        ))}
+      </span>
+      <span className="shimmer">Thinking…</span>
     </div>
   );
 }

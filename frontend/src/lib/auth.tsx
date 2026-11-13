@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { api, ApiError, type Me } from "./api";
+import { api, ApiError, type AccessArea, type AccessLevel, type Me } from "./api";
 
 interface AuthState {
   me: Me | null;
@@ -60,6 +60,21 @@ export function useActiveWorkspace(): WorkspaceInfo {
   const ws = me?.workspaces.find((w) => w.id === stored) ?? me?.workspaces[0];
   if (!ws) throw new Error("No workspace");
   return ws;
+}
+
+const RANK: Record<AccessLevel, number> = { none: 0, read: 1, write: 2 };
+
+/** What you may do in the active workspace. The server enforces it; this only shapes the UI. */
+export function useAccess() {
+  const ws = useActiveWorkspace();
+  const manager = ws.role === "owner" || ws.role === "admin";
+  return {
+    role: ws.role,
+    /** Owners and admins: full access, and they manage the team. */
+    manager,
+    can: (area: AccessArea, level: AccessLevel = "read") =>
+      manager || !ws.permissions || RANK[ws.permissions[area] ?? "none"] >= RANK[level],
+  };
 }
 
 export function useWorkspaceId(): string {

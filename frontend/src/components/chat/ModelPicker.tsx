@@ -1,4 +1,4 @@
-import { Check, ChevronDown, RefreshCw } from "lucide-react";
+import { Check, ChevronDown, RefreshCw, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useModels } from "../../lib/models";
 
@@ -29,23 +29,25 @@ export default function ModelPicker({ value, onChange, disabled }: { value: stri
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="flex items-center gap-1 rounded-full px-2 py-1 text-sm text-muted underline-offset-4 hover:text-ink hover:underline disabled:opacity-60"
+        title="Model"
+        className={`flex h-8 max-w-full items-center gap-1.5 rounded-lg px-2 text-[13px] font-medium text-muted transition-colors hover:bg-hover hover:text-ink disabled:opacity-60 ${open ? "bg-hover text-ink" : ""}`}
       >
-        {current?.name ?? "Choose a model"}
-        <ChevronDown className="size-3.5" />
+        <Sparkles className="size-3.5 shrink-0 text-agent" />
+        <span className="truncate">{current?.name ?? "Choose a model"}</span>
+        <ChevronDown className={`size-3.5 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
 
       {open && catalog ? (
         <div
           role="listbox"
-          className="absolute bottom-full left-0 z-30 mb-2 max-h-[min(460px,70vh)] w-[320px] overflow-y-auto rounded-lg border border-hairline bg-canvas p-1.5"
+          className="absolute bottom-full left-0 z-30 mb-2 max-h-[min(460px,70vh)] w-[320px] max-w-[calc(100vw-3rem)] overflow-y-auto rounded-xl border border-line bg-canvas p-1.5 shadow-pop"
         >
           {catalog.providers.map((p) => {
             const usable = p.status === "ready" || p.status === "unverified";
             return (
               <div key={p.id} className="py-1">
                 <div className="flex items-baseline justify-between px-2.5 pt-1 pb-0.5">
-                  <span className="font-mono text-[11px] tracking-[0.08em] text-faint uppercase">{p.name}</span>
+                  <span className="text-[11px] font-medium tracking-[0.08em] text-faint uppercase">{p.name}</span>
                 </div>
                 {!usable ? (
                   <p className={`px-2.5 pb-1 text-xs ${p.status === "invalid_key" ? "text-danger" : "text-faint"}`}>{p.message}</p>
@@ -62,16 +64,16 @@ export default function ModelPicker({ value, onChange, disabled }: { value: stri
                           onChange(m.id);
                           setOpen(false);
                         }}
-                        className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm hover:bg-stone disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent"
+                        className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm hover:bg-hover disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent ${m.id === value ? "bg-wash font-medium text-link hover:bg-wash" : ""}`}
                       >
                         <span className="flex-1">
                           {m.name}
-                          {m.note ? <span className="ml-1.5 text-xs text-faint">{m.note}</span> : null}
+                          {m.note ? <span className="ml-1.5 text-xs font-normal text-faint">{m.note}</span> : null}
                           {!m.available && m.unavailable_reason ? (
-                            <span className="block text-xs text-faint">{m.unavailable_reason}</span>
+                            <span className="block text-xs font-normal text-faint">{m.unavailable_reason}</span>
                           ) : null}
                         </span>
-                        {m.id === value ? <Check className="size-4 text-near" /> : null}
+                        {m.id === value ? <Check className="size-4 shrink-0" /> : null}
                       </button>
                     ))
                   : null}
@@ -80,7 +82,7 @@ export default function ModelPicker({ value, onChange, disabled }: { value: stri
           })}
           <button
             onClick={() => reload(true)}
-            className="mt-1 flex w-full items-center gap-2 border-t border-hairline px-2.5 pt-2 pb-1 text-xs text-link underline-offset-4 hover:underline"
+            className="mt-1 flex w-full items-center gap-2 border-t border-line px-2.5 pt-2.5 pb-1.5 text-xs font-medium text-link underline-offset-4 hover:underline"
           >
             <RefreshCw className="size-3" /> Recheck API keys
           </button>

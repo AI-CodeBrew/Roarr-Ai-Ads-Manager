@@ -12,7 +12,7 @@ from redis.exceptions import ConnectionError as RedisConnectionError
 from redis.exceptions import TimeoutError as RedisTimeoutError
 
 from app.agent.runner import TERMINAL
-from app.api.deps import DB, CurrentUser, require_workspace_member
+from app.api.deps import DB, CurrentUser, require_access
 from app.db.models import Approval, Run
 from app.db.session import SessionLocal
 from app.runtime import get_runtime
@@ -22,11 +22,12 @@ log = logging.getLogger(__name__)
 router = APIRouter(tags=["runs"])
 
 
-async def _run_for_user(db: DB, run_id: uuid.UUID, user: Any) -> Run:
+async def _run_for_user(db: DB, run_id: uuid.UUID, user: Any, area: str = "chat", level: str = "read") -> Run:
+    """The run, if the user's access in its workspace covers what they're about to do with it."""
     run = await db.get(Run, run_id)
     if run is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Run not found")
-    await require_workspace_member(db, run.workspace_id, user)
+    await require_access(db, run.workspace_id, user, area, level)
     return run
 
 
@@ -95,7 +96,7 @@ async def run_events(
 
 @router.post("/runs/{run_id}/cancel")
 async def cancel_run(run_id: uuid.UUID, user: CurrentUser, db: DB) -> dict[str, Any]:
-    run = await _run_for_user(db, run_id, user)
+    run = await _run_for_user(db, run_id, user, "chat", "write")
     cancelled = get_runtime().tasks.cancel(run.id)
     return {"cancelled": cancelled}
 
@@ -127,7 +128,7 @@ async def decide_approval(approval_id: uuid.UUID, body: DecideIn, user: CurrentU
     approval = await db.get(Approval, approval_id)
     if approval is None or approval.kind != "approval":
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Approval not found")
-    await _run_for_user(db, approval.run_id, user)
+    await _run_for_user(db, approval.run_id, user, "approvals", "write")
     if approval.status != "pending":
         raise HTTPException(status.HTTP_409_CONFLICT, "Already decided")
 
@@ -167,7 +168,7 @@ async def answer_question(question_id: uuid.UUID, body: AnswerIn, user: CurrentU
     row = await db.get(Approval, question_id)
     if row is None or row.kind != "question":
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Question not found")
-    await _run_for_user(db, row.run_id, user)
+    await _run_for_user(db, row.run_id, user, "chat", "write")
     if row.status != "pending":
         raise HTTPException(status.HTTP_409_CONFLICT, "Already answered")
 

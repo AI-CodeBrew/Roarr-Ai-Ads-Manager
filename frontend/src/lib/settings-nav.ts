@@ -1,22 +1,24 @@
+import { BarChart3, BookOpenText, Building2, Plug, UserRound, Users, type LucideIcon } from "lucide-react";
+
 // Settings sections shown in the sidebar (settings mode) and their routes.
-export const SETTINGS_SECTIONS: { heading: string; items: { id: string; label: string; to: string }[] }[] = [
+export const SETTINGS_SECTIONS: { heading: string; items: { id: string; label: string; to: string; icon: LucideIcon }[] }[] = [
   {
     heading: "Account",
-    items: [{ id: "general", label: "General", to: "/settings/general" }],
+    items: [{ id: "general", label: "Profile", to: "/settings/general", icon: UserRound }],
   },
   {
     heading: "Workspace",
     items: [
-      { id: "connectors", label: "Connectors", to: "/settings/connectors" },
-      { id: "memory", label: "Memory", to: "/settings/memory" },
-      { id: "usage", label: "Usage", to: "/settings/usage" },
+      { id: "connectors", label: "Integrations", to: "/settings/connectors", icon: Plug },
+      { id: "memory", label: "Knowledge", to: "/settings/memory", icon: BookOpenText },
+      { id: "usage", label: "Usage & costs", to: "/settings/usage", icon: BarChart3 },
     ],
   },
   {
     heading: "Team",
     items: [
-      { id: "organization", label: "Organization", to: "/settings/organization" },
-      { id: "members", label: "Members", to: "/settings/members" },
+      { id: "organization", label: "Organization", to: "/settings/organization", icon: Building2 },
+      { id: "members", label: "Team members", to: "/settings/members", icon: Users },
     ],
   },
 ];

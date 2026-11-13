@@ -70,7 +70,7 @@ function AssetMenu({ assets, current, onSelect }: { assets: Asset[]; current: As
         {many ? <ChevronDown className="size-3.5 shrink-0 text-faint" /> : null}
       </button>
       {open ? (
-        <ul className="absolute top-full left-0 z-20 mt-1 max-h-80 w-72 overflow-y-auto rounded-lg border border-hairline bg-canvas p-1 shadow-lg">
+        <ul className="absolute top-full left-0 z-20 mt-1 max-h-80 w-72 overflow-y-auto rounded-xl border border-line bg-canvas p-1 shadow-pop">
           {assets.map((a) => (
             <li key={a.id}>
               <button
@@ -80,7 +80,7 @@ function AssetMenu({ assets, current, onSelect }: { assets: Asset[]; current: As
                   setOpen(false);
                 }}
                 className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm hover:bg-stone ${
-                  a.id === current.id ? "bg-stone" : ""
+                  a.id === current.id ? "bg-wash text-link" : ""
                 }`}
               >
                 <span className="shrink-0 text-faint">
@@ -220,7 +220,7 @@ export default function AssetPanel({
   return (
     <aside
       aria-label="Asset"
-      className="flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-2xl border border-hairline bg-canvas shadow-[0_16px_48px_rgba(23,23,28,0.14)]"
+      className="flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-2xl border border-line bg-canvas shadow-pop"
     >
       <header className="flex h-[52px] shrink-0 items-center gap-1 border-b border-hairline pr-2 pl-2">
         <div className="min-w-[110px] flex-1">
@@ -259,7 +259,7 @@ export default function AssetPanel({
         ) : null}
         {isDoc ? (
           <IconButton label={copied ? "Copied" : "Copy"} onClick={copy}>
-            {copied ? <Check className="size-4 text-accent" /> : <Copy className="size-4" />}
+            {copied ? <Check className="size-4 text-success" /> : <Copy className="size-4" />}
           </IconButton>
         ) : null}
         <IconButton label="Download" href={`${shown.url}?download=true`}>

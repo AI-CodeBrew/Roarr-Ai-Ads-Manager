@@ -17,6 +17,10 @@ class EmailTakenError(Exception):
     pass
 
 
+class DeactivatedError(Exception):
+    """Right password, but an admin has deactivated the account."""
+
+
 @dataclass
 class SignUpResult:
     user: User
@@ -59,6 +63,8 @@ async def sign_up(db: AsyncSession, *, name: str, email: str, password: str) -> 
 async def authenticate(db: AsyncSession, *, email: str, password: str) -> User | None:
     user = await db.scalar(select(User).where(User.email == normalize_email(email)))
     if user and verify_password(user.password_hash, password):
+        if not user.is_active:
+            raise DeactivatedError
         return user
     return None
 
@@ -75,9 +81,17 @@ async def user_for_session(db: AsyncSession, token: str) -> User | None:
     row = await db.execute(
         select(User)
         .join(Session, Session.user_id == User.id)
-        .where(Session.token_hash == hash_token(token), Session.expires_at > datetime.now(UTC))
+        .where(Session.token_hash == hash_token(token), Session.expires_at > datetime.now(UTC), User.is_active)
     )
     return row.scalar_one_or_none()
+
+
+async def end_sessions(db: AsyncSession, user_id: uuid.UUID, *, keep_token: str | None = None) -> None:
+    """Sign a user out everywhere (after a password change or deactivation), optionally keeping one session."""
+    query = delete(Session).where(Session.user_id == user_id)
+    if keep_token:
+        query = query.where(Session.token_hash != hash_token(keep_token))
+    await db.execute(query)
 
 
 async def delete_session(db: AsyncSession, token: str) -> None:

@@ -1,8 +1,8 @@
 """Organizations, workspaces, members, and the workspace's memory files (settings screens).
 
 Roles: organization owner/admin can rename the organization and add workspaces; workspace
-owner/admin can rename the workspace. Any workspace member can see its members and read or edit
-its memory (the agent's notes and the store profile).
+owner/admin can rename the workspace. Reading or editing the workspace's memory (the agent's notes
+and the store profile) follows the member's "knowledge" access. The team itself is in members.py.
 """
 
 import uuid
@@ -13,7 +13,7 @@ from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import func, select
 
-from app.api.deps import DB, CurrentUser, CurrentWorkspace
+from app.api.deps import DB, CurrentUser, CurrentWorkspace, KnowledgeRead, KnowledgeWrite
 from app.db.models import Organization, OrganizationMember, User, Workspace, WorkspaceMember
 from app.runtime import get_runtime
 
@@ -151,22 +151,6 @@ async def rename_workspace(body: NameIn, ws: CurrentWorkspace, user: CurrentUser
     return _ws(ws)
 
 
-@router.get("/workspaces/{workspace_id}/members")
-async def list_members(ws: CurrentWorkspace, db: DB) -> list[dict[str, Any]]:
-    rows = (
-        await db.execute(
-            select(User, WorkspaceMember.role, WorkspaceMember.created_at)
-            .join(WorkspaceMember, WorkspaceMember.user_id == User.id)
-            .where(WorkspaceMember.workspace_id == ws.id)
-            .order_by(WorkspaceMember.created_at)
-        )
-    ).all()
-    return [
-        {"id": str(u.id), "name": u.name, "email": u.email, "role": role, "joined_at": joined.isoformat()}
-        for u, role, joined in rows
-    ]
-
-
 def _namespace(ws: Workspace) -> tuple[str, ...]:
     # Same namespace the agent's /memories/ route uses (agent/factory.py).
     return ("workspaces", str(ws.id), "memories")
@@ -178,7 +162,7 @@ def _content(value: dict[str, Any]) -> str:
 
 
 @router.get("/workspaces/{workspace_id}/memory")
-async def get_memory(ws: CurrentWorkspace) -> list[dict[str, Any]]:
+async def get_memory(ws: KnowledgeRead) -> list[dict[str, Any]]:
     store = get_runtime().store
     out = []
     for name, (key, label) in MEMORY_FILES.items():
@@ -198,7 +182,7 @@ async def get_memory(ws: CurrentWorkspace) -> list[dict[str, Any]]:
 
 
 @router.put("/workspaces/{workspace_id}/memory/{name}")
-async def put_memory(name: Literal["agents", "store-profile"], body: MemoryIn, ws: CurrentWorkspace) -> dict[str, Any]:
+async def put_memory(name: Literal["agents", "store-profile"], body: MemoryIn, ws: KnowledgeWrite) -> dict[str, Any]:
     store = get_runtime().store
     key, label = MEMORY_FILES[name]
     existing = await store.aget(_namespace(ws), key)

@@ -1,4 +1,4 @@
-import { Check, ChevronRight, LogOut, Plus } from "lucide-react";
+import { Check, ChevronRight, ChevronsUpDown, LogOut, Plus } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
@@ -8,9 +8,9 @@ import { switchWorkspace, useActiveWorkspace, useAuth } from "../lib/auth";
 const initial = (s: string) => s.trim().charAt(0).toUpperCase() || "?";
 const MANAGERS = ["owner", "admin"];
 
-function Avatar({ name, size = "size-6" }: { name: string; size?: string }) {
+function Avatar({ name, size = "size-7" }: { name: string; size?: string }) {
   return (
-    <span className={`grid ${size} shrink-0 place-items-center rounded-full bg-near text-[11px] font-medium text-white`}>
+    <span className={`grid ${size} shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#4a73f0] to-[#0891b2] text-[12px] font-semibold text-white`}>
       {initial(name)}
     </span>
   );
@@ -42,13 +42,13 @@ export function NewWorkspaceDialog({ organizationId, onClose }: { organizationId
     }
   }
   return createPortal(
-    <div className="fixed inset-0 z-[80] grid place-items-center bg-ink/30 p-4" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-[80] grid place-items-center bg-near/40 p-4 backdrop-blur-[2px]" onMouseDown={onClose}>
       <form
         onSubmit={submit}
         onMouseDown={(e) => e.stopPropagation()}
-        className="w-full max-w-sm rounded-2xl border border-hairline bg-canvas p-5 shadow-[0_16px_48px_rgba(23,23,28,0.18)]"
+        className="w-full max-w-sm rounded-2xl border border-hairline bg-canvas p-5 shadow-pop"
       >
-        <h2 className="text-[15px] font-medium">New workspace</h2>
+        <h2 className="font-display text-[17px] font-semibold tracking-[-0.01em]">New workspace</h2>
         <p className="mt-1 text-sm text-muted">
           A separate space for another store or brand: its own chats, connectors, memory and assets.
         </p>
@@ -59,17 +59,17 @@ export function NewWorkspaceDialog({ organizationId, onClose }: { organizationId
           placeholder="e.g. UK store"
           maxLength={200}
           aria-label="Workspace name"
-          className="mt-4 w-full rounded-lg border border-hairline bg-canvas px-3 py-2 text-sm outline-none focus:border-focus-form"
+          className="mt-4 h-10 w-full rounded-[10px] border border-line bg-canvas px-3 text-sm outline-none focus:border-focus focus:ring-4 focus:ring-focus/15"
         />
         {error ? <p className="mt-2 text-sm text-danger">{error}</p> : null}
         <div className="mt-4 flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-lg px-3 py-1.5 text-sm text-muted hover:bg-hover hover:text-ink">
+          <button type="button" onClick={onClose} className="h-9 rounded-[10px] px-3.5 text-[13px] font-medium text-muted hover:bg-hover hover:text-ink">
             Cancel
           </button>
           <button
             type="submit"
             disabled={busy || !name.trim()}
-            className="rounded-lg bg-near px-3 py-1.5 text-sm font-medium text-white hover:bg-black disabled:bg-near/40"
+            className="h-9 rounded-[10px] bg-near px-4 text-[13px] font-medium text-white hover:bg-near-hover disabled:opacity-45"
           >
             {busy ? "Creating…" : "Create"}
           </button>
@@ -193,8 +193,11 @@ export default function AccountMenu({ collapsed }: { collapsed: boolean }) {
   const mobile = typeof window !== "undefined" && !window.matchMedia("(min-width: 768px)").matches;
 
   const menu = open ? (
-    <div ref={popup} style={style} className="z-[60] rounded-xl border border-hairline bg-canvas shadow-xl">
-      <p className="truncate px-3 pt-3 pb-2 text-[12px] text-faint">{me.user.email}</p>
+    <div ref={popup} style={style} className="z-[60] rounded-xl border border-line bg-canvas shadow-pop">
+      <div className="px-3 pt-3 pb-2">
+        <p className="truncate text-[13px] font-medium">{me.user.name}</p>
+        <p className="truncate text-[12px] text-faint">{me.user.email}</p>
+      </div>
       <Divider />
       <div className="relative p-1" {...(mobile ? {} : { onMouseEnter: openFlyout, onMouseLeave: closeFlyout })}>
         <button
@@ -214,14 +217,14 @@ export default function AccountMenu({ collapsed }: { collapsed: boolean }) {
           <ChevronRight className={`size-4 shrink-0 text-faint transition-transform ${flyout && mobile ? "rotate-90" : ""}`} />
         </button>
         {flyout && mobile ? (
-          <div className="mt-1 rounded-lg border border-hairline bg-sidebar">
+          <div className="mt-1 rounded-lg border border-line bg-paper">
             {workspaces}
             {newWorkspace}
           </div>
         ) : null}
         {flyout && !mobile ? (
           <div
-            className="absolute bottom-0 left-full z-[70] ml-2 w-64 overflow-hidden rounded-xl border border-hairline bg-canvas shadow-xl"
+            className="absolute bottom-0 left-full z-[70] ml-2 w-64 overflow-hidden rounded-xl border border-line bg-canvas shadow-pop"
             onMouseEnter={openFlyout}
             onMouseLeave={closeFlyout}
           >
@@ -253,16 +256,21 @@ export default function AccountMenu({ collapsed }: { collapsed: boolean }) {
         aria-expanded={open}
         aria-label="Account menu"
         title={collapsed ? `${orgName} · ${active.name}` : undefined}
-        className={`flex w-full items-center gap-2 rounded-lg py-1.5 text-left hover:bg-hover ${collapsed ? "justify-center" : "px-2"} ${
-          open ? "bg-hover" : ""
-        }`}
+        className={`flex items-center rounded-[10px] text-left text-white transition-colors hover:bg-white/[0.08] ${
+          collapsed ? "size-9 justify-center" : "w-full gap-2.5 px-2 py-1.5"
+        } ${open ? "bg-white/[0.08]" : ""}`}
       >
         <Avatar name={me.user.name} />
         {collapsed ? null : (
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[12px] leading-tight font-medium">{orgName}</span>
-            <span className="block truncate text-[11px] leading-tight text-faint">{active.name}</span>
-          </span>
+          <>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[13px] leading-tight font-medium">{me.user.name}</span>
+              <span className="block truncate text-[11.5px] leading-tight text-white/55">
+                {orgName} · {active.name}
+              </span>
+            </span>
+            <ChevronsUpDown className="size-3.5 shrink-0 text-white/45" />
+          </>
         )}
       </button>
       {menu ? createPortal(menu, document.body) : null}

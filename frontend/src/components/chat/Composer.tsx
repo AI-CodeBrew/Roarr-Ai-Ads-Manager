@@ -25,6 +25,8 @@ interface Pending {
 
 export interface ComposerHandle {
   addFiles: (files: FileList | File[]) => void;
+  /** Fill the message box (a starter prompt) and focus it, ready to edit or send. */
+  setText: (text: string) => void;
 }
 
 const ACCEPT = Object.keys(ATTACH_TYPES).join(",");
@@ -56,7 +58,7 @@ const Composer = forwardRef<
     toolbar?: ReactNode;
     workspaceId: string;
   }
->(function Composer({ onSend, onStop, running, disabled, placeholder = "Message Roarr AI", toolbar, workspaceId }, handle) {
+>(function Composer({ onSend, onStop, running, disabled, placeholder = "Message FynkTech", toolbar, workspaceId }, handle) {
   const [text, setText] = useState("");
   const [items, setItems] = useState<Pending[]>([]);
   const [notice, setNotice] = useState("");
@@ -130,7 +132,16 @@ const Composer = forwardRef<
     ref.current?.focus();
   }
 
-  useImperativeHandle(handle, () => ({ addFiles }));
+  useImperativeHandle(handle, () => ({
+    addFiles,
+    setText: (value: string) => {
+      setText(value);
+      const el = ref.current;
+      if (!el) return;
+      el.focus();
+      requestAnimationFrame(() => el.setSelectionRange(value.length, value.length));
+    },
+  }));
 
   function remove(key: string) {
     const it = itemsRef.current.find((i) => i.key === key);
@@ -173,7 +184,7 @@ const Composer = forwardRef<
 
   return (
     <div
-      className={`relative rounded-[22px] border bg-surface p-2 focus-within:border-focus-form ${dragging ? "border-focus-form" : "border-hairline"}`}
+      className={`relative rounded-2xl border bg-surface p-2 shadow-[0_2px_12px_-4px_rgba(10,0,69,0.12)] transition-shadow focus-within:border-agent focus-within:ring-4 focus-within:ring-agent/15 ${dragging ? "border-agent" : "border-line"}`}
       onDragOver={(e) => {
         if (disabled || !e.dataTransfer.types.includes("Files")) return;
         e.preventDefault();
@@ -206,17 +217,17 @@ const Composer = forwardRef<
         placeholder={items.length && !text ? "Add a message, or just send" : placeholder}
         disabled={disabled}
         autoFocus
-        className="block max-h-[220px] min-h-[24px] w-full resize-none bg-transparent px-2 pt-1.5 pb-1 text-[15px] outline-none placeholder:text-faint focus-visible:outline-none"
+        className="block max-h-[220px] min-h-[28px] w-full resize-none bg-transparent px-2.5 pt-2 pb-1.5 text-[15px] leading-relaxed outline-none placeholder:text-faint focus-visible:outline-none disabled:cursor-not-allowed"
       />
       {notice ? <p className="px-2 pb-1 text-[12.5px] text-danger">{notice}</p> : null}
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1">
         <button
           type="button"
           onClick={() => picker.current?.click()}
           disabled={disabled || items.length >= ATTACH_LIMITS.count}
           title="Attach images or videos"
           aria-label="Attach images or videos"
-          className="grid size-8 shrink-0 place-items-center rounded-full text-muted hover:bg-stone hover:text-ink disabled:opacity-40"
+          className="grid size-8 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-hover hover:text-ink disabled:opacity-40"
         >
           <Paperclip className="size-[17px]" />
         </button>
@@ -232,9 +243,15 @@ const Composer = forwardRef<
           }}
         />
         <div className="min-w-0 flex-1">{toolbar}</div>
-        {uploading ? <span className="text-xs text-faint">Uploading…</span> : null}
+        {uploading ? (
+          <span className="text-xs text-faint">Uploading…</span>
+        ) : text.trim() && !running ? (
+          <span className="hidden text-[11.5px] text-faint sm:inline">
+            <kbd className="font-sans">Enter</kbd> to send · <kbd className="font-sans">Shift + Enter</kbd> for a new line
+          </span>
+        ) : null}
         {running ? (
-          <button onClick={onStop} title="Stop" aria-label="Stop" className="grid size-8 shrink-0 place-items-center rounded-full bg-near text-white hover:bg-black">
+          <button onClick={onStop} title="Stop" aria-label="Stop" className="ml-1 grid size-9 shrink-0 place-items-center rounded-[10px] bg-near text-white transition-colors hover:bg-near-hover">
             <Square className="size-3.5 fill-current" />
           </button>
         ) : (
@@ -243,14 +260,14 @@ const Composer = forwardRef<
             disabled={!canSend}
             title={uploading ? "Waiting for uploads" : "Send"}
             aria-label="Send"
-            className="grid size-8 shrink-0 place-items-center rounded-full bg-near text-white hover:bg-black disabled:bg-hairline disabled:text-faint"
+            className="ml-1 grid size-9 shrink-0 place-items-center rounded-[10px] bg-near text-white transition-colors hover:bg-near-hover disabled:cursor-not-allowed disabled:bg-stone disabled:text-faint"
           >
             <ArrowUp className="size-4" />
           </button>
         )}
       </div>
       {dragging ? (
-        <div className="pointer-events-none absolute inset-0 grid place-items-center rounded-[22px] bg-wash/90 text-sm text-link">
+        <div className="pointer-events-none absolute inset-0 grid place-items-center rounded-2xl bg-wash/90 text-sm font-medium text-link">
           Drop images or videos to attach
         </div>
       ) : null}
@@ -296,7 +313,7 @@ function Thumb({ item, onRemove }: { item: Pending; onRemove: () => void }) {
         type="button"
         onClick={onRemove}
         aria-label={`Remove ${item.file.name}`}
-        className="absolute top-0.5 right-0.5 grid size-5 place-items-center rounded-full bg-ink/70 text-white opacity-90 hover:bg-ink group-hover:opacity-100"
+        className="absolute top-0.5 right-0.5 grid size-5 place-items-center rounded-full bg-ink/70 text-white opacity-90 hover:bg-near-hover group-hover:opacity-100"
       >
         <X className="size-3" />
       </button>

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import AppShell from "./components/AppShell";
+import { Mark } from "./components/ui";
 import { useAuth } from "./lib/auth";
 import ChatPage from "./pages/Chat";
 import ConnectorsPage from "./pages/Connectors";
@@ -13,7 +14,11 @@ import LoginPage from "./pages/Login";
 import SignUpPage from "./pages/SignUp";
 
 function Splash() {
-  return <div className="grid h-full place-items-center text-sm text-faint">Loading…</div>;
+  return (
+    <div className="grid h-full place-items-center" role="status" aria-label="Loading">
+      <Mark className="size-10 animate-pulse" />
+    </div>
+  );
 }
 
 function RequireAuth({ children }: { children: ReactNode }) {

@@ -151,9 +151,9 @@ export default function QuestionCard({
   const go = (to: number) => setState({ index: Math.min(Math.max(0, to), questions.length - 1), drafts });
 
   return (
-    <div className="panel-in mb-2 w-full overflow-hidden rounded-2xl border border-hairline bg-canvas shadow-[0_8px_28px_-14px_rgba(23,23,28,0.35)]">
+    <div className="panel-in mb-2 w-full overflow-hidden rounded-2xl border border-agent/35 bg-canvas shadow-pop">
       <div className="flex items-start gap-3 px-4 pt-3.5 pb-2.5">
-        <p className="min-w-0 flex-1 text-[14px] leading-snug text-ink">{q.question}</p>
+        <p className="min-w-0 flex-1 text-[14.5px] leading-snug font-medium text-ink">{q.question}</p>
         {questions.length > 1 ? (
           <div className="flex shrink-0 items-center gap-1 pt-0.5">
             <button
@@ -165,8 +165,8 @@ export default function QuestionCard({
             >
               <ChevronLeft className="size-3.5" />
             </button>
-            <span className="font-mono text-[11px] text-faint tabular-nums">
-              Question {index + 1} of {questions.length}
+            <span className="text-[11.5px] text-faint tabular-nums">
+              {index + 1} of {questions.length}
             </span>
             <button
               type="button"
@@ -202,7 +202,7 @@ export default function QuestionCard({
               disabled={busy}
               onClick={() => pick(o.label)}
               className={`group flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50 ${
-                on ? "bg-hover" : ""
+                on ? "bg-wash" : ""
               }`}
             >
               <span
@@ -229,7 +229,7 @@ export default function QuestionCard({
 
       {error ? <p className="px-4 pb-1.5 text-[12px] text-danger">{error}</p> : null}
 
-      <div className="flex items-center gap-2.5 border-t border-hairline px-4 py-2.5">
+      <div className="flex items-center gap-2.5 border-t border-line bg-paper px-4 py-2.5">
         <Pencil className="size-3.5 shrink-0 text-faint" />
         <input
           ref={inputRef}
@@ -253,7 +253,7 @@ export default function QuestionCard({
             type="button"
             disabled={busy}
             onClick={() => (typed.trim() ? submitTyped() : commit({ ...draft, skipped: false }))}
-            className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg bg-near px-3 text-[12px] font-medium text-white transition-colors hover:bg-ink disabled:opacity-50"
+            className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg bg-near px-3 text-[12px] font-medium text-white transition-colors hover:bg-near-hover disabled:opacity-50"
           >
             {busy ? <Loader2 className="size-3 animate-spin" /> : null}
             {drafts.every((d, i) => i === index || isAnswered(d)) ? "Send" : "Next"}

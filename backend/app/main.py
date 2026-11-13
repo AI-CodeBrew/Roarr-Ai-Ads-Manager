@@ -13,7 +13,7 @@ from psycopg_pool import AsyncConnectionPool
 from redis.asyncio import Redis
 
 from app.agent.runner import fail_orphaned_runs
-from app.api import auth, connectors, conversations, files, models, runs, sandbox_proxy, usage, workspaces
+from app.api import auth, connectors, conversations, files, members, models, runs, sandbox_proxy, usage, workspaces
 from app.config import get_settings
 from app.db.session import engine
 from app.runtime import AgentCache, AppRuntime, RunTasks, set_runtime
@@ -91,7 +91,7 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    for module in (auth, connectors, conversations, files, models, runs, sandbox_proxy, usage, workspaces):
+    for module in (auth, connectors, conversations, files, members, models, runs, sandbox_proxy, usage, workspaces):
         app.include_router(module.router, prefix="/api")
 
     @app.get("/api/health")

@@ -1,4 +1,4 @@
-import { BookOpen, Bot, Check, ChevronRight, CircleAlert, Globe, Loader2, Megaphone, Store, Terminal, X } from "lucide-react";
+import { BookOpen, Bot, Check, ChevronRight, CircleAlert, CirclePause, Globe, Loader2, Megaphone, Store, Terminal, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import type { Part, Todo } from "../../lib/api";
 import type { SessionUsage } from "../../lib/session";
@@ -11,19 +11,21 @@ export function collectSubagents(parts: Part[]): Subagent[] {
 
 const VISIBLE_DONE = 1; // finished steps kept in view above the current one
 
-function StepIcon({ status }: { status: Todo["status"] }) {
+function StepIcon({ status, running }: { status: Todo["status"]; running: boolean }) {
   if (status === "completed")
     return (
-      <span className="grid size-[18px] place-items-center rounded-full bg-muted text-canvas">
+      <span className="grid size-[18px] place-items-center rounded-full bg-success text-canvas">
         <Check className="size-3" strokeWidth={3} />
       </span>
     );
+  // The step it was on when the run ended (stopped, failed or waiting for you): paused, not spinning.
+  if (status === "in_progress" && !running) return <CirclePause className="size-[18px] text-warn" />;
   if (status === "in_progress") return <Loader2 className="spin size-[18px] text-agent" />;
   return <span className="size-[15px] rounded-full border-[1.5px] border-faint" />;
 }
 
 /** The plan as a vertical line of steps; older finished steps fold into "N earlier steps". */
-function Steps({ todos }: { todos: Todo[] }) {
+function Steps({ todos, running }: { todos: Todo[]; running: boolean }) {
   const [expanded, setExpanded] = useState(false);
   const firstOpen = todos.findIndex((t) => t.status !== "completed");
   const anchor = firstOpen < 0 ? todos.length - 1 : firstOpen;
@@ -44,11 +46,11 @@ function Steps({ todos }: { todos: Todo[] }) {
         <li key={i} className="relative flex gap-3 pb-4 last:pb-0">
           {i < shown.length - 1 ? <span className="absolute top-5 -bottom-1 left-[9px] w-px bg-line" aria-hidden /> : null}
           <span className="relative z-10 mt-[1px] grid size-[18px] shrink-0 place-items-center bg-canvas">
-            <StepIcon status={t.status} />
+            <StepIcon status={t.status} running={running} />
           </span>
           <span
             className={`text-sm leading-5 ${
-              t.status === "completed" ? "text-muted" : t.status === "in_progress" ? "font-medium text-ink" : "text-ink/80"
+              t.status === "completed" ? "text-muted" : t.status === "in_progress" ? "font-medium text-ink" : "text-ink/75"
             }`}
           >
             {t.content}
@@ -108,6 +110,8 @@ function domainsOf(usage: SessionUsage): string[] {
 
 /** Right-hand panel: the current plan, then what the agent has used in this chat. Rendered only when
  *  there's something to show. */
+const sectionHeading = "text-[11px] font-medium tracking-[0.08em] text-faint uppercase";
+
 const DIRECTOR_NAMES: Record<string, string> = { "image-director": "Image director", "video-director": "Video director" };
 
 export default function PlanPanel({
@@ -115,32 +119,64 @@ export default function PlanPanel({
   usage,
   shopDomain,
   adAccount,
+  running,
   onClose,
 }: {
   todos: Todo[] | null;
   usage: SessionUsage;
   shopDomain?: string;
   adAccount?: string;
+  /** The agent is working right now. When false, an unfinished plan is shown as stopped. */
+  running: boolean;
   onClose: () => void;
 }) {
   const domains = domainsOf(usage);
   const runningHelpers = usage.helpers.filter((h) => h.status === "running").length;
+  const done = todos?.filter((t) => t.status === "completed").length ?? 0;
   const used =
     usage.shopify || usage.meta || domains.length || usage.skills.length || usage.codeRuns || usage.helpers.length;
   return (
-    <aside className="flex max-h-full min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-hairline bg-canvas shadow-[0_16px_48px_rgba(23,23,28,0.14)]">
-      <div className="flex items-center justify-between px-5 pt-4 pb-3">
-        <h2 className="text-[15px] font-medium">Progress</h2>
-        <button onClick={onClose} className="-mr-1.5 rounded-md p-1 text-muted hover:bg-stone hover:text-ink" aria-label="Hide progress">
+    <aside className="flex max-h-full min-h-0 w-full flex-col overflow-hidden rounded-2xl border border-line bg-canvas shadow-pop">
+      <div className="flex h-[52px] shrink-0 items-center justify-between border-b border-line pr-2.5 pl-5">
+        <h2 className="font-display text-[15px] font-semibold tracking-[-0.01em]">Activity</h2>
+        <button onClick={onClose} className="grid size-8 place-items-center rounded-md text-muted hover:bg-hover hover:text-ink" aria-label="Hide activity" title="Hide activity">
           <X className="size-4" />
         </button>
       </div>
-      <div className="min-h-0 overflow-y-auto px-5 pb-4">
-        {todos?.length ? <Steps todos={todos} /> : null}
+      <div className="min-h-0 overflow-y-auto px-5 py-4">
+        {todos?.length ? (
+          <section>
+            <div className="mb-2 flex items-baseline justify-between">
+              <h3 className={sectionHeading}>Plan</h3>
+              <span className="text-[12px] text-muted tabular-nums">
+                {done} of {todos.length} done
+              </span>
+            </div>
+            <div
+              className="mb-4 h-1.5 overflow-hidden rounded-full bg-stone"
+              role="progressbar"
+              aria-label="Plan progress"
+              aria-valuenow={done}
+              aria-valuemin={0}
+              aria-valuemax={todos.length}
+            >
+              <div
+                className={`h-full rounded-full transition-[width] duration-500 ${done === todos.length ? "bg-success" : "bg-agent"}`}
+                style={{ width: `${(done / todos.length) * 100}%` }}
+              />
+            </div>
+            {!running && done < todos.length ? (
+              <p className="mb-4 rounded-lg bg-warn-soft px-3 py-2 text-[12.5px] leading-snug text-ink">
+                The agent isn't working right now. The plan stopped here; send a message to continue.
+              </p>
+            ) : null}
+            <Steps todos={todos} running={running} />
+          </section>
+        ) : null}
 
         {used ? (
-          <section className={todos?.length ? "mt-4 border-t border-hairline pt-4" : ""}>
-            <h3 className="mb-1.5 text-[15px] font-medium">Used in this session</h3>
+          <section className={todos?.length ? "mt-5 border-t border-line pt-4" : ""}>
+            <h3 className={`mb-1.5 ${sectionHeading}`}>Tools and sources</h3>
             <ul>
               {usage.shopify ? <UsedRow icon={Store} label="Shopify" detail={shopDomain} /> : null}
               {usage.meta ? <UsedRow icon={Megaphone} label="Meta ads" detail={adAccount} /> : null}
@@ -206,7 +242,7 @@ export default function PlanPanel({
                         ) : s.status === "error" ? (
                           <CircleAlert className="mt-0.5 size-3.5 shrink-0 text-danger" />
                         ) : (
-                          <Check className="mt-0.5 size-3.5 shrink-0 text-muted" />
+                          <Check className="mt-0.5 size-3.5 shrink-0 text-success" />
                         )}
                         <span className={`line-clamp-2 ${s.status === "running" ? "text-ink" : "text-muted"}`}>
                           {DIRECTOR_NAMES[s.subagent_type] ? <span className="font-medium">{DIRECTOR_NAMES[s.subagent_type]}: </span> : null}

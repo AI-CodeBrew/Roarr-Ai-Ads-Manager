@@ -1,13 +1,15 @@
 import type { ReactNode } from "react";
 
-/** One settings screen: a title and a centred column of sections. */
+/** One settings screen: a title band, then a column of sections. */
 export function SettingsPage({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto">
-      <div className="mx-auto w-full max-w-2xl px-5 py-8 sm:px-8 sm:py-10">
-        <h1 className="font-display text-[28px] leading-tight font-normal tracking-[-0.56px]">{title}</h1>
-        {description ? <p className="mt-1.5 text-sm text-muted">{description}</p> : null}
-        <div className="mt-8 space-y-8">{children}</div>
+    <div className="min-h-0 flex-1 overflow-y-auto bg-paper">
+      <div className="mx-auto w-full max-w-3xl px-5 py-8 sm:px-8 sm:py-10">
+        <header className="border-b border-line pb-6">
+          <h1 className="font-display text-[26px] leading-tight font-semibold tracking-[-0.02em] text-near">{title}</h1>
+          {description ? <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">{description}</p> : null}
+        </header>
+        <div className="mt-8 space-y-9">{children}</div>
       </div>
     </div>
   );
@@ -16,14 +18,16 @@ export function SettingsPage({ title, description, children }: { title: string; 
 export function SettingsSection({ heading, action, children }: { heading: string; action?: ReactNode; children: ReactNode }) {
   return (
     <section>
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="font-mono text-[11px] tracking-[0.04em] text-faint uppercase">{heading}</h2>
+      <div className="mb-3 flex min-h-7 items-center justify-between gap-3">
+        <h2 className="text-[11px] font-medium tracking-[0.08em] text-faint uppercase">{heading}</h2>
         {action}
       </div>
       <div className="flex flex-col gap-2.5">{children}</div>
     </section>
   );
 }
+
+export const cardClass = "rounded-xl border border-line bg-canvas shadow-card";
 
 /** A card: label and description on the left, a value or control on the right (stacked on demand). */
 export function SettingsRow({
@@ -38,16 +42,23 @@ export function SettingsRow({
   stacked?: boolean;
 }) {
   return (
-    <div
-      className={`flex rounded-xl border border-hairline bg-canvas px-5 py-4 ${
-        stacked ? "flex-col gap-3.5" : "items-center justify-between gap-6"
-      }`}
-    >
+    <div className={`flex ${cardClass} px-5 py-4 ${stacked ? "flex-col gap-3.5" : "items-center justify-between gap-6"}`}>
       <div className="min-w-0 flex-1">
-        <div className="text-sm font-medium tracking-[-0.01em]">{title}</div>
-        {description ? <div className="mt-0.5 text-xs leading-relaxed text-faint">{description}</div> : null}
+        <div className="text-sm font-semibold tracking-[-0.01em]">{title}</div>
+        {description ? <div className="mt-0.5 text-[13px] leading-relaxed text-muted">{description}</div> : null}
       </div>
       {action ? <div className={`flex shrink-0 items-center gap-2 ${stacked ? "w-full" : ""}`}>{action}</div> : null}
+    </div>
+  );
+}
+
+/** A headline number with its label and a line of context. */
+export function StatTile({ label, value, note }: { label: string; value: ReactNode; note?: ReactNode }) {
+  return (
+    <div className={`${cardClass} px-5 py-4`}>
+      <p className="text-[13px] text-muted">{label}</p>
+      <p className="mt-1.5 font-display text-[28px] leading-none font-semibold tracking-[-0.02em] text-near tabular-nums">{value}</p>
+      {note ? <p className="mt-2 text-[12px] leading-snug text-faint">{note}</p> : null}
     </div>
   );
 }
@@ -61,20 +72,23 @@ export function SaveButton({ state, disabled, onClick }: { state: SaveState; dis
       type={onClick ? "button" : "submit"}
       onClick={onClick}
       disabled={disabled || state === "saving"}
-      className="shrink-0 rounded-lg bg-near px-3 py-1.5 text-[13px] font-medium text-white hover:bg-black disabled:bg-near/30"
+      className="h-9 shrink-0 rounded-[10px] bg-near px-4 text-[13px] font-medium text-white transition-colors hover:bg-near-hover disabled:cursor-not-allowed disabled:opacity-40"
     >
       {label}
     </button>
   );
 }
 
+/** A quiet text button for secondary actions inside settings cards. */
+export const quietButton =
+  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium text-muted transition-colors hover:bg-hover hover:text-ink";
+
 export const inputClass =
-  "min-w-0 flex-1 rounded-lg border border-hairline bg-canvas px-3 py-1.5 text-[13px] outline-none placeholder:text-faint focus:border-focus-form";
+  "h-9 min-w-0 flex-1 rounded-[10px] border border-line bg-canvas px-3 text-[13.5px] outline-none placeholder:text-faint focus:border-focus focus:ring-4 focus:ring-focus/15";
 
 export function RoleBadge({ role }: { role: string }) {
-  const tone =
-    role === "owner" ? "bg-coral-soft/40 text-ink" : role === "admin" ? "bg-wash text-link" : "bg-stone text-muted";
-  return <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium capitalize ${tone}`}>{role}</span>;
+  const tone = role === "owner" ? "bg-near text-white" : role === "admin" ? "bg-wash text-link" : "bg-stone text-muted";
+  return <span className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-medium capitalize ${tone}`}>{role}</span>;
 }
 
 export function Value({ children, mono = false }: { children: ReactNode; mono?: boolean }) {

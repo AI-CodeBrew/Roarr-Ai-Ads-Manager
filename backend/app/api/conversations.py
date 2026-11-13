@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent import catalog
-from app.api.deps import DB, CurrentUser, CurrentWorkspace
+from app.api.deps import DB, ChatRead, ChatWrite, CurrentUser
 from app.db.models import Approval, Conversation, File, Message, Run
 from app.runtime import get_runtime
 from app.services import assets as asset_svc
@@ -67,7 +67,7 @@ async def _get_conversation(db: DB, ws_id: uuid.UUID, conversation_id: uuid.UUID
 
 
 @router.get("")
-async def list_conversations(ws: CurrentWorkspace, db: DB) -> list[dict[str, Any]]:
+async def list_conversations(ws: ChatRead, db: DB) -> list[dict[str, Any]]:
     rows = await db.scalars(
         select(Conversation)
         .where(Conversation.workspace_id == ws.id)
@@ -84,7 +84,7 @@ async def list_conversations(ws: CurrentWorkspace, db: DB) -> list[dict[str, Any
 
 @router.post("", status_code=status.HTTP_201_CREATED)
 async def create_conversation(
-    body: CreateConversationIn, ws: CurrentWorkspace, user: CurrentUser, db: DB
+    body: CreateConversationIn, ws: ChatWrite, user: CurrentUser, db: DB
 ) -> dict[str, Any]:
     conv = Conversation(workspace_id=ws.id, created_by=user.id, title=body.title or "New chat")
     db.add(conv)
@@ -94,7 +94,7 @@ async def create_conversation(
 
 
 @router.get("/{conversation_id}")
-async def get_conversation(conversation_id: uuid.UUID, ws: CurrentWorkspace, db: DB) -> dict[str, Any]:
+async def get_conversation(conversation_id: uuid.UUID, ws: ChatRead, db: DB) -> dict[str, Any]:
     conv = await _get_conversation(db, ws.id, conversation_id)
     messages = await db.scalars(
         select(Message).where(Message.conversation_id == conv.id).order_by(Message.created_at, Message.id)
@@ -115,7 +115,7 @@ async def get_conversation(conversation_id: uuid.UUID, ws: CurrentWorkspace, db:
 
 @router.patch("/{conversation_id}")
 async def update_conversation(
-    conversation_id: uuid.UUID, body: UpdateConversationIn, ws: CurrentWorkspace, db: DB
+    conversation_id: uuid.UUID, body: UpdateConversationIn, ws: ChatWrite, db: DB
 ) -> dict[str, Any]:
     conv = await _get_conversation(db, ws.id, conversation_id)
     conv.title = body.title.strip()
@@ -125,7 +125,7 @@ async def update_conversation(
 
 
 @router.delete("/{conversation_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_conversation(conversation_id: uuid.UUID, ws: CurrentWorkspace, db: DB) -> None:
+async def delete_conversation(conversation_id: uuid.UUID, ws: ChatWrite, db: DB) -> None:
     conv = await _get_conversation(db, ws.id, conversation_id)
     rt = get_runtime()
     if active := await run_svc.active_run(db, conv.id):
@@ -185,7 +185,7 @@ async def _reply_to_questions(
 
 @router.post("/{conversation_id}/messages", status_code=status.HTTP_202_ACCEPTED)
 async def send_message(
-    conversation_id: uuid.UUID, body: SendMessageIn, ws: CurrentWorkspace, user: CurrentUser, db: DB
+    conversation_id: uuid.UUID, body: SendMessageIn, ws: ChatWrite, user: CurrentUser, db: DB
 ) -> dict[str, Any]:
     conv = await _get_conversation(db, ws.id, conversation_id)
     if await run_svc.active_run(db, conv.id):

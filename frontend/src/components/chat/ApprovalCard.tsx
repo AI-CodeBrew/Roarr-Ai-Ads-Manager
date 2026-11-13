@@ -11,7 +11,16 @@ const PLATFORM = {
 
 /** A paused change waiting for the merchant. Nothing runs until they decide. Docked above the
  *  composer like the question card: what changes in plain words, then Approve or Reject. */
-export default function ApprovalCard({ approval, onResumed }: { approval: Approval; onResumed: (run: Run | null) => void }) {
+export default function ApprovalCard({
+  approval,
+  onResumed,
+  canDecide = true,
+}: {
+  approval: Approval;
+  onResumed: (run: Run | null) => void;
+  /** false for members whose access doesn't include approving changes: they see the card, not the buttons. */
+  canDecide?: boolean;
+}) {
   const [busy, setBusy] = useState<"approve" | "reject" | null>(null);
   const [error, setError] = useState("");
   const [rejecting, setRejecting] = useState(false);
@@ -40,19 +49,19 @@ export default function ApprovalCard({ approval, onResumed }: { approval: Approv
   }
 
   return (
-    <div className="panel-in mb-2 w-full overflow-hidden rounded-2xl border border-hairline bg-canvas shadow-[0_8px_28px_-14px_rgba(23,23,28,0.35)]">
-      <div className="flex items-center gap-2 px-4 pt-3 text-[12px] text-muted">
+    <div className="panel-in mb-2 w-full overflow-hidden rounded-2xl border border-warn/35 bg-canvas shadow-pop">
+      <div className="flex items-center gap-2 px-4 pt-3 text-[12px] font-medium text-muted">
         <head.icon className="size-3.5" />
         <span>{head.label}</span>
-        <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-warn-soft px-2 py-0.5 text-[11.5px] text-ink">
-          <span className="size-1.5 rounded-full bg-coral" />
+        <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-warn-soft px-2 py-0.5 text-[11.5px] font-medium text-warn">
+          <span className="size-1.5 rounded-full bg-warn" />
           Needs your OK
         </span>
       </div>
 
       <div className="max-h-[46vh] overflow-y-auto">
         {many ? (
-          <p className="px-4 pt-2 text-[15px] leading-snug font-medium text-ink">Roarr AI wants to make {items.length} changes</p>
+          <p className="px-4 pt-2 text-[15px] leading-snug font-medium text-ink">FynkTech wants to make {items.length} changes</p>
         ) : null}
         {items.map((d, i) => (
           <Action key={i} d={d} index={many ? i + 1 : null} />
@@ -61,10 +70,14 @@ export default function ApprovalCard({ approval, onResumed }: { approval: Approv
 
       {error ? <p className="px-4 pb-1.5 text-[12.5px] text-danger">{error}</p> : null}
 
-      {rejecting ? (
+      {!canDecide ? (
+        <p className="border-t border-line bg-paper px-4 py-3 text-[12.5px] text-muted">
+          Waiting for someone with access to approve changes. Your access doesn't include it.
+        </p>
+      ) : rejecting ? (
         <div className="border-t border-hairline px-4 py-3">
           <label className="block text-[12.5px] text-muted" htmlFor={`reject-${approval.id}`}>
-            Tell Roarr AI why, so it can suggest something better (optional)
+            Tell FynkTech why, so it can suggest something better (optional)
           </label>
           <textarea
             id={`reject-${approval.id}`}
@@ -73,7 +86,7 @@ export default function ApprovalCard({ approval, onResumed }: { approval: Approv
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="e.g. Wait until Eid, or keep the budget under Rs 4,000"
-            className="mt-1.5 block w-full resize-none rounded-lg border border-hairline bg-surface px-3 py-2 text-[13.5px] outline-none placeholder:text-faint focus:border-focus-form"
+            className="mt-1.5 block w-full resize-none rounded-lg border border-hairline bg-surface px-3 py-2 text-[13.5px] outline-none placeholder:text-faint focus:border-focus focus:ring-4 focus:ring-focus/15"
           />
           <div className="mt-2 flex items-center justify-end gap-2">
             <button
@@ -94,13 +107,13 @@ export default function ApprovalCard({ approval, onResumed }: { approval: Approv
           </div>
         </div>
       ) : (
-        <div className="flex items-center gap-2 border-t border-hairline px-4 py-2.5">
+        <div className="flex items-center gap-2 border-t border-line bg-paper px-4 py-2.5">
           <p className="min-w-0 flex-1 text-[12.5px] text-faint">Nothing changes until you approve.</p>
           {canReject ? (
             <button
               onClick={() => setRejecting(true)}
               disabled={!!busy}
-              className="h-8 shrink-0 rounded-lg border border-hairline px-3 text-[13px] text-ink hover:bg-stone disabled:opacity-50"
+              className="h-9 shrink-0 rounded-[10px] border border-line bg-canvas px-3.5 text-[13px] font-medium text-ink hover:bg-hover disabled:opacity-50"
             >
               Reject
             </button>
@@ -108,7 +121,7 @@ export default function ApprovalCard({ approval, onResumed }: { approval: Approv
           <button
             onClick={() => decide("approve")}
             disabled={!!busy}
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-near px-3.5 text-[13px] font-medium text-white hover:bg-ink disabled:opacity-50"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] bg-near px-4 text-[13px] font-medium text-white hover:bg-near-hover disabled:opacity-50"
           >
             {busy === "approve" ? <Loader2 className="size-3.5 animate-spin" /> : null}
             {many ? `Approve all ${items.length}` : "Approve"}
@@ -129,7 +142,7 @@ function Action({ d, index }: { d: Described; index: number | null }) {
       </p>
       {d.reason ? <p className="mt-1 text-[13.5px] leading-snug text-muted">{d.reason}</p> : null}
       {d.changes.length ? (
-        <ul className="mt-2.5 divide-y divide-hairline/70 rounded-xl border border-hairline bg-sidebar">
+        <ul className="mt-2.5 divide-y divide-hairline/70 rounded-xl border border-line bg-paper">
           {d.changes.map((c, i) => (
             <Change key={i} c={c} showItem={i === 0 || c.item !== d.changes[i - 1].item} />
           ))}
@@ -137,7 +150,7 @@ function Action({ d, index }: { d: Described; index: number | null }) {
       ) : null}
       {d.impact ? (
         <p className="mt-2 flex items-start gap-1.5 rounded-lg bg-warn-soft px-2.5 py-1.5 text-[12.5px] leading-snug text-ink">
-          <TriangleAlert className="mt-px size-3.5 shrink-0 text-coral" />
+          <TriangleAlert className="mt-px size-3.5 shrink-0 text-warn" />
           {d.impact}
         </p>
       ) : null}

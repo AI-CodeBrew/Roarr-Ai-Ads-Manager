@@ -22,6 +22,7 @@ import {
   Palette,
   Store,
   Terminal,
+  Workflow,
   Wrench,
   X,
 } from "lucide-react";
@@ -144,9 +145,9 @@ export function toolTitle(name: string, status: ToolStatus) {
 function StatusIcon({ status }: { status: ToolStatus }) {
   switch (status) {
     case "running":
-      return <Loader2 className="spin size-3.5 text-faint" />;
+      return <Loader2 className="spin size-3.5 text-agent" />;
     case "done":
-      return <Check className="size-3.5 text-accent" />;
+      return <Check className="size-3.5 text-success" strokeWidth={2.5} />;
     case "error":
       return <X className="size-3.5 text-danger" />;
     case "awaiting_approval":
@@ -161,8 +162,8 @@ function StatusIcon({ status }: { status: ToolStatus }) {
 function Pre({ label, children }: { label: string; children: string }) {
   return (
     <div className="mt-1.5">
-      <p className="mb-1 text-xs text-faint">{label}</p>
-      <pre className="max-h-64 overflow-auto rounded border border-hairline bg-stone px-3 py-2 font-mono text-[12.5px] leading-relaxed whitespace-pre-wrap text-ink/80">
+      <p className="mb-1 text-[11px] font-medium tracking-[0.06em] text-faint uppercase">{label}</p>
+      <pre className="max-h-64 overflow-auto rounded-lg border border-line bg-paper px-3 py-2 font-mono text-[12px] leading-relaxed whitespace-pre-wrap text-ink/80">
         {children}
       </pre>
     </div>
@@ -259,20 +260,24 @@ function Step({
   const [open, setOpen] = useState(defaultOpen);
   const expandable = !!children;
   return (
-    <li className="relative pb-2.5 last:pb-0">
-      <span className="absolute top-[3px] -left-[25px] grid size-[18px] place-items-center rounded-full bg-canvas text-faint">
-        <Icon className="size-3.5" />
+    <li className="relative pb-3 last:pb-0">
+      <span
+        className={`absolute top-0 -left-[28px] grid size-6 place-items-center rounded-full border bg-canvas ${
+          status === "running" ? "border-agent/50 text-agent" : status === "error" ? "border-danger/40 text-danger" : "border-line text-muted"
+        }`}
+      >
+        <Icon className="size-3" />
       </span>
       <button
         type="button"
         disabled={!expandable}
         onClick={() => setOpen((o) => !o)}
         aria-expanded={expandable ? open : undefined}
-        className="group flex w-full min-w-0 items-center gap-1.5 text-left text-sm text-muted enabled:hover:text-ink"
+        className="group flex min-h-6 w-full min-w-0 items-center gap-1.5 text-left text-[13.5px] text-muted enabled:hover:text-ink"
       >
-        <span className={`shrink-0 whitespace-nowrap ${status === "running" ? "text-ink" : ""}`}>{title}</span>
+        <span className={`shrink-0 whitespace-nowrap ${status === "running" ? "font-medium text-ink" : "text-ink/85"}`}>{title}</span>
         {detail ? (
-          <span className={`min-w-0 truncate text-faint ${plainDetail ? "" : "font-mono text-[12.5px]"}`}>{detail}</span>
+          <span className={`min-w-0 truncate text-faint ${plainDetail ? "" : "font-mono text-[12px]"}`}>{detail}</span>
         ) : null}
         {status ? (
           <span className="shrink-0">
@@ -283,7 +288,7 @@ function Step({
           <ChevronRight className={`size-3.5 shrink-0 opacity-0 transition group-hover:opacity-100 ${open ? "rotate-90 opacity-100" : ""}`} />
         ) : null}
       </button>
-      {open && children ? <div className="mt-1">{children}</div> : null}
+      {open && children ? <div className="mt-1.5">{children}</div> : null}
     </li>
   );
 }
@@ -372,8 +377,8 @@ function ReasoningStep({ text: raw, live }: { text: string; live: boolean }) {
 
 function NoteStep({ text }: { text: string }) {
   return (
-    <li className="relative pb-2.5 last:pb-0">
-      <span className="absolute top-[9px] -left-[19px] size-[6px] rounded-full bg-faint" />
+    <li className="relative pb-3 last:pb-0">
+      <span className="absolute top-[8px] -left-[20px] size-2 rounded-full border-2 border-canvas bg-agent/60" />
       <div className="text-ink/80">
         <Markdown text={text} size="sm" />
       </div>
@@ -399,7 +404,7 @@ function HelperStep({ part, streaming }: { part: SubagentPart; streaming: boolea
       defaultOpen={running}
       plainDetail
     >
-      <div className="rounded-lg bg-wash px-3 py-2.5">
+      <div className="rounded-lg border border-agent/15 bg-wash/60 px-3 py-3">
         {part.parts.length ? <Timeline parts={part.parts} streaming={streaming && running} /> : null}
         {!hasText && part.output ? <Markdown text={part.output} size="sm" /> : null}
         {running && !part.parts.length ? <p className="text-sm text-faint">Starting…</p> : null}
@@ -412,7 +417,7 @@ function HelperStep({ part, streaming }: { part: SubagentPart; streaming: boolea
 function Timeline({ parts, streaming }: { parts: Part[]; streaming: boolean }) {
   const last = parts.length - 1;
   return (
-    <ol className="ml-[9px] border-l border-hairline pl-4">
+    <ol className="ml-3 border-l border-line pl-4">
       {parts.map((p, i) => {
         switch (p.type) {
           case "reasoning":
@@ -459,7 +464,7 @@ function QuestionStep({ part }: { part: QuestionPart }) {
       }
       plainDetail
     >
-      <div className="space-y-3 rounded-[10px] border border-hairline bg-canvas px-3.5 py-3">
+      <div className="space-y-3 rounded-[10px] border border-line bg-canvas px-3.5 py-3">
         {part.questions.map((q, i) => (
           <div key={i}>
             <p className="mb-0.5 text-[13px] leading-snug text-ink">{q.question}</p>
@@ -550,32 +555,44 @@ function currentActivity(parts: Part[]): string {
 
 /** Everything the agent did for one reply: a single line that opens into the timeline. */
 function AgentProcess({ parts, live, active }: { parts: Part[]; live: boolean; active: boolean }) {
-  // Open for the whole run (so it doesn't flicker when the agent goes back to work mid-answer),
-  // collapsed once the reply is finished. A click overrides either way.
-  const [manual, setManual] = useState<boolean | null>(null);
-  const open = manual ?? live;
+  // One line by default, while working (the current step) and after (a summary), so the chat shows
+  // the result and not the machinery. A click opens the full timeline.
+  const [open, setOpen] = useState(false);
   const streaming = active;
   const failed = parts.filter(
     (p) => (p.type === "tool" && effectiveStatus(p) === "error") || (p.type === "subagent" && p.status === "error"),
   ).length;
+  const steps = parts.filter((p) => p.type !== "text").length;
   return (
-    <div className="py-0.5">
+    <div className={`overflow-hidden rounded-xl border bg-canvas transition-colors ${streaming ? "border-agent/40" : "border-line"}`}>
       <button
-        onClick={() => setManual(!open)}
+        onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        aria-label="Agent process"
-        className="group flex max-w-full items-center gap-1.5 text-left text-sm text-muted hover:text-ink"
+        aria-label="Agent activity"
+        className={`group flex h-10 w-full items-center gap-2.5 px-3 text-left text-[13.5px] transition-colors hover:bg-paper ${open ? "bg-paper" : ""}`}
       >
+        <span className={`grid size-6 shrink-0 place-items-center rounded-md ${streaming ? "bg-wash text-agent" : "bg-stone text-muted"}`}>
+          {streaming ? <Loader2 className="spin size-3.5" /> : <Workflow className="size-3.5" />}
+        </span>
         {streaming ? (
-          <span className="shimmer truncate">{currentActivity(parts)}…</span>
+          <span className="shimmer min-w-0 truncate font-medium">{currentActivity(parts)}…</span>
         ) : (
-          <span className="truncate">{summarize(parts)}</span>
+          <span className="min-w-0 truncate font-medium text-ink/85">{summarize(parts)}</span>
         )}
-        {!streaming && failed ? <span className="shrink-0 text-danger">· {failed} failed</span> : null}
-        <ChevronRight className={`size-3.5 shrink-0 transition-transform ${open ? "rotate-90" : ""}`} />
+        <span className="ml-auto flex shrink-0 items-center gap-2 pl-2 text-[12px] text-faint">
+          {!streaming && failed ? (
+            <span className="rounded-md bg-danger-soft px-1.5 py-0.5 font-medium text-danger">{failed} failed</span>
+          ) : null}
+          {steps ? (
+            <span className="hidden tabular-nums sm:inline">
+              {steps} {steps === 1 ? "step" : "steps"}
+            </span>
+          ) : null}
+          <ChevronRight className={`size-4 transition-transform ${open ? "rotate-90" : ""}`} />
+        </span>
       </button>
       {open ? (
-        <div className="mt-2.5">
+        <div className="border-t border-line px-3 pt-3.5 pb-3">
           <Timeline parts={parts} streaming={live} />
         </div>
       ) : null}
@@ -604,10 +621,10 @@ export function Parts({ parts, streaming = false }: { parts: Part[]; streaming?:
   const assets = latestRefs(assetRefs(parts));
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       {process.length ? <AgentProcess parts={process} live={streaming} active={streaming && !answering} /> : null}
       {answer.map((p, i) => (
-        <div key={`a${i}`} className="py-0.5">
+        <div key={`a${i}`}>
           <Markdown text={(p as { text: string }).text} streaming={streaming && i === answer.length - 1} inlineImages={false} />
         </div>
       ))}
@@ -627,7 +644,7 @@ export function Parts({ parts, streaming = false }: { parts: Part[]; streaming?:
               <p
                 key={p.approval_id}
                 className={`flex items-center gap-1.5 py-1 text-sm ${
-                  p.status === "approved" ? "text-accent" : p.status === "rejected" ? "text-muted" : "text-warn"
+                  p.status === "approved" ? "text-success" : p.status === "rejected" ? "text-muted" : "text-warn"
                 }`}
               >
                 {p.status === "approved" ? <Check className="size-4" /> : p.status === "rejected" ? <Ban className="size-4" /> : <Clock className="size-4" />}
@@ -640,7 +657,7 @@ export function Parts({ parts, streaming = false }: { parts: Part[]; streaming?:
             );
           case "error":
             return (
-              <p key={`e${i}`} className="flex items-start gap-2 rounded border border-danger/30 px-3 py-2 text-sm text-danger">
+              <p key={`e${i}`} className="flex items-start gap-2 rounded-[10px] border border-danger/25 bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
                 <CircleAlert className="mt-0.5 size-4 shrink-0" /> {p.message}
               </p>
             );
@@ -672,7 +689,7 @@ function AskedQuestions({ part }: { part: QuestionPart }) {
     );
   }
   return (
-    <div className="my-1 rounded-lg border border-hairline bg-canvas px-3.5 py-2.5">
+    <div className="my-1 rounded-xl border border-line bg-paper px-3.5 py-2.5">
       <dl className="space-y-1.5 text-sm">
         {part.questions.map((q, i) => {
           const a = part.answers?.[i];

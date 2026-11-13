@@ -1,7 +1,7 @@
 import { Check, Pencil, Plus, X } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { NewWorkspaceDialog } from "../../components/AccountMenu";
-import { inputClass, RoleBadge, SaveButton, SettingsPage, SettingsRow, SettingsSection, Value, type SaveState } from "../../components/settings/Settings";
+import { quietButton, inputClass, RoleBadge, SaveButton, SettingsPage, SettingsRow, SettingsSection, Value, type SaveState } from "../../components/settings/Settings";
 import { api, ApiError, type OrganizationDetail } from "../../lib/api";
 import { switchWorkspace, useActiveWorkspace, useAuth } from "../../lib/auth";
 import { formatDate } from "../../lib/format";
@@ -36,7 +36,7 @@ function WorkspaceRow({
   }
 
   return (
-    <div className={`flex items-center gap-3 rounded-xl border px-5 py-3.5 ${current ? "border-ink/25 bg-canvas" : "border-hairline bg-canvas"}`}>
+    <div className={`flex items-center gap-3 rounded-xl border bg-canvas px-5 py-3.5 shadow-card ${current ? "border-agent/50" : "border-line"}`}>
       {editing ? (
         <form onSubmit={save} className="flex min-w-0 flex-1 items-center gap-2">
           <input autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={200} aria-label="Workspace name" className={inputClass} />
@@ -49,11 +49,11 @@ function WorkspaceRow({
         </form>
       ) : (
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">
+          <p className="truncate text-sm font-semibold tracking-[-0.01em]">
             {ws.name}
-            {current ? <span className="ml-2 text-[11px] font-normal text-faint">current</span> : null}
+            {current ? <span className="ml-2 rounded-full bg-wash px-2 py-0.5 text-[11px] font-medium text-link">Current</span> : null}
           </p>
-          <p className="text-xs text-faint">
+          <p className="mt-0.5 text-[13px] text-muted">
             {ws.member_count ?? 1} {ws.member_count === 1 ? "member" : "members"} · created {formatDate(ws.created_at)}
           </p>
           {error ? <p className="text-xs text-danger">{error}</p> : null}
@@ -65,7 +65,7 @@ function WorkspaceRow({
         </button>
       ) : null}
       {!editing && !current && ws.role ? (
-        <button type="button" onClick={() => switchWorkspace(ws.id)} className="rounded-lg px-2.5 py-1 text-[13px] text-muted hover:bg-hover hover:text-ink">
+        <button type="button" onClick={() => switchWorkspace(ws.id)} className={`${quietButton} border border-line`}>
           Switch
         </button>
       ) : null}
@@ -108,7 +108,7 @@ export default function OrganizationSettings() {
   }
 
   return (
-    <SettingsPage title="Organization" description="Your company on Roarr AI. Each workspace is a separate store or brand.">
+    <SettingsPage title="Organization" description="Your company on FynkTech. Each workspace is a separate store or brand.">
       <SettingsSection heading="Organization">
         <SettingsRow
           title="Name"
@@ -133,7 +133,7 @@ export default function OrganizationSettings() {
         heading="Workspaces"
         action={
           manager ? (
-            <button type="button" onClick={() => setCreating(true)} className="flex items-center gap-1 rounded-lg px-2.5 py-1 text-[13px] text-muted hover:bg-hover hover:text-ink">
+            <button type="button" onClick={() => setCreating(true)} className="inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-medium text-link transition-colors hover:bg-wash">
               <Plus className="size-3.5" /> Add workspace
             </button>
           ) : null

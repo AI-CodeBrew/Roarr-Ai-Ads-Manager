@@ -5,7 +5,7 @@ from urllib.parse import unquote
 
 from fastapi import APIRouter, HTTPException, Request, Response, status
 
-from app.api.deps import DB, CurrentUser, CurrentWorkspace, require_workspace_member
+from app.api.deps import DB, ChatWrite, CurrentUser, require_workspace_member
 from app.db.models import File
 from app.services import uploads
 from app.services.files import read_file
@@ -60,7 +60,7 @@ async def get_file(file_id: uuid.UUID, request: Request, user: CurrentUser, db: 
 
 @router.post("/workspaces/{workspace_id}/uploads", status_code=status.HTTP_201_CREATED)
 async def upload(
-    request: Request, ws: CurrentWorkspace, user: CurrentUser, db: DB, filename: str = ""
+    request: Request, ws: ChatWrite, user: CurrentUser, db: DB, filename: str = ""
 ) -> dict[str, Any]:
     """Attach a file to a message: the raw bytes as the body, its type as Content-Type, its name in
     `?filename=`. Returns the attachment (file id, kind, size, length, poster) to send with the message."""

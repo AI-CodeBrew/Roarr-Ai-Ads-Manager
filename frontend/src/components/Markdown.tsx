@@ -1,6 +1,7 @@
 import { ImageIcon } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { remarkHighlight } from "../lib/highlight";
 
 export default function Markdown({
   text,
@@ -19,7 +20,7 @@ export default function Markdown({
   return (
     <div className={`md ${sizing} ${streaming ? "[&>*:last-child]:caret" : ""}`}>
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
+        remarkPlugins={[remarkGfm, remarkHighlight]}
         components={{
           a: (p) => <a {...p} target="_blank" rel="noreferrer" />,
           img: ({ src, alt }) => {

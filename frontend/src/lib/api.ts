@@ -38,8 +38,13 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
 export interface Me {
   user: { id: string; name: string; email: string };
   organizations: { id: string; name: string; role: string }[];
-  workspaces: { id: string; name: string; organization_id: string; role: string }[];
+  workspaces: { id: string; name: string; organization_id: string; role: string; permissions?: Permissions }[];
 }
+
+/** What a member may do, area by area (backend: services/permissions.py). */
+export type AccessLevel = "none" | "read" | "write";
+export type AccessArea = "chat" | "approvals" | "integrations" | "knowledge" | "usage";
+export type Permissions = Record<AccessArea, AccessLevel>;
 
 export interface ConnectorField {
   name: string;
@@ -91,7 +96,17 @@ export interface Member {
   id: string;
   name: string;
   email: string;
-  role: string;
+  role: "owner" | "admin" | "member" | "viewer";
+  /** Their access differs from the role's preset. */
+  custom: boolean;
+  permissions: Permissions;
+  active: boolean;
+  /** The account was created by this organization's admins (so they can reset or delete it). */
+  managed: boolean;
+  /** You may change this member's access or remove them. */
+  can_manage: boolean;
+  /** You may also rename, deactivate or reset the password of their account. */
+  can_manage_account: boolean;
   joined_at: string;
 }
 

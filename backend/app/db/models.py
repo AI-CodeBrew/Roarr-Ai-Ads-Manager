@@ -15,7 +15,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint, func
+from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -40,6 +40,12 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(120))
     email: Mapped[str] = mapped_column(String(320), unique=True)  # stored lower-cased
     password_hash: Mapped[str] = mapped_column(String(255))
+    # False = deactivated by an admin: can't sign in, sessions are ended.
+    is_active: Mapped[bool] = mapped_column(Boolean, server_default="true", default=True)
+    # Set when an organization's admin created this account for a teammate. That organization's
+    # admins may reset its password, deactivate it and delete it; accounts people signed up for
+    # themselves (NULL) are never managed by anyone else.
+    managed_by: Mapped[uuid.UUID | None] = _fk("organizations.id", nullable=True, ondelete="SET NULL")
     created_at: Mapped[datetime] = _created()
 
 
@@ -79,7 +85,9 @@ class WorkspaceMember(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True, index=True
     )
-    role: Mapped[str] = mapped_column(String(20), default="member")  # owner | admin | member
+    role: Mapped[str] = mapped_column(String(20), default="member")  # owner | admin | member | viewer
+    # Per-area access that differs from the role's preset (services/permissions.py); NULL = the preset.
+    permissions: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
     created_at: Mapped[datetime] = _created()
 
 

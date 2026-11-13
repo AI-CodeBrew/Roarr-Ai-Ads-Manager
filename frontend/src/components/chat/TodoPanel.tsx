@@ -8,7 +8,7 @@ export function TodoList({ todos }: { todos: Todo[] }) {
       {todos.map((t, i) => (
         <li key={i} className="flex items-start gap-2 text-sm">
           {t.status === "completed" ? (
-            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-accent" />
+            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />
           ) : t.status === "in_progress" ? (
             <LoaderCircle className="spin mt-0.5 size-4 shrink-0 text-agent" />
           ) : (

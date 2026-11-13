@@ -39,7 +39,7 @@ export default function SignUpPage() {
   }
 
   return (
-    <AuthLayout title="Create your account" footer={<>Already have an account? <Link to="/login" className="text-link underline underline-offset-4">Log in</Link></>}>
+    <AuthLayout title="Create your account" subtitle="Set up your workspace in a minute." footer={<>Already have an account? <Link to="/login" className="font-medium text-link underline-offset-4 hover:underline">Log in</Link></>}>
       <form onSubmit={submit} className="space-y-4" noValidate>
         <Field label="Name" autoComplete="name" value={form.name} onChange={set("name")} error={errors.name} autoFocus />
         <Field label="Email" type="email" autoComplete="email" value={form.email} onChange={set("email")} error={errors.email} />
