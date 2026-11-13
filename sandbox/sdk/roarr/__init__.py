@@ -8,7 +8,8 @@
 
     acct = meta.ad_account()                       # "act_123…" of the connected account
     rows = meta.get_all(f"{acct}/insights", {"level": "campaign", "date_preset": "last_7d",
-                                             "fields": "campaign_name,spend,purchase_roas"})
+        "fields": "campaign_name,spend,impressions,reach,cpc,cpm,inline_link_click_ctr,"
+                  "actions,action_values,purchase_roas,video_thruplay_watched_actions"})
 
 Credentials never live here: calls go to Roarr's data proxy with a short-lived token that
 only allows reads. Changing data (Shopify mutations, Meta POST/DELETE) raises

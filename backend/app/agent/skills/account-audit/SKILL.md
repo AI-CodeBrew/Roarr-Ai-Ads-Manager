@@ -21,10 +21,12 @@ save pulls to `/workspace/*.csv` and reuse them.
 2. Campaigns, ad sets, ads with status, objective, `optimization_goal`, `bid_strategy`, budgets,
    `promoted_object`, `attribution_spec`, `learning_stage_info` (ad sets), `created_time`,
    `effective_status`, and for ads `creative{object_type}`.
-3. Insights at campaign, ad set and ad level (30 + prior 30 days): spend, impressions, reach,
-   frequency, `inline_link_clicks`, `inline_link_click_ctr`, cpm, actions, action_values.
-   Funnel actions: `landing_page_view`, `omni_add_to_cart`, `omni_initiated_checkout`,
-   `omni_purchase`. Video: `video_view` (3-second views) for hook rate = video_view / impressions.
+3. Insights at campaign, ad set and ad level (30 + prior 30 days) using the default campaign
+   results columns from `meta-ads-data`: Reach, Impression, 3sec (`video_view`), Thru Play
+   (`video_thruplay_watched_actions`), CTR (Link click) (`inline_link_click_ctr`), Add to cart,
+   Initiated checkout, Amount spent, ROAS, CPR, CPC, CPM — plus frequency and purchases for the
+   checks below. Funnel actions: `landing_page_view`, `omni_add_to_cart`,
+   `omni_initiated_checkout`, `omni_purchase`. Hook rate = 3sec / impressions.
 4. Daily account insights (90 days, `time_increment: 1`) for trend and seasonality.
 
 ## Checks
@@ -70,10 +72,14 @@ Score each area **Good / Needs work / Critical** and keep the evidence.
    - Scorecard table: area, score, one-line reason.
    - Findings, ranked by money at stake: what we saw (numbers, period), why it matters, what to do.
    - Quick wins (this week) vs structural changes (next month).
-   - Appendix: campaign table (spend, purchases, cost per purchase, ROAS, frequency).
+   - Appendix: account totals for the period, then a **campaign-wise** table (one row per
+     campaign) with: Campaign, Reach, Impression, 3sec, Thru Play, CTR (Link click), Add to cart,
+     Initiated checkout, Amount spent, ROAS, CPR, CPC, CPM. Sort by Amount spent. If the merchant
+     only asked for account-level, the account summary is enough — skip the campaign table.
 2. The `## Ad account` profile section (format in `/skills/onboarding/profile-template.md`).
 3. Never change anything during an audit. Proposed changes go through `meta_write` later, with
    approval.
 
-Plain words: say "cost per purchase", not "CPA"; "people who saw it too often", not just
-"frequency". Use the account currency.
+Plain words: in prose say "cost per purchase" for CPR and "people who saw it too often" for
+frequency; keep the appendix column headers as CPR / the customise set above. Use the account
+currency.
