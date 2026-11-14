@@ -1,0 +1,35 @@
+# Fly.io — Roarr AI API (FastAPI). Deploy from this directory:
+#   fly deploy
+#
+# App name is separate from the older Flask "roarr" app on this account.
+
+app = "roarr-ai"
+primary_region = "syd"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  APP_ENV = "prod"
+  COOKIE_SECURE = "true"
+  SANDBOX_MODE = "local"
+  PORT = "8000"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "60s"
+    method = "GET"
+    path = "/api/health"
+
+[[vm]]
+  memory = "1gb"
+  cpu_kind = "shared"
+  cpus = 1

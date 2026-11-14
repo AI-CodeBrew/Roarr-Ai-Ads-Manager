@@ -94,8 +94,20 @@ class Settings(BaseSettings):
 
     @property
     def checkpoint_db_url(self) -> str:
-        """LangGraph's Postgres checkpointer uses psycopg, not asyncpg."""
-        return self.database_url.replace("postgresql+asyncpg://", "postgresql://", 1)
+        """LangGraph's Postgres checkpointer uses psycopg, not asyncpg.
+
+        asyncpg accepts `?ssl=require`; psycopg needs `?sslmode=require`.
+        """
+        url = self.database_url.replace("postgresql+asyncpg://", "postgresql://", 1)
+        # Normalize SSL query params for psycopg (Supabase pooler URIs use ssl=require).
+        if "sslmode=" not in url:
+            if "ssl=require" in url:
+                url = url.replace("ssl=require", "sslmode=require")
+            elif "?" in url:
+                url = f"{url}&sslmode=require"
+            else:
+                url = f"{url}?sslmode=require"
+        return url
 
 
 @lru_cache
