@@ -102,27 +102,8 @@ async def meta_oauth_callback(
             status_code=200,
         )
 
-    # Single account and at most one business → connect immediately (no Page picker).
-    if len(accounts) == 1 and len(businesses) <= 1:
-        try:
-            await _save_meta(
-                db=db,
-                workspace_id=uuid.UUID(workspace_id),
-                user_id=uuid.UUID(user_id),
-                access_token=token,
-                ad_account_id=accounts[0]["id"],
-                business_id=(businesses[0]["id"] if businesses else accounts[0].get("business_id")),
-            )
-        except connectors_svc.ConnectorCheckError as e:
-            return HTMLResponse(oauth.popup_html({"ok": False, "error": e.message}), status_code=200)
-        except Exception as e:
-            logger.exception("meta oauth save failed")
-            return HTMLResponse(oauth.popup_html({"ok": False, "error": str(e)}), status_code=200)
-        return HTMLResponse(
-            oauth.popup_html({"ok": True, "connected": True, "account": accounts[0]}),
-            status_code=200,
-        )
-
+    # Always return to Roarr picker (portfolio → ad account / create). Never auto-connect,
+    # and never ask for Pages here — Pages are resolved from the chosen ad account.
     pending_id = oauth.store_pending(
         access_token=token,
         workspace_id=workspace_id,
@@ -148,47 +129,6 @@ class MetaOAuthCompleteIn(BaseModel):
     pending_id: str = Field(min_length=8)
     ad_account_id: str
     business_id: str | None = None
-
-
-class MetaCreateAdAccountIn(BaseModel):
-    pending_id: str = Field(min_length=8)
-    business_id: str = Field(min_length=1)
-    name: str = Field(min_length=1, max_length=100)
-    currency: str = Field(default="USD", min_length=3, max_length=3)
-    timezone_id: int = Field(default=1, ge=1, le=500)
-
-
-@router.post("/workspaces/{workspace_id}/connectors/meta/oauth/create-ad-account")
-async def meta_oauth_create_ad_account(
-    body: MetaCreateAdAccountIn, ws: IntegrationsWrite, user: CurrentUser
-) -> dict[str, Any]:
-    """Create a new ad account on the selected Business, then return it for connect."""
-    try:
-        pending = oauth.peek_pending(body.pending_id, workspace_id=str(ws.id), user_id=str(user.id))
-    except KeyError:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "OAuth session expired. Connect again.") from None
-
-    business_id = body.business_id.strip()
-    allowed_biz = {b["id"] for b in pending.businesses}
-    if allowed_biz and business_id not in allowed_biz:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "That Business portfolio was not part of this login.")
-
-    try:
-        account = await oauth.create_ad_account(
-            pending.access_token,
-            business_id=business_id,
-            name=body.name,
-            currency=body.currency,
-            timezone_id=body.timezone_id,
-        )
-    except RuntimeError as e:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(e)) from None
-
-    # Keep pending alive and allow complete with the new account.
-    if not any(a["id"] == account["id"] for a in pending.accounts):
-        pending.accounts.append(account)
-
-    return {"account": account, "accounts": pending.accounts}
 
 
 @router.post("/workspaces/{workspace_id}/connectors/meta/oauth/complete")
