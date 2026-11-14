@@ -65,15 +65,13 @@ def parse_state(state: str) -> tuple[str, str]:
     return workspace_id, user_id
 
 
-# pages_manage_ads is not a valid Facebook Login scope for this app/dialog
-# (Meta returns "Invalid Scopes: pages_manage_ads"). Request it later via
-# Login for Business / App Review once Meta exposes it for the use case.
 _ADS_SCOPES = (
     "ads_read",
     "ads_management",
     "business_management",
     "pages_show_list",
     "pages_read_engagement",
+    "pages_manage_ads",
     "public_profile",
 )
 

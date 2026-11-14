@@ -73,6 +73,11 @@ def main() -> int:
     if PAGE:
         probes.append((PAGE, {"fields": "id,name,fan_count"}))
         probes.append((f"{PAGE}/posts", {"fields": "id,message", "limit": "3"}))
+        # pages_manage_ads — Page-associated promote context + ads list
+        probes.append((f"{account}/promote_pages", {"fields": "id,name", "limit": "5"}))
+        probes.append(
+            (f"{account}/ads", {"fields": "id,name,status,creative{object_story_id}", "limit": "5"})
+        )
 
     print("Permission probes…")
     for path, params in probes:
