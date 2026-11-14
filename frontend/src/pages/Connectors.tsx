@@ -5,6 +5,8 @@ import { Button, Field, FormError } from "../components/ui";
 import { api, ApiError, type Connector, type ConnectorHealth } from "../lib/api";
 import { useAccess, useWorkspaceId } from "../lib/auth";
 
+type MetaAccount = { id: string; name: string };
+
 export default function ConnectorsPage() {
   const ws = useWorkspaceId();
   const [connectors, setConnectors] = useState<Connector[] | null>(null);
@@ -37,16 +39,21 @@ function ConnectorCard({ ws, connector, onChange, canEdit }: { ws: string; conne
   const connected = connector.status !== "disconnected";
   const broken = connector.status === "needs_reconnect";
   const health = connector.health ?? undefined;
-  const [editing, setEditing] = useState(!connected && canEdit);
+  const isMeta = connector.provider === "meta";
+  const [editing, setEditing] = useState(!connected && canEdit && !isMeta);
+  const [manual, setManual] = useState(false);
   const [values, setValues] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState("");
   const [busy, setBusy] = useState(false);
-  const ProviderIcon = connector.provider === "shopify" ? Store : connector.provider === "meta" ? Megaphone : Plug;
+  const [pendingId, setPendingId] = useState<string | null>(null);
+  const [accounts, setAccounts] = useState<MetaAccount[]>([]);
+  const ProviderIcon = connector.provider === "shopify" ? Store : isMeta ? Megaphone : Plug;
 
   function startEdit() {
     setValues(Object.fromEntries(connector.fields.map((f) => [f.name, f.secret ? "" : (connector.config[f.name] ?? "")])));
     setErrors({});
+    setManual(true);
     setEditing(true);
   }
 
@@ -61,6 +68,7 @@ function ConnectorCard({ ws, connector, onChange, canEdit }: { ws: string; conne
       const saved = await api<Connector>(`/workspaces/${ws}/connectors/${connector.provider}`, { method: "PUT", json: values });
       onChange(saved);
       setEditing(false);
+      setManual(false);
       setValues({});
     } catch (err) {
       const fields = (err instanceof ApiError && (err.detail as { fields?: Record<string, string> })?.fields) || null;
@@ -89,7 +97,96 @@ function ConnectorCard({ ws, connector, onChange, canEdit }: { ws: string; conne
       await api(`/workspaces/${ws}/connectors/${connector.provider}`, { method: "DELETE" });
       onChange({ ...connector, status: "disconnected", config: {}, health: null, secret_hints: {}, updated_at: null });
       setValues({});
-      setEditing(true);
+      setEditing(!isMeta);
+      setManual(false);
+      setPendingId(null);
+      setAccounts([]);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function connectMetaPopup() {
+    setFormError("");
+    setBusy(true);
+    const width = 640;
+    const height = 720;
+    const left = Math.max(0, window.screenX + (window.outerWidth - width) / 2);
+    const top = Math.max(0, window.screenY + (window.outerHeight - height) / 2);
+    const popup = window.open(
+      `/api/workspaces/${ws}/connectors/meta/oauth/start`,
+      "roarr_meta_oauth",
+      `popup=yes,width=${width},height=${height},left=${left},top=${top}`,
+    );
+    if (!popup) {
+      setBusy(false);
+      setFormError("Popup blocked. Allow popups for this site and try again.");
+      return;
+    }
+
+    const onMessage = async (event: MessageEvent) => {
+      const data = event.data as {
+        source?: string;
+        ok?: boolean;
+        error?: string;
+        connected?: boolean;
+        pending_id?: string;
+        accounts?: MetaAccount[];
+      };
+      if (event.origin !== window.location.origin || data?.source !== "roarr-meta-oauth") return;
+      window.removeEventListener("message", onMessage);
+      clearInterval(timer);
+      setBusy(false);
+      if (!data.ok) {
+        setFormError(data.error || "Meta connect failed.");
+        return;
+      }
+      if (data.connected) {
+        try {
+          const list = await api<Connector[]>(`/workspaces/${ws}/connectors`);
+          const meta = list.find((c) => c.provider === "meta");
+          if (meta) onChange(meta);
+          setEditing(false);
+          setManual(false);
+        } catch {
+          setFormError("Connected, but couldn't refresh. Reload the page.");
+        }
+        return;
+      }
+      if (data.pending_id && data.accounts?.length) {
+        setPendingId(data.pending_id);
+        setAccounts(data.accounts);
+        return;
+      }
+      setFormError("Unexpected response from Meta connect.");
+    };
+    window.addEventListener("message", onMessage);
+
+    const timer = window.setInterval(() => {
+      if (popup.closed) {
+        clearInterval(timer);
+        window.removeEventListener("message", onMessage);
+        setBusy(false);
+      }
+    }, 500);
+  }
+
+  async function finishMetaAccount(adAccountId: string) {
+    if (!pendingId) return;
+    setBusy(true);
+    setFormError("");
+    try {
+      const saved = await api<Connector>(`/workspaces/${ws}/connectors/meta/oauth/complete`, {
+        method: "POST",
+        json: { pending_id: pendingId, ad_account_id: adAccountId },
+      });
+      onChange(saved);
+      setPendingId(null);
+      setAccounts([]);
+      setEditing(false);
+      setManual(false);
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Couldn't save ad account.");
     } finally {
       setBusy(false);
     }
@@ -115,7 +212,27 @@ function ConnectorCard({ ws, connector, onChange, canEdit }: { ws: string; conne
         </span>
       </div>
 
-      {!connected && !canEdit ? null : connected && !editing ? (
+      {pendingId && accounts.length ? (
+        <div className="mt-5 space-y-3">
+          <p className="text-sm text-muted">Choose which ad account to use with Roarr.</p>
+          <ul className="divide-y divide-line overflow-hidden rounded-[10px] border border-line">
+            {accounts.map((a) => (
+              <li key={a.id}>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => finishMetaAccount(a.id)}
+                  className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left text-sm hover:bg-hover disabled:opacity-50"
+                >
+                  <span className="font-medium text-ink">{a.name}</span>
+                  <span className="font-mono text-[12px] text-faint">{a.id}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <FormError>{formError}</FormError>
+        </div>
+      ) : !connected && !canEdit ? null : connected && !editing ? (
         <>
           <dl className="mt-5 divide-y divide-line rounded-[10px] border border-line bg-paper text-sm">
             {connector.fields.map((f) => (
@@ -130,11 +247,37 @@ function ConnectorCard({ ws, connector, onChange, canEdit }: { ws: string; conne
           <HealthNotes health={health} broken={broken} />
           <FormError>{formError}</FormError>
           <div className={`mt-5 flex flex-wrap items-center gap-2 ${canEdit ? "" : "hidden"}`}>
-            <Button size="sm" variant={broken ? "primary" : "secondary"} onClick={startEdit} disabled={busy}>{broken ? "Paste a new token" : "Update credentials"}</Button>
-            <Button size="sm" variant="secondary" onClick={recheck} disabled={busy}>{busy ? "Checking…" : "Check connection"}</Button>
-            <Button size="sm" variant="danger" className="ml-auto" onClick={disconnect} disabled={busy}>Disconnect</Button>
+            {isMeta ? (
+              <Button size="sm" variant={broken ? "primary" : "secondary"} onClick={connectMetaPopup} disabled={busy}>
+                {busy ? "Connecting…" : broken ? "Reconnect with Meta" : "Reconnect with Meta"}
+              </Button>
+            ) : null}
+            <Button size="sm" variant="secondary" onClick={startEdit} disabled={busy}>
+              {isMeta ? "Paste token instead" : broken ? "Paste a new token" : "Update credentials"}
+            </Button>
+            <Button size="sm" variant="secondary" onClick={recheck} disabled={busy}>
+              {busy ? "Checking…" : "Check connection"}
+            </Button>
+            <Button size="sm" variant="danger" className="ml-auto" onClick={disconnect} disabled={busy}>
+              Disconnect
+            </Button>
           </div>
         </>
+      ) : isMeta && !manual ? (
+        <div className="mt-5 space-y-3">
+          <p className="text-sm leading-relaxed text-muted">
+            Connect with Facebook Login for Business. A popup asks you to authorize Roarr, then we attach your ad account.
+          </p>
+          <FormError>{formError}</FormError>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" onClick={connectMetaPopup} disabled={busy}>
+              {busy ? "Waiting for Meta…" : "Connect with Meta"}
+            </Button>
+            <Button size="sm" type="button" variant="ghost" onClick={startEdit} disabled={busy}>
+              Paste token instead
+            </Button>
+          </div>
+        </div>
       ) : (
         <form onSubmit={save} className="mt-5 space-y-3.5" noValidate>
           {connector.fields.map((f) => (
@@ -152,8 +295,19 @@ function ConnectorCard({ ws, connector, onChange, canEdit }: { ws: string; conne
           ))}
           <FormError>{formError}</FormError>
           <div className="flex flex-wrap gap-2 pt-1">
-            <Button size="sm" type="submit" disabled={busy}>{busy ? "Saving…" : connected ? "Save changes" : `Connect ${connector.name}`}</Button>
-            {connected ? <Button size="sm" type="button" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button> : null}
+            <Button size="sm" type="submit" disabled={busy}>
+              {busy ? "Saving…" : connected ? "Save changes" : `Connect ${connector.name}`}
+            </Button>
+            {isMeta ? (
+              <Button size="sm" type="button" variant="ghost" onClick={() => { setManual(false); setEditing(false); }} disabled={busy}>
+                Use Meta login
+              </Button>
+            ) : null}
+            {connected ? (
+              <Button size="sm" type="button" variant="ghost" onClick={() => setEditing(false)}>
+                Cancel
+              </Button>
+            ) : null}
           </div>
         </form>
       )}
