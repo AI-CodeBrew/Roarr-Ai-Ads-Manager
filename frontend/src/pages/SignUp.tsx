@@ -39,14 +39,25 @@ export default function SignUpPage() {
   }
 
   return (
-    <AuthLayout title="Create your account" subtitle="Set up your workspace in a minute." footer={<>Already have an account? <Link to="/login" className="font-medium text-link underline-offset-4 hover:underline">Log in</Link></>}>
+    <AuthLayout
+      title="Create your account"
+      subtitle="Set up your workspace in a minute — connect store and ads when you're ready."
+      footer={
+        <>
+          Already have an account?{" "}
+          <Link to="/login" className="font-medium text-link underline-offset-4 hover:underline">
+            Log in
+          </Link>
+        </>
+      }
+    >
       <form onSubmit={submit} className="space-y-4" noValidate>
-        <Field label="Name" autoComplete="name" value={form.name} onChange={set("name")} error={errors.name} autoFocus />
-        <Field label="Email" type="email" autoComplete="email" value={form.email} onChange={set("email")} error={errors.email} />
-        <Field label="Password" type="password" autoComplete="new-password" value={form.password} onChange={set("password")} error={errors.password} hint="At least 8 characters" />
-        <Field label="Confirm password" type="password" autoComplete="new-password" value={form.confirm_password} onChange={set("confirm_password")} error={errors.confirm_password} />
+        <Field label="Name" autoComplete="name" value={form.name} onChange={set("name")} error={errors.name} autoFocus placeholder="Your name" />
+        <Field label="Email" type="email" autoComplete="email" value={form.email} onChange={set("email")} error={errors.email} placeholder="you@brand.com" />
+        <Field label="Password" type="password" autoComplete="new-password" value={form.password} onChange={set("password")} error={errors.password} hint="At least 8 characters" placeholder="At least 8 characters" />
+        <Field label="Confirm password" type="password" autoComplete="new-password" value={form.confirm_password} onChange={set("confirm_password")} error={errors.confirm_password} placeholder="Repeat password" />
         <FormError>{formError}</FormError>
-        <Button type="submit" className="w-full" disabled={busy}>
+        <Button type="submit" className="mt-1 h-12 w-full text-[15px]" disabled={busy}>
           {busy ? "Creating account…" : "Create account"}
         </Button>
       </form>

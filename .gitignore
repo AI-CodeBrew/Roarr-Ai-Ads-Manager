@@ -2,7 +2,10 @@
 .env
 .env.*
 !.env.example
-!deploy/.env.production.example
+!backend/.env.example
+!backend/.env.production.example
+!frontend/.env.example
+!frontend/.env.production.example
 *.pem
 *.key
 id_rsa*

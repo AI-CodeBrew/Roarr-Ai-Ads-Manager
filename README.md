@@ -10,7 +10,8 @@ places marked below.
 Requires Docker Desktop.
 
 ```bash
-cp .env.example .env        # then add your API keys
+cp backend/.env.example backend/.env      # then add your API keys / DB URL
+cp frontend/.env.example frontend/.env
 docker compose up --build
 ```
 
@@ -18,7 +19,7 @@ Open http://localhost:5180 and create an account.
 
 ### Models
 
-Put any of `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY` in `.env`.
+Put any of `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY` in `backend/.env`.
 The model picker in the message box lists every provider. The ones with a key are selectable, and a
 missing or rejected key is shown there. Only the provider of a model in use is ever called: the
 chat's selected model (its helpers and context summaries use it too) and `DIRECTOR_MODEL` for the
@@ -37,27 +38,27 @@ tool turns, which DeepSeek requires).
 | Web app  | http://localhost:5180   |
 | API      | http://localhost:8010/api (docs at /docs) |
 | Postgres | localhost:5434 (roarr / roarr / roarr_ai) |
-| Redis    | localhost:6380          |
 
 Ports are offset from the old e-com-world stack, so both can run at the same time.
 
 ### Without Docker for the app code
 
 ```bash
-docker compose up -d postgres redis sandbox-gateway    # databases + the sandbox's gateway
+docker compose up -d postgres sandbox-gateway    # database + the sandbox's gateway
 
 cd backend && python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 alembic upgrade head
-uvicorn app.main:app --port 8010 --reload              # reads ../.env
+uvicorn app.main:app --port 8010 --reload              # reads backend/.env
+# or: python run.py
 
-cd frontend && npm install && npm run dev              # http://localhost:5180
+cd frontend && npm install && npm run dev              # reads frontend/.env; http://localhost:5180
 ```
 
 ### Tests
 
 ```bash
-cd backend && pytest        # needs the compose Postgres + Redis running
+cd backend && pytest        # needs Postgres running
 cd frontend && npm run build
 ```
 
@@ -122,7 +123,7 @@ POST /api/workspaces/{ws}/conversations/{id}/messages
 agent/runner.execute_run
   → graph.astream_events(...)            Deep Agent: thread_id = conversation id
   → agent/stream.StreamTranslator        LangGraph events → app events
-  → services/events.EventBus             Redis Stream  roarr:run:{id}:events
+  → services/events.EventBus             in-memory stream for this process
   → agent/transcript.Transcript          folds events into message parts → messages.parts
 
 GET /api/runs/{id}/events (SSE)
@@ -130,8 +131,8 @@ GET /api/runs/{id}/events (SSE)
   → frontend/src/lib/transcript.ts runs the same fold, so live and reloaded views match
 ```
 
-Because the event log lives in Redis, closing the tab or reloading mid-run loses nothing: the page
-replays the stream and carries on.
+While the API process is up, closing the tab or reloading mid-run loses nothing: the page
+replays the in-memory stream and carries on. Finished turns are also saved in Postgres.
 
 ### Events
 
@@ -290,7 +291,7 @@ backend/
     sandbox/        per-conversation sandbox (Docker driver, router)
     tools/          shopify_write / meta_write (approval required)
     db/             SQLAlchemy models, session
-    runtime.py      process-wide objects (agent, redis, run tasks)
+    runtime.py      process-wide objects (agent, event bus, run tasks)
   alembic/          migrations (LangGraph's own tables are excluded)
   tests/            auth, connectors, full chat turns, cancel, approvals
 sandbox/            sandbox image, roarr SDK, gateway config
@@ -303,11 +304,14 @@ frontend/
 ## Known Phase 1 limits
 
 - Agent runs execute inside the API process, so run **one** worker. A restart marks in-flight runs
-  as failed. Moving runs to a worker queue is a later phase; the Redis event log already decouples
-  readers from the run.
+  as failed. Moving runs to a worker queue is a later phase; the in-memory event bus already
+  decouples readers from the run.
 - One workspace per user in the UI (the API supports more).
 
-## Deploy
+## Deploy (Fly / Render)
 
-Production runs on one server (e.g. AWS EC2) with `docker-compose.prod.yml`: Caddy (HTTPS), the
-backend, Postgres, Redis and the sandbox gateway. Step by step: [DEPLOY.md](DEPLOY.md).
+- **Backend:** build `backend/Dockerfile`, one worker, set secrets from `backend/.env.production.example`.
+- **Frontend:** `cd frontend && npm ci && npm run build`, host `dist` as a static site (or proxy `/api` to the backend).
+- **Database:** managed Postgres (e.g. Supabase). Run migrations via the backend start command (`alembic upgrade head`).
+- **Sandbox:** on Fly/Render prefer `SANDBOX_MODE=local` or `off` (no Docker socket).
+- **Files:** set `S3_BUCKET` (local disk is ephemeral).

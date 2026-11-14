@@ -10,6 +10,7 @@ import MembersSettings from "./pages/settings/Members";
 import MemorySettings from "./pages/settings/Memory";
 import OrganizationSettings from "./pages/settings/Organization";
 import UsageSettings from "./pages/settings/Usage";
+import LandingPage from "./pages/Landing";
 import LoginPage from "./pages/Login";
 import SignUpPage from "./pages/SignUp";
 
@@ -41,6 +42,7 @@ function ChatRoute() {
 export default function App() {
   return (
     <Routes>
+      <Route path="/" element={<GuestOnly><LandingPage /></GuestOnly>} />
       <Route path="/signup" element={<GuestOnly><SignUpPage /></GuestOnly>} />
       <Route path="/login" element={<GuestOnly><LoginPage /></GuestOnly>} />
       <Route element={<RequireAuth><AppShell /></RequireAuth>}>
@@ -55,7 +57,7 @@ export default function App() {
         <Route path="/settings/members" element={<MembersSettings />} />
         <Route path="/connectors" element={<Navigate to="/settings/connectors" replace />} />
       </Route>
-      <Route path="*" element={<Navigate to="/chat" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

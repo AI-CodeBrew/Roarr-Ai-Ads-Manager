@@ -24,7 +24,7 @@ router = APIRouter(prefix="/sandbox/v1", tags=["sandbox"])
 
 async def sandbox_grant(authorization: Annotated[str | None, Header()] = None) -> SandboxGrant:
     token = (authorization or "").removeprefix("Bearer ").strip()
-    grant = await sandbox_tokens.resolve(get_runtime().redis, token) if token else None
+    grant = await sandbox_tokens.resolve(token) if token else None
     if grant is None:
         raise HTTPException(
             status.HTTP_401_UNAUTHORIZED,

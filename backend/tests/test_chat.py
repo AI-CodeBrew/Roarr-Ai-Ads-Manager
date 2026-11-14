@@ -191,13 +191,9 @@ async def test_approval_approve_and_reject(client):
         rt.agents.override = None
 
 
-async def test_stream_survives_redis_read_timeouts(client, monkeypatch):
-    """Regression: redis-py 8's 5s default socket timeout killed SSE streams during long pauses."""
-    from redis.exceptions import TimeoutError as RedisTimeoutError
-
+async def test_stream_survives_transient_read_errors(client, monkeypatch):
+    """SSE must keep the browser connected when a read fails mid-stream."""
     rt = get_runtime()
-    assert rt.redis.connection_pool.connection_kwargs["socket_timeout"] * 1000 > rt.bus.BLOCK_MS
-
     ws, conv = await _setup(client)
     run_id = (await _send(client, ws, conv, "hello"))["run"]["id"]
     real_read, failures = rt.bus.read, {"n": 0}
@@ -205,7 +201,7 @@ async def test_stream_survives_redis_read_timeouts(client, monkeypatch):
     async def flaky_read(*args, **kwargs):
         if failures["n"] < 2:
             failures["n"] += 1
-            raise RedisTimeoutError("Timeout reading from localhost:6380")
+            raise RuntimeError("transient event-bus read failure")
         return await real_read(*args, **kwargs)
 
     monkeypatch.setattr(rt.bus, "read", flaky_read)

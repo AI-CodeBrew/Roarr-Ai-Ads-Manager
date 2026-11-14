@@ -55,12 +55,11 @@ def test_meta_path_rules_and_redaction():
 
 
 async def test_sandbox_tokens(client):
-    redis = get_runtime().redis
     ws, run = uuid.uuid4(), uuid.uuid4()
-    token = await sandbox_tokens.mint(redis, workspace_id=ws, run_id=run)
-    assert (await sandbox_tokens.resolve(redis, token)).workspace_id == ws
-    await sandbox_tokens.revoke(redis, token)
-    assert await sandbox_tokens.resolve(redis, token) is None
+    token = await sandbox_tokens.mint(workspace_id=ws, run_id=run)
+    assert (await sandbox_tokens.resolve(token)).workspace_id == ws
+    await sandbox_tokens.revoke(token)
+    assert await sandbox_tokens.resolve(token) is None
 
 
 # ---- proxy ----------------------------------------------------------------------------
@@ -87,7 +86,7 @@ async def test_proxy_rules(client, monkeypatch):
     url = "/api/sandbox/v1/shopify/graphql"
     assert (await client.post(url, json={"query": "{ shop { name } }"})).status_code == 401
 
-    token = await sandbox_tokens.mint(get_runtime().redis, workspace_id=uuid.UUID(ws), run_id=uuid.uuid4())
+    token = await sandbox_tokens.mint(workspace_id=uuid.UUID(ws), run_id=uuid.uuid4())
     auth = {"Authorization": f"Bearer {token}"}
     ok = await client.post(url, json={"query": "{ shop { name } }"}, headers=auth)
     assert ok.status_code == 200 and ok.json()["data"]["data"]["shop"]["name"] == "Demo"
@@ -266,8 +265,7 @@ async def test_agent_reads_shopify_from_sandbox_code(client, live_proxy, monkeyp
         PY
     """).strip()
     SCRIPT["call"] = {"name": "execute", "args": {"command": code}}
-    redis = get_runtime().redis
-    tokens_before = {k async for k in redis.scan_iter("roarr:sbx-token:*")}
+    tokens_before = sandbox_tokens.active_count()
     events = await _run(client, ws, "what's my store called?")
     assert events[-1]["status"] == "completed", events[-3:]
     out = next(e for e in events if e["type"] == "tool.result")["output"]
@@ -279,7 +277,7 @@ async def test_agent_reads_shopify_from_sandbox_code(client, live_proxy, monkeyp
     assert "execute" in SCRIPT["bound"][0]
 
     # The run's token is revoked when the run ends.
-    assert {k async for k in redis.scan_iter("roarr:sbx-token:*")} == tokens_before
+    assert sandbox_tokens.active_count() == tokens_before
 
 
 async def test_shopify_write_needs_approval(client, live_proxy, monkeypatch):

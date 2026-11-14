@@ -1,18 +1,20 @@
 """Application settings, read from environment variables (and `.env` files in dev)."""
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+_BACKEND_ENV = Path(__file__).resolve().parents[1] / ".env"  # backend/.env
+
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=("../.env", ".env"), extra="ignore")
+    model_config = SettingsConfigDict(env_file=_BACKEND_ENV, extra="ignore")
 
     app_env: Literal["dev", "test", "prod"] = "dev"
 
     database_url: str = "postgresql+asyncpg://roarr:roarr@localhost:5434/roarr_ai"
-    redis_url: str = "redis://localhost:6380/0"
 
     session_cookie_name: str = "roarr_session"
     session_ttl_days: int = 30

@@ -3,9 +3,15 @@ import { useEffect, type ButtonHTMLAttributes, type InputHTMLAttributes, type Re
 import { createPortal } from "react-dom";
 import { BRAND, BRAND_MARK } from "../lib/brand";
 
-/** The FynkTech "F" mark. On navy it gets a thin light ring so the navy disc doesn't vanish. */
+/** The FynkTech mark (orange bars). Slight ring on navy so the cream tile stays crisp. */
 export function Mark({ className = "size-7", onNavy = false }: { className?: string; onNavy?: boolean }) {
-  return <img src={BRAND_MARK} alt="" className={`shrink-0 rounded-full ${onNavy ? "ring-1 ring-white/30" : ""} ${className}`} />;
+  return (
+    <img
+      src={BRAND_MARK}
+      alt=""
+      className={`shrink-0 rounded-[10px] object-cover ${onNavy ? "ring-1 ring-white/25" : "ring-1 ring-black/5"} ${className}`}
+    />
+  );
 }
 
 export function Logo({ className = "", onNavy = false, size = "md" }: { className?: string; onNavy?: boolean; size?: "md" | "lg" }) {
@@ -23,12 +29,16 @@ export function Logo({ className = "", onNavy = false, size = "md" }: { classNam
   );
 }
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "inverse" | "onBrand";
 const variants: Record<Variant, string> = {
   primary: "bg-near text-white shadow-card hover:bg-near-hover disabled:opacity-45",
   secondary: "border border-line bg-canvas text-ink shadow-card hover:bg-hover disabled:opacity-50",
   ghost: "bg-transparent text-muted hover:bg-hover hover:text-ink disabled:opacity-50",
   danger: "border border-danger/30 bg-canvas text-danger hover:bg-danger-soft disabled:opacity-50",
+  /** White fill for navy / brand surfaces — use instead of overriding primary colors. */
+  inverse: "bg-white text-near shadow-card hover:bg-white/90 disabled:opacity-45",
+  /** Outline on navy / brand surfaces. */
+  onBrand: "border border-white/25 bg-transparent text-white hover:bg-white/10 disabled:opacity-50",
 };
 const sizes = {
   md: "h-11 px-5 text-sm",

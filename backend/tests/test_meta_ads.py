@@ -186,7 +186,7 @@ async def test_sandbox_can_validate_creations_without_approval(client, monkeypat
         return {"success": True}
 
     monkeypatch.setattr(meta_client, "request", fake_request)
-    token = await sandbox_tokens.mint(get_runtime().redis, workspace_id=uuid.UUID(ws), run_id=uuid.uuid4())
+    token = await sandbox_tokens.mint(workspace_id=uuid.UUID(ws), run_id=uuid.uuid4())
     auth = {"Authorization": f"Bearer {token}"}
     url = "/api/sandbox/v1/meta"
 

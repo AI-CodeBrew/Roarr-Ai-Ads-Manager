@@ -10,7 +10,6 @@ from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from langgraph.store.postgres.aio import AsyncPostgresStore
 from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
-from redis.asyncio import Redis
 
 from app.agent.runner import fail_orphaned_runs
 from app.api import auth, connectors, conversations, files, members, models, runs, sandbox_proxy, usage, workspaces
@@ -27,15 +26,6 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
-    # redis-py 8 defaults socket_timeout to 5s; SSE readers block on XREAD for up to
-    # EventBus.BLOCK_MS, so the socket must wait longer than that.
-    redis = Redis.from_url(
-        settings.redis_url,
-        decode_responses=True,
-        socket_timeout=30,
-        socket_connect_timeout=5,
-        health_check_interval=30,
-    )
     pool = AsyncConnectionPool(
         settings.checkpoint_db_url,
         min_size=1,
@@ -52,8 +42,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     docker = DockerManager(settings) if settings.sandbox_mode == "docker" else None
     sandbox = ConversationSandbox(settings, docker) if settings.sandbox_mode != "off" else None
     rt = AppRuntime(
-        redis=redis,
-        bus=EventBus(redis),
+        bus=EventBus(),
         agents=AgentCache(checkpointer=checkpointer, store=store, sandbox=sandbox),
         checkpointer=checkpointer,
         store=store,
@@ -78,7 +67,6 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await rt.tasks.shutdown()
         set_runtime(None)
         await pool.close()
-        await redis.aclose()
         await engine.dispose()
 
 

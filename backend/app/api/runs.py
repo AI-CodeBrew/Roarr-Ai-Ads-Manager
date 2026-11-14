@@ -8,8 +8,6 @@ from typing import Any, Literal
 from fastapi import APIRouter, Header, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
-from redis.exceptions import ConnectionError as RedisConnectionError
-from redis.exceptions import TimeoutError as RedisTimeoutError
 
 from app.agent.runner import TERMINAL
 from app.api.deps import DB, CurrentUser, require_access
@@ -59,8 +57,8 @@ async def run_events(
                 return
             try:
                 batch = await bus.read(run_id, cursor)
-            except (RedisTimeoutError, RedisConnectionError) as exc:
-                # A slow or dropped Redis read must not kill the stream: keep the browser
+            except Exception as exc:
+                # A transient read failure must not kill the stream: keep the browser
                 # connected and try again from the same cursor.
                 log.warning("SSE read for run %s failed (%s); retrying", run_id, exc.__class__.__name__)
                 yield ": keep-alive\n\n"

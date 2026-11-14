@@ -9,7 +9,6 @@ from typing import Any
 
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.store.base import BaseStore
-from redis.asyncio import Redis
 
 from app.services.events import EventBus
 
@@ -69,7 +68,6 @@ class AgentCache:
 
 @dataclass
 class AppRuntime:
-    redis: Redis
     bus: EventBus
     agents: AgentCache
     checkpointer: BaseCheckpointSaver

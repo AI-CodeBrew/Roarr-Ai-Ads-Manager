@@ -80,7 +80,7 @@ async def execute_run(rt: AppRuntime, run_id: uuid.UUID) -> None:
         else:
             graph_input = Command(resume=run.input["resume"])
         await db.commit()
-        sandbox_token = await sandbox_tokens.mint(rt.redis, workspace_id=run.workspace_id, run_id=run.id)
+        sandbox_token = await sandbox_tokens.mint(workspace_id=run.workspace_id, run_id=run.id)
         ctx = RunContext(
             workspace_id=str(run.workspace_id),
             conversation_id=str(conversation_id),
@@ -155,7 +155,7 @@ async def execute_run(rt: AppRuntime, run_id: uuid.UUID) -> None:
         status, error = "failed", _friendly_error(exc)
         await emit({"type": "error", "message": error})
     finally:
-        await sandbox_tokens.revoke(rt.redis, sandbox_token)
+        await sandbox_tokens.revoke(sandbox_token)
         await emit({"type": "usage", **translator.usage})
         transcript.finalize(status)
         message_id = None
