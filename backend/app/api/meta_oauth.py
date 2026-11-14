@@ -23,10 +23,15 @@ router = APIRouter(tags=["meta-oauth"])
 @router.get("/workspaces/{workspace_id}/connectors/meta/oauth/start")
 async def meta_oauth_start(ws: IntegrationsWrite, user: CurrentUser) -> RedirectResponse:
     s = get_settings()
-    if not s.meta_app_id or not s.meta_app_secret or not s.meta_config_id:
+    if not s.meta_app_id or not s.meta_app_secret:
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE,
-            "Meta OAuth is not configured (META_APP_ID / META_APP_SECRET / META_CONFIG_ID).",
+            "Meta OAuth is not configured (META_APP_ID / META_APP_SECRET).",
+        )
+    if s.meta_oauth_use_config and not s.meta_config_id:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "META_CONFIG_ID is required when META_OAUTH_USE_CONFIG=true.",
         )
     state = oauth.make_state(workspace_id=str(ws.id), user_id=str(user.id))
     return RedirectResponse(oauth.login_dialog_url(state), status_code=302)

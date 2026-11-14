@@ -79,6 +79,10 @@ class Settings(BaseSettings):
     meta_app_secret: str | None = None
     # Login for Business configuration id (system-user / assets setup).
     meta_config_id: str | None = None
+    # When true, OAuth uses config_id (Login for Business). Default false: classic
+    # Facebook Login with explicit ads scopes — required for Standard Access / testing,
+    # because L4B system-user configs often return only pages_* scopes until Advanced Access.
+    meta_oauth_use_config: bool = False
     # Public site origin (status links in Meta data-deletion responses).
     public_app_url: str = "https://roarr.fynktech.com"
 

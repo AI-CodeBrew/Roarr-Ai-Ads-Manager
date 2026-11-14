@@ -65,33 +65,39 @@ def parse_state(state: str) -> tuple[str, str]:
     return workspace_id, user_id
 
 
+# pages_manage_ads is not a valid Facebook Login scope for this app/dialog
+# (Meta returns "Invalid Scopes: pages_manage_ads"). Request it later via
+# Login for Business / App Review once Meta exposes it for the use case.
+_ADS_SCOPES = (
+    "ads_read",
+    "ads_management",
+    "business_management",
+    "pages_show_list",
+    "pages_read_engagement",
+    "public_profile",
+)
+
+
 def login_dialog_url(state: str) -> str:
     s = get_settings()
-    if not s.meta_app_id or not s.meta_config_id:
-        raise RuntimeError("META_APP_ID and META_CONFIG_ID must be set")
+    if not s.meta_app_id:
+        raise RuntimeError("META_APP_ID must be set")
     version = s.meta_api_version
-    # config_id drives Login for Business assets/permissions. Also pass scopes +
-    # auth_type=rerequest so Meta re-prompts if the user previously skipped ads access
-    # (otherwise /me/permissions stays pages_* + public_profile only).
-    params = {
+    params: dict[str, str] = {
         "client_id": s.meta_app_id,
         "redirect_uri": oauth_redirect_uri(),
         "state": state,
         "response_type": "code",
-        "override_default_response_type": "true",
-        "config_id": s.meta_config_id,
         "auth_type": "rerequest",
-        "scope": ",".join(
-            [
-                "ads_read",
-                "ads_management",
-                "business_management",
-                "pages_show_list",
-                "pages_read_engagement",
-                "public_profile",
-            ]
-        ),
+        "scope": ",".join(_ADS_SCOPES),
     }
+    # Login for Business (config_id) is optional. Until App Review Advanced Access,
+    # classic Facebook Login + scopes is what actually grants ads_* on developer tokens.
+    if s.meta_oauth_use_config:
+        if not s.meta_config_id:
+            raise RuntimeError("META_CONFIG_ID must be set when META_OAUTH_USE_CONFIG=true")
+        params["config_id"] = s.meta_config_id
+        params["override_default_response_type"] = "true"
     return f"{DIALOG}/{version}/dialog/oauth?{urlencode(params)}"
 
 
