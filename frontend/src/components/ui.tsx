@@ -3,7 +3,7 @@ import { useEffect, type ButtonHTMLAttributes, type InputHTMLAttributes, type Re
 import { createPortal } from "react-dom";
 import { BRAND, BRAND_MARK } from "../lib/brand";
 
-/** The FynkTech mark (orange bars). Slight ring on navy so the cream tile stays crisp. */
+/** The Roarr AI mark. Slight ring on navy so the cream tile stays crisp. */
 export function Mark({ className = "size-7", onNavy = false }: { className?: string; onNavy?: boolean }) {
   return (
     <img

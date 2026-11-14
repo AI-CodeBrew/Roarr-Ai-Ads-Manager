@@ -35,7 +35,7 @@ export default function LoginPage() {
       subtitle="Log in to your workspace and pick up where you left off."
       footer={
         <>
-          New to FynkTech?{" "}
+          New to Roarr AI?{" "}
           <Link to="/signup" className="font-medium text-link underline-offset-4 hover:underline">
             Create an account
           </Link>

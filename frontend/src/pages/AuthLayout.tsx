@@ -2,7 +2,7 @@ import { MessagesSquare, ShieldCheck, Store, type LucideIcon } from "lucide-reac
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Logo } from "../components/ui";
-import { BRAND, BRAND_URL } from "../lib/brand";
+import { BRAND, COMPANY, COMPANY_URL } from "../lib/brand";
 
 const POINTS: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: Store, title: "Works from your real data", text: "Reads your connected store and ad account, and researches the web." },
@@ -61,8 +61,8 @@ export default function AuthLayout({
 
         <p className="relative z-10 text-[13px] text-white/55">
           A product by{" "}
-          <a href={BRAND_URL} target="_blank" rel="noreferrer" className="font-medium text-white/85 underline-offset-4 hover:underline">
-            {BRAND}
+          <a href={COMPANY_URL} target="_blank" rel="noreferrer" className="font-medium text-white/85 underline-offset-4 hover:underline">
+            {COMPANY}
           </a>
         </p>
       </aside>

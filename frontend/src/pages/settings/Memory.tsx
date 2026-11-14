@@ -10,13 +10,13 @@ const ABOUT: Record<MemoryFile["name"], { title: string; description: string; em
   "store-profile": {
     title: "Store profile",
     description:
-      "What FynkTech knows about your store: economics, customers, brand, competitors, ad account, tracking and the plan. Built by the strategy work (\"audit my store\") and read in every chat.",
-    empty: "Not built yet. Ask FynkTech to audit your store or build a growth plan, and it will write this.",
+      "What Roarr AI knows about your store: economics, customers, brand, competitors, ad account, tracking and the plan. Built by the strategy work (\"audit my store\") and read in every chat.",
+    empty: "Not built yet. Ask Roarr AI to audit your store or build a growth plan, and it will write this.",
   },
   agents: {
     title: "Agent notes",
-    description: "Preferences and lasting facts FynkTech has been told to remember, such as your tone or what never to do. Read in every chat.",
-    empty: "Nothing remembered yet. Tell FynkTech something to remember and it will note it here.",
+    description: "Preferences and lasting facts Roarr AI has been told to remember, such as your tone or what never to do. Read in every chat.",
+    empty: "Nothing remembered yet. Tell Roarr AI something to remember and it will note it here.",
   },
 };
 
@@ -102,7 +102,7 @@ export default function MemorySettings() {
   const order: MemoryFile["name"][] = ["store-profile", "agents"];
 
   return (
-    <SettingsPage title="Knowledge" description={`What FynkTech knows and remembers from chat to chat in ${ws.name}. You can read and correct it.`}>
+    <SettingsPage title="Knowledge" description={`What Roarr AI knows and remembers from chat to chat in ${ws.name}. You can read and correct it.`}>
       <SettingsSection heading="Workspace knowledge">
         {files === null ? <p className="text-sm text-faint">Loading…</p> : null}
         {order

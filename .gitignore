@@ -39,3 +39,4 @@ roarr-report*
 .idea/
 .vscode/
 *.log
+.vercel

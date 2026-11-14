@@ -155,7 +155,7 @@ export default function AppShell() {
             </button>
           ) : (
             <>
-              <Link to="/chat" aria-label="FynkTech home">
+              <Link to="/chat" aria-label="Roarr AI home">
                 <Logo onNavy />
               </Link>
               {mobile ? (

@@ -46,7 +46,7 @@ export default function GeneralSettings() {
   }
 
   return (
-    <SettingsPage title="Profile" description="Your account on FynkTech.">
+    <SettingsPage title="Profile" description="Your account on Roarr AI.">
       <SettingsSection heading="Personal details">
         <SettingsRow
           title="Name"

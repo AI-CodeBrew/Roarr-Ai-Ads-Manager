@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button, Logo } from "../components/ui";
-import { BRAND } from "../lib/brand";
+import { BRAND, COMPANY, COMPANY_URL } from "../lib/brand";
 
 /** Marketing home: brand-led hero, then one short proof section. */
 export default function LandingPage() {
@@ -105,7 +105,16 @@ export default function LandingPage() {
 
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-6 text-sm text-muted sm:px-8 lg:px-12">
         <Logo />
-        <p>© {new Date().getFullYear()} {BRAND}</p>
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span>
+            A product by{" "}
+            <a href={COMPANY_URL} target="_blank" rel="noreferrer" className="font-medium text-ink underline-offset-4 hover:underline">
+              {COMPANY}
+            </a>
+          </span>
+          <span className="text-faint">·</span>
+          <span>© {new Date().getFullYear()} {BRAND}</span>
+        </p>
       </footer>
     </div>
   );
