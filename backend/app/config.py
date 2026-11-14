@@ -77,6 +77,8 @@ class Settings(BaseSettings):
     # Facebook Login / Marketing API app (for OAuth + Meta callbacks).
     meta_app_id: str | None = None
     meta_app_secret: str | None = None
+    # Login for Business configuration id (system-user / assets setup).
+    meta_config_id: str | None = None
     # Public site origin (status links in Meta data-deletion responses).
     public_app_url: str = "https://roarr.fynktech.com"
 
