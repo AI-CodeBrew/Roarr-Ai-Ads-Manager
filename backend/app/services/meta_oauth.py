@@ -70,6 +70,9 @@ def login_dialog_url(state: str) -> str:
     if not s.meta_app_id or not s.meta_config_id:
         raise RuntimeError("META_APP_ID and META_CONFIG_ID must be set")
     version = s.meta_api_version
+    # config_id drives Login for Business assets/permissions. Also pass scopes +
+    # auth_type=rerequest so Meta re-prompts if the user previously skipped ads access
+    # (otherwise /me/permissions stays pages_* + public_profile only).
     params = {
         "client_id": s.meta_app_id,
         "redirect_uri": oauth_redirect_uri(),
@@ -77,6 +80,17 @@ def login_dialog_url(state: str) -> str:
         "response_type": "code",
         "override_default_response_type": "true",
         "config_id": s.meta_config_id,
+        "auth_type": "rerequest",
+        "scope": ",".join(
+            [
+                "ads_read",
+                "ads_management",
+                "business_management",
+                "pages_show_list",
+                "pages_read_engagement",
+                "public_profile",
+            ]
+        ),
     }
     return f"{DIALOG}/{version}/dialog/oauth?{urlencode(params)}"
 
@@ -116,29 +130,108 @@ async def exchange_code(code: str) -> str:
         return token
 
 
-async def list_ad_accounts(access_token: str) -> list[dict[str, str]]:
+def _normalize_accounts(rows: list[Any]) -> list[dict[str, str]]:
+    out: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        aid = str(row.get("id") or row.get("account_id") or "")
+        if not aid:
+            continue
+        if not aid.startswith("act_"):
+            aid = f"act_{aid}"
+        if aid in seen:
+            continue
+        seen.add(aid)
+        out.append({"id": aid, "name": str(row.get("name") or aid)})
+    return out
+
+
+async def _graph_get(client: httpx.AsyncClient, path: str, access_token: str, **params: str) -> dict[str, Any]:
     s = get_settings()
+    r = await client.get(
+        f"{GRAPH}/{s.meta_api_version}/{path.lstrip('/')}",
+        params={"access_token": access_token, **params},
+    )
+    data = r.json()
+    if not isinstance(data, dict):
+        return {"error": {"message": "Unexpected Graph response"}, "_status": r.status_code}
+    data["_status"] = r.status_code
+    return data
+
+
+async def list_ad_accounts(access_token: str) -> list[dict[str, str]]:
+    """Discover ad accounts for user tokens and Login-for-Business system-user tokens.
+
+    `/me/adaccounts` often returns (#200) Missing Permissions for system-user tokens;
+    those need assigned_ad_accounts / Business Manager edges instead.
+    """
     async with httpx.AsyncClient(timeout=30) as client:
-        r = await client.get(
-            f"{GRAPH}/{s.meta_api_version}/me/adaccounts",
-            params={
-                "access_token": access_token,
-                "fields": "id,account_id,name,account_status",
-                "limit": "100",
-            },
+        errors: list[str] = []
+
+        for path in ("me/adaccounts", "me/assigned_ad_accounts"):
+            data = await _graph_get(
+                client,
+                path,
+                access_token,
+                fields="id,account_id,name,account_status",
+                limit="100",
+            )
+            if data.get("_status", 500) < 400:
+                accounts = _normalize_accounts(list(data.get("data") or []))
+                if accounts:
+                    return accounts
+            else:
+                errors.append(f"{path}: {(data.get('error') or {}).get('message') or data.get('_status')}")
+
+        businesses = await _graph_get(client, "me/businesses", access_token, fields="id,name", limit="50")
+        if businesses.get("_status", 500) < 400:
+            for biz in businesses.get("data") or []:
+                bid = str((biz or {}).get("id") or "")
+                if not bid:
+                    continue
+                for edge in ("owned_ad_accounts", "client_ad_accounts", "assigned_ad_accounts"):
+                    data = await _graph_get(
+                        client,
+                        f"{bid}/{edge}",
+                        access_token,
+                        fields="id,account_id,name,account_status",
+                        limit="100",
+                    )
+                    if data.get("_status", 500) < 400:
+                        accounts = _normalize_accounts(list(data.get("data") or []))
+                        if accounts:
+                            return accounts
+                    else:
+                        msg = (data.get("error") or {}).get("message")
+                        if msg:
+                            errors.append(f"{bid}/{edge}: {msg}")
+        else:
+            errors.append(
+                f"me/businesses: {(businesses.get('error') or {}).get('message') or businesses.get('_status')}"
+            )
+
+        perms = await _graph_get(client, "me/permissions", access_token)
+        granted = []
+        if perms.get("_status", 500) < 400:
+            granted = [
+                str(p.get("permission"))
+                for p in (perms.get("data") or [])
+                if isinstance(p, dict) and p.get("status") == "granted"
+            ]
+
+        hint = (
+            "Meta logged you in but did not grant ad-account access to this token. "
+            "If this Facebook user is not an Admin/Developer/Tester on the app, ads permissions "
+            "stay Standard Access until App Review is approved — add them under App roles, or finish review. "
+            "Also confirm an Ad account was selected in the Meta popup."
         )
-        data = r.json()
-        if r.status_code >= 400:
-            raise RuntimeError(data.get("error", {}).get("message") or "Could not list ad accounts")
-        out: list[dict[str, str]] = []
-        for row in data.get("data") or []:
-            aid = str(row.get("id") or "")
-            if not aid:
-                continue
-            if not aid.startswith("act_"):
-                aid = f"act_{aid}"
-            out.append({"id": aid, "name": str(row.get("name") or aid)})
-        return out
+        if granted:
+            hint += f" Granted scopes: {', '.join(granted)}."
+        if errors:
+            hint += f" Details: {errors[0]}"
+        raise RuntimeError(hint)
 
 
 def store_pending(*, access_token: str, workspace_id: str, user_id: str, accounts: list[dict[str, str]]) -> str:

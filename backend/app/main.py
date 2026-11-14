@@ -34,6 +34,9 @@ from app.sandbox.docker_sandbox import DockerManager
 from app.services.events import EventBus
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+# httpx logs full request URLs; Meta OAuth URLs contain secrets/tokens.
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
 
 
 @asynccontextmanager
