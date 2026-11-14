@@ -5,7 +5,8 @@ import { Button, Field, FormError } from "../components/ui";
 import { api, ApiError, type Connector, type ConnectorHealth } from "../lib/api";
 import { useAccess, useWorkspaceId } from "../lib/auth";
 
-type MetaAccount = { id: string; name: string };
+type MetaAccount = { id: string; name: string; business_id?: string };
+type MetaBusiness = { id: string; name: string };
 
 export default function ConnectorsPage() {
   const ws = useWorkspaceId();
@@ -47,7 +48,9 @@ function ConnectorCard({ ws, connector, onChange, canEdit }: { ws: string; conne
   const [formError, setFormError] = useState("");
   const [busy, setBusy] = useState(false);
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const [businesses, setBusinesses] = useState<MetaBusiness[]>([]);
   const [accounts, setAccounts] = useState<MetaAccount[]>([]);
+  const [selectedBusinessId, setSelectedBusinessId] = useState<string | null>(null);
   const ProviderIcon = connector.provider === "shopify" ? Store : isMeta ? Megaphone : Plug;
 
   function startEdit() {
@@ -100,15 +103,25 @@ function ConnectorCard({ ws, connector, onChange, canEdit }: { ws: string; conne
       setEditing(!isMeta);
       setManual(false);
       setPendingId(null);
+      setBusinesses([]);
       setAccounts([]);
+      setSelectedBusinessId(null);
     } finally {
       setBusy(false);
     }
   }
 
+  function resetMetaPicker() {
+    setPendingId(null);
+    setBusinesses([]);
+    setAccounts([]);
+    setSelectedBusinessId(null);
+  }
+
   function connectMetaPopup() {
     setFormError("");
     setBusy(true);
+    resetMetaPicker();
     const width = 640;
     const height = 720;
     const left = Math.max(0, window.screenX + (window.outerWidth - width) / 2);
@@ -131,6 +144,7 @@ function ConnectorCard({ ws, connector, onChange, canEdit }: { ws: string; conne
         error?: string;
         connected?: boolean;
         pending_id?: string;
+        businesses?: MetaBusiness[];
         accounts?: MetaAccount[];
       };
       if (event.origin !== window.location.origin || data?.source !== "roarr-meta-oauth") return;
@@ -154,8 +168,12 @@ function ConnectorCard({ ws, connector, onChange, canEdit }: { ws: string; conne
         return;
       }
       if (data.pending_id && data.accounts?.length) {
+        const biz = data.businesses ?? [];
         setPendingId(data.pending_id);
+        setBusinesses(biz);
         setAccounts(data.accounts);
+        // Skip portfolio step when there is only one (or none) — go straight to ad accounts.
+        setSelectedBusinessId(biz.length === 1 ? biz[0].id : biz.length === 0 ? "__all__" : null);
         return;
       }
       setFormError("Unexpected response from Meta connect.");
@@ -171,18 +189,21 @@ function ConnectorCard({ ws, connector, onChange, canEdit }: { ws: string; conne
     }, 500);
   }
 
-  async function finishMetaAccount(adAccountId: string) {
+  async function finishMetaAccount(adAccountId: string, businessId?: string | null) {
     if (!pendingId) return;
     setBusy(true);
     setFormError("");
     try {
       const saved = await api<Connector>(`/workspaces/${ws}/connectors/meta/oauth/complete`, {
         method: "POST",
-        json: { pending_id: pendingId, ad_account_id: adAccountId },
+        json: {
+          pending_id: pendingId,
+          ad_account_id: adAccountId,
+          ...(businessId && businessId !== "__all__" ? { business_id: businessId } : {}),
+        },
       });
       onChange(saved);
-      setPendingId(null);
-      setAccounts([]);
+      resetMetaPicker();
       setEditing(false);
       setManual(false);
     } catch (err) {
@@ -191,6 +212,11 @@ function ConnectorCard({ ws, connector, onChange, canEdit }: { ws: string; conne
       setBusy(false);
     }
   }
+
+  const filteredAccounts =
+    selectedBusinessId && selectedBusinessId !== "__all__"
+      ? accounts.filter((a) => !a.business_id || a.business_id === selectedBusinessId)
+      : accounts;
 
   return (
     <section className={`min-w-0 ${cardClass} p-5`}>
@@ -214,22 +240,78 @@ function ConnectorCard({ ws, connector, onChange, canEdit }: { ws: string; conne
 
       {pendingId && accounts.length ? (
         <div className="mt-5 space-y-3">
-          <p className="text-sm text-muted">Choose which ad account to use with Roarr.</p>
-          <ul className="divide-y divide-line overflow-hidden rounded-[10px] border border-line">
-            {accounts.map((a) => (
-              <li key={a.id}>
+          {selectedBusinessId === null && businesses.length > 1 ? (
+            <>
+              <p className="text-sm text-muted">Choose a Business portfolio, or create a new one in Meta.</p>
+              <ul className="divide-y divide-line overflow-hidden rounded-[10px] border border-line">
+                {businesses.map((b) => (
+                  <li key={b.id}>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => setSelectedBusinessId(b.id)}
+                      className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left text-sm hover:bg-hover disabled:opacity-50"
+                    >
+                      <span className="font-medium text-ink">{b.name}</span>
+                      <span className="font-mono text-[12px] text-faint">{b.id}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <a
+                href="https://business.facebook.com/overview"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex text-sm font-medium text-link hover:underline"
+              >
+                Create a new Business portfolio in Meta →
+              </a>
+              <p className="text-[12px] text-faint">After creating one, reconnect with Meta to see it here. We don’t ask for Pages — they’re taken from the ad account.</p>
+            </>
+          ) : (
+            <>
+              <p className="text-sm text-muted">
+                {businesses.length > 1 ? (
+                  <>
+                    Ad accounts
+                    {selectedBusinessId && selectedBusinessId !== "__all__"
+                      ? ` in ${businesses.find((b) => b.id === selectedBusinessId)?.name ?? "portfolio"}`
+                      : ""}
+                    . Pages are linked automatically from the ad account.
+                  </>
+                ) : (
+                  <>Choose which ad account to use. Pages linked to that account are fetched automatically.</>
+                )}
+              </p>
+              {businesses.length > 1 ? (
                 <button
                   type="button"
-                  disabled={busy}
-                  onClick={() => finishMetaAccount(a.id)}
-                  className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left text-sm hover:bg-hover disabled:opacity-50"
+                  className="text-[13px] font-medium text-link hover:underline"
+                  onClick={() => setSelectedBusinessId(null)}
                 >
-                  <span className="font-medium text-ink">{a.name}</span>
-                  <span className="font-mono text-[12px] text-faint">{a.id}</span>
+                  ← Change portfolio
                 </button>
-              </li>
-            ))}
-          </ul>
+              ) : null}
+              <ul className="divide-y divide-line overflow-hidden rounded-[10px] border border-line">
+                {filteredAccounts.map((a) => (
+                  <li key={a.id}>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => finishMetaAccount(a.id, a.business_id ?? selectedBusinessId)}
+                      className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left text-sm hover:bg-hover disabled:opacity-50"
+                    >
+                      <span className="font-medium text-ink">{a.name}</span>
+                      <span className="font-mono text-[12px] text-faint">{a.id}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {!filteredAccounts.length ? (
+                <p className="text-sm text-muted">No ad accounts in this portfolio. Pick another, or create an ad account in Meta Business Settings.</p>
+              ) : null}
+            </>
+          )}
           <FormError>{formError}</FormError>
         </div>
       ) : !connected && !canEdit ? null : connected && !editing ? (
@@ -266,7 +348,7 @@ function ConnectorCard({ ws, connector, onChange, canEdit }: { ws: string; conne
       ) : isMeta && !manual ? (
         <div className="mt-5 space-y-3">
           <p className="text-sm leading-relaxed text-muted">
-            Connect with Facebook Login for Business. A popup asks you to authorize Roarr, then we attach your ad account.
+            Connect with Meta. You’ll pick a Business portfolio and ad account — Pages are pulled from the ad account automatically.
           </p>
           <FormError>{formError}</FormError>
           <div className="flex flex-wrap gap-2">

@@ -37,6 +37,32 @@ async def meta_oauth_start(ws: IntegrationsWrite, user: CurrentUser) -> Redirect
     return RedirectResponse(oauth.login_dialog_url(state), status_code=302)
 
 
+async def _save_meta(
+    *,
+    db: Any,
+    workspace_id: uuid.UUID,
+    user_id: uuid.UUID,
+    access_token: str,
+    ad_account_id: str,
+    business_id: str | None = None,
+) -> dict[str, Any]:
+    """Persist Meta creds; auto-resolve Page from the ad account (promote_pages)."""
+    pages = await oauth.list_promote_pages(access_token, ad_account_id)
+    page_id = pages[0]["id"] if pages else None
+    payload: dict[str, Any] = {"access_token": access_token, "ad_account_id": ad_account_id}
+    if business_id:
+        payload["business_id"] = business_id
+    if page_id:
+        payload["page_id"] = page_id
+    return await connectors_svc.save_credentials(
+        db,
+        workspace_id=workspace_id,
+        user_id=user_id,
+        provider="meta",
+        payload=payload,
+    )
+
+
 @router.get("/connectors/meta/callback")
 async def meta_oauth_callback(
     db: DB,
@@ -60,7 +86,7 @@ async def meta_oauth_callback(
 
     try:
         token = await oauth.exchange_code(code)
-        accounts = await oauth.list_ad_accounts(token)
+        businesses, accounts = await oauth.discover_meta_assets(token)
     except Exception as e:
         logger.exception("meta oauth failed")
         return HTMLResponse(oauth.popup_html({"ok": False, "error": str(e)}), status_code=200)
@@ -70,20 +96,22 @@ async def meta_oauth_callback(
             oauth.popup_html(
                 {
                     "ok": False,
-                    "error": "No ad accounts returned. Make sure this Facebook user can access an ad account in Business Manager.",
+                    "error": "No ad accounts returned. Pick or create a Business portfolio with an ad account, then try again.",
                 }
             ),
             status_code=200,
         )
 
-    if len(accounts) == 1:
+    # Single account and at most one business → connect immediately (no Page picker).
+    if len(accounts) == 1 and len(businesses) <= 1:
         try:
-            await connectors_svc.save_credentials(
-                db,
+            await _save_meta(
+                db=db,
                 workspace_id=uuid.UUID(workspace_id),
                 user_id=uuid.UUID(user_id),
-                provider="meta",
-                payload={"access_token": token, "ad_account_id": accounts[0]["id"]},
+                access_token=token,
+                ad_account_id=accounts[0]["id"],
+                business_id=(businesses[0]["id"] if businesses else accounts[0].get("business_id")),
             )
         except connectors_svc.ConnectorCheckError as e:
             return HTMLResponse(oauth.popup_html({"ok": False, "error": e.message}), status_code=200)
@@ -96,10 +124,22 @@ async def meta_oauth_callback(
         )
 
     pending_id = oauth.store_pending(
-        access_token=token, workspace_id=workspace_id, user_id=user_id, accounts=accounts
+        access_token=token,
+        workspace_id=workspace_id,
+        user_id=user_id,
+        accounts=accounts,
+        businesses=businesses,
     )
     return HTMLResponse(
-        oauth.popup_html({"ok": True, "connected": False, "pending_id": pending_id, "accounts": accounts}),
+        oauth.popup_html(
+            {
+                "ok": True,
+                "connected": False,
+                "pending_id": pending_id,
+                "businesses": businesses,
+                "accounts": accounts,
+            }
+        ),
         status_code=200,
     )
 
@@ -107,6 +147,7 @@ async def meta_oauth_callback(
 class MetaOAuthCompleteIn(BaseModel):
     pending_id: str = Field(min_length=8)
     ad_account_id: str
+    business_id: str | None = None
 
 
 @router.post("/workspaces/{workspace_id}/connectors/meta/oauth/complete")
@@ -125,13 +166,21 @@ async def meta_oauth_complete(
     if account_id not in allowed:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "That ad account was not part of this login.")
 
+    account = next(a for a in pending.accounts if a["id"] == account_id)
+    business_id = (body.business_id or account.get("business_id") or "").strip() or None
+    if business_id and pending.businesses and business_id not in {b["id"] for b in pending.businesses}:
+        # Allow business_id from the account row even if businesses list was empty.
+        if account.get("business_id") != business_id:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "That Business portfolio was not part of this login.")
+
     try:
-        return await connectors_svc.save_credentials(
-            db,
+        return await _save_meta(
+            db=db,
             workspace_id=ws.id,
             user_id=user.id,
-            provider="meta",
-            payload={"access_token": pending.access_token, "ad_account_id": account_id},
+            access_token=pending.access_token,
+            ad_account_id=account_id,
+            business_id=business_id,
         )
     except connectors_svc.ConnectorCheckError as e:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, {"fields": {e.field: e.message}}) from None

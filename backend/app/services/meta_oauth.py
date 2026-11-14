@@ -28,6 +28,7 @@ class PendingOAuth:
     workspace_id: str
     user_id: str
     accounts: list[dict[str, str]]
+    businesses: list[dict[str, str]]
     expires_at: float
 
 
@@ -134,7 +135,7 @@ async def exchange_code(code: str) -> str:
         return token
 
 
-def _normalize_accounts(rows: list[Any]) -> list[dict[str, str]]:
+def _normalize_accounts(rows: list[Any], *, business_id: str | None = None) -> list[dict[str, str]]:
     out: list[dict[str, str]] = []
     seen: set[str] = set()
     for row in rows:
@@ -148,7 +149,10 @@ def _normalize_accounts(rows: list[Any]) -> list[dict[str, str]]:
         if aid in seen:
             continue
         seen.add(aid)
-        out.append({"id": aid, "name": str(row.get("name") or aid)})
+        item = {"id": aid, "name": str(row.get("name") or aid)}
+        if business_id:
+            item["business_id"] = business_id
+        out.append(item)
     return out
 
 
@@ -165,36 +169,62 @@ async def _graph_get(client: httpx.AsyncClient, path: str, access_token: str, **
     return data
 
 
-async def list_ad_accounts(access_token: str) -> list[dict[str, str]]:
-    """Discover ad accounts for user tokens and Login-for-Business system-user tokens.
+async def list_businesses(access_token: str) -> list[dict[str, str]]:
+    """Business portfolios the user can access."""
+    async with httpx.AsyncClient(timeout=30) as client:
+        data = await _graph_get(client, "me/businesses", access_token, fields="id,name", limit="50")
+        if data.get("_status", 500) >= 400:
+            return []
+        out: list[dict[str, str]] = []
+        for row in data.get("data") or []:
+            if not isinstance(row, dict) or not row.get("id"):
+                continue
+            out.append({"id": str(row["id"]), "name": str(row.get("name") or row["id"])})
+        return out
 
-    `/me/adaccounts` often returns (#200) Missing Permissions for system-user tokens;
-    those need assigned_ad_accounts / Business Manager edges instead.
+
+async def list_promote_pages(access_token: str, ad_account_id: str) -> list[dict[str, str]]:
+    """Pages already linked to an ad account — no separate Page picker needed."""
+    account = ad_account_id if ad_account_id.startswith("act_") else f"act_{ad_account_id}"
+    async with httpx.AsyncClient(timeout=30) as client:
+        data = await _graph_get(
+            client, f"{account}/promote_pages", access_token, fields="id,name", limit="50"
+        )
+        if data.get("_status", 500) >= 400:
+            return []
+        out: list[dict[str, str]] = []
+        for row in data.get("data") or []:
+            if not isinstance(row, dict) or not row.get("id"):
+                continue
+            out.append({"id": str(row["id"]), "name": str(row.get("name") or row["id"])})
+        return out
+
+
+async def discover_meta_assets(access_token: str) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
+    """Return (businesses, ad_accounts). Accounts include business_id when known.
+
+    Pages are not listed here — they are resolved from the chosen ad account via promote_pages.
     """
     async with httpx.AsyncClient(timeout=30) as client:
         errors: list[str] = []
+        accounts: list[dict[str, str]] = []
+        seen: set[str] = set()
 
-        for path in ("me/adaccounts", "me/assigned_ad_accounts"):
-            data = await _graph_get(
-                client,
-                path,
-                access_token,
-                fields="id,account_id,name,account_status",
-                limit="100",
-            )
-            if data.get("_status", 500) < 400:
-                accounts = _normalize_accounts(list(data.get("data") or []))
-                if accounts:
-                    return accounts
-            else:
-                errors.append(f"{path}: {(data.get('error') or {}).get('message') or data.get('_status')}")
-
-        businesses = await _graph_get(client, "me/businesses", access_token, fields="id,name", limit="50")
-        if businesses.get("_status", 500) < 400:
-            for biz in businesses.get("data") or []:
-                bid = str((biz or {}).get("id") or "")
-                if not bid:
+        def _add(rows: list[dict[str, str]]) -> None:
+            for a in rows:
+                if a["id"] in seen:
                     continue
+                seen.add(a["id"])
+                accounts.append(a)
+
+        businesses_raw = await _graph_get(client, "me/businesses", access_token, fields="id,name", limit="50")
+        businesses: list[dict[str, str]] = []
+        if businesses_raw.get("_status", 500) < 400:
+            for biz in businesses_raw.get("data") or []:
+                if not isinstance(biz, dict) or not biz.get("id"):
+                    continue
+                bid = str(biz["id"])
+                businesses.append({"id": bid, "name": str(biz.get("name") or bid)})
                 for edge in ("owned_ad_accounts", "client_ad_accounts", "assigned_ad_accounts"):
                     data = await _graph_get(
                         client,
@@ -204,17 +234,39 @@ async def list_ad_accounts(access_token: str) -> list[dict[str, str]]:
                         limit="100",
                     )
                     if data.get("_status", 500) < 400:
-                        accounts = _normalize_accounts(list(data.get("data") or []))
-                        if accounts:
-                            return accounts
+                        _add(_normalize_accounts(list(data.get("data") or []), business_id=bid))
                     else:
                         msg = (data.get("error") or {}).get("message")
                         if msg:
                             errors.append(f"{bid}/{edge}: {msg}")
         else:
             errors.append(
-                f"me/businesses: {(businesses.get('error') or {}).get('message') or businesses.get('_status')}"
+                f"me/businesses: {(businesses_raw.get('error') or {}).get('message') or businesses_raw.get('_status')}"
             )
+
+        # Also pull user-level ad accounts (may lack business_id).
+        for path in ("me/adaccounts", "me/assigned_ad_accounts"):
+            data = await _graph_get(
+                client,
+                path,
+                access_token,
+                fields="id,account_id,name,account_status,business{id,name}",
+                limit="100",
+            )
+            if data.get("_status", 500) < 400:
+                for row in data.get("data") or []:
+                    if not isinstance(row, dict):
+                        continue
+                    biz = row.get("business") if isinstance(row.get("business"), dict) else None
+                    bid = str(biz["id"]) if biz and biz.get("id") else None
+                    if bid and not any(b["id"] == bid for b in businesses):
+                        businesses.append({"id": bid, "name": str(biz.get("name") or bid)})
+                    _add(_normalize_accounts([row], business_id=bid))
+            else:
+                errors.append(f"{path}: {(data.get('error') or {}).get('message') or data.get('_status')}")
+
+        if accounts:
+            return businesses, accounts
 
         perms = await _graph_get(client, "me/permissions", access_token)
         granted = []
@@ -238,7 +290,20 @@ async def list_ad_accounts(access_token: str) -> list[dict[str, str]]:
         raise RuntimeError(hint)
 
 
-def store_pending(*, access_token: str, workspace_id: str, user_id: str, accounts: list[dict[str, str]]) -> str:
+async def list_ad_accounts(access_token: str) -> list[dict[str, str]]:
+    """Discover ad accounts (compat helper). Prefer discover_meta_assets for connect."""
+    _businesses, accounts = await discover_meta_assets(access_token)
+    return accounts
+
+
+def store_pending(
+    *,
+    access_token: str,
+    workspace_id: str,
+    user_id: str,
+    accounts: list[dict[str, str]],
+    businesses: list[dict[str, str]] | None = None,
+) -> str:
     _purge()
     pending_id = secrets.token_urlsafe(18)
     _pending[pending_id] = PendingOAuth(
@@ -246,6 +311,7 @@ def store_pending(*, access_token: str, workspace_id: str, user_id: str, account
         workspace_id=workspace_id,
         user_id=user_id,
         accounts=accounts,
+        businesses=businesses or [],
         expires_at=time.time() + 600,
     )
     return pending_id

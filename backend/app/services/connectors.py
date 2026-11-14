@@ -46,6 +46,9 @@ class ShopifyCredentials(BaseModel):
 class MetaCredentials(BaseModel):
     access_token: str = Field(min_length=20, title="Access token", description="System user or long-lived token")
     ad_account_id: str = Field(title="Ad account ID", description="act_1234567890")
+    # Resolved during OAuth connect — Pages come from the ad account (promote_pages), not a Page picker.
+    business_id: str | None = Field(default=None, title="Business portfolio ID", description="Optional")
+    page_id: str | None = Field(default=None, title="Facebook Page ID", description="Auto-filled from ad account")
 
     @field_validator("access_token")
     @classmethod
@@ -59,6 +62,14 @@ class MetaCredentials(BaseModel):
         if not digits.isdigit():
             raise ValueError("Must be a numeric ad account id, optionally prefixed with act_")
         return f"act_{digits}"
+
+    @field_validator("business_id", "page_id", mode="before")
+    @classmethod
+    def _optional_id(cls, v: Any) -> str | None:
+        if v is None:
+            return None
+        s = str(v).strip()
+        return s or None
 
 
 @dataclass(frozen=True)
@@ -199,6 +210,8 @@ def _hint(secret: str) -> str:
 
 def describe(provider: str, row: ConnectorCredential | None) -> dict[str, Any]:
     spec = PROVIDERS[provider]
+    # Manual paste form: only required creds. business_id / page_id come from OAuth (ad account → promote_pages).
+    oauth_only = {"business_id", "page_id"} if provider == "meta" else set()
     fields = [
         {
             "name": name,
@@ -207,6 +220,7 @@ def describe(provider: str, row: ConnectorCredential | None) -> dict[str, Any]:
             "placeholder": (f.description or ""),
         }
         for name, f in spec.schema.model_fields.items()
+        if name not in oauth_only
     ]
     out: dict[str, Any] = {
         "provider": provider,
@@ -221,12 +235,19 @@ def describe(provider: str, row: ConnectorCredential | None) -> dict[str, Any]:
     }
     if row:
         secrets = row.secrets or {}
+        config = {k: v for k, v in (row.config or {}).items() if k != "health"}
+        # Surface auto-resolved portfolio / Page when present (read-only in the UI field list).
+        for name in oauth_only:
+            if config.get(name):
+                label = spec.schema.model_fields[name].title or name
+                fields.append({"name": name, "label": label, "secret": False, "placeholder": ""})
         out.update(
             status=row.status,
-            config={k: v for k, v in (row.config or {}).items() if k != "health"},
+            config=config,
             health=(row.config or {}).get("health"),
             secret_hints={k: _hint(v) for k, v in secrets.items()},
             updated_at=row.updated_at.isoformat() if row.updated_at else None,
+            fields=fields,
         )
     return out
 
@@ -241,7 +262,7 @@ async def save_credentials(
     db: AsyncSession, *, workspace_id: uuid.UUID, user_id: uuid.UUID, provider: str, payload: dict[str, Any]
 ) -> dict[str, Any]:
     spec = PROVIDERS[provider]
-    creds = spec.schema.model_validate(payload).model_dump()
+    creds = spec.schema.model_validate(payload).model_dump(exclude_none=True)
     secrets = {k: v for k, v in creds.items() if k in spec.secret_fields}
     config = {k: v for k, v in creds.items() if k not in spec.secret_fields}
     if get_settings().connector_verify:
