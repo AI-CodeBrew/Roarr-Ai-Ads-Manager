@@ -11,6 +11,7 @@ import MemorySettings from "./pages/settings/Memory";
 import OrganizationSettings from "./pages/settings/Organization";
 import UsageSettings from "./pages/settings/Usage";
 import LandingPage from "./pages/Landing";
+import { DataDeletionPage, PrivacyPage } from "./pages/Legal";
 import LoginPage from "./pages/Login";
 import SignUpPage from "./pages/SignUp";
 
@@ -45,6 +46,8 @@ export default function App() {
       <Route path="/" element={<GuestOnly><LandingPage /></GuestOnly>} />
       <Route path="/signup" element={<GuestOnly><SignUpPage /></GuestOnly>} />
       <Route path="/login" element={<GuestOnly><LoginPage /></GuestOnly>} />
+      <Route path="/privacy" element={<PrivacyPage />} />
+      <Route path="/data-deletion" element={<DataDeletionPage />} />
       <Route element={<RequireAuth><AppShell /></RequireAuth>}>
         <Route path="/chat" element={<ChatRoute />} />
         <Route path="/chat/:conversationId" element={<ChatRoute />} />

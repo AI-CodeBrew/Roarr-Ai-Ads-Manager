@@ -74,6 +74,11 @@ class Settings(BaseSettings):
     # Platform APIs
     shopify_api_version: str = "2026-10"
     meta_api_version: str = "v24.0"
+    # Facebook Login / Marketing API app (for OAuth + Meta callbacks).
+    meta_app_id: str | None = None
+    meta_app_secret: str | None = None
+    # Public site origin (status links in Meta data-deletion responses).
+    public_app_url: str = "https://roarr.fynktech.com"
 
     # Code sandbox where the agent runs Python against Shopify/Meta data.
     #   docker: one locked-down container per conversation (needs Docker + `docker compose up -d sandbox-gateway`)

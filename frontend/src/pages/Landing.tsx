@@ -113,6 +113,14 @@ export default function LandingPage() {
             </a>
           </span>
           <span className="text-faint">·</span>
+          <Link to="/privacy" className="hover:text-ink">
+            Privacy
+          </Link>
+          <span className="text-faint">·</span>
+          <Link to="/data-deletion" className="hover:text-ink">
+            Data deletion
+          </Link>
+          <span className="text-faint">·</span>
           <span>© {new Date().getFullYear()} {BRAND}</span>
         </p>
       </footer>
