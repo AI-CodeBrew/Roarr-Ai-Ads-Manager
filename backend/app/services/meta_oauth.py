@@ -265,7 +265,8 @@ async def discover_meta_assets(access_token: str) -> tuple[list[dict[str, str]],
             else:
                 errors.append(f"{path}: {(data.get('error') or {}).get('message') or data.get('_status')}")
 
-        if accounts:
+        # Portfolio with no ad accounts yet is OK — connect UI can create one via the API.
+        if accounts or businesses:
             return businesses, accounts
 
         perms = await _graph_get(client, "me/permissions", access_token)
@@ -288,6 +289,50 @@ async def discover_meta_assets(access_token: str) -> tuple[list[dict[str, str]],
         if errors:
             hint += f" Details: {errors[0]}"
         raise RuntimeError(hint)
+
+
+async def create_ad_account(
+    access_token: str,
+    *,
+    business_id: str,
+    name: str,
+    currency: str = "USD",
+    timezone_id: int = 1,
+) -> dict[str, str]:
+    """Create an ad account on a Business portfolio (POST /{business-id}/adaccount).
+
+    Caller must be a Business admin. Meta caps API-created accounts (often ~5).
+    """
+    s = get_settings()
+    payload = {
+        "name": name.strip()[:100] or "Roarr ad account",
+        "currency": currency.strip().upper() or "USD",
+        "timezone_id": str(int(timezone_id)),
+        "end_advertiser": "NONE",
+        "media_agency": "NONE",
+        "partner": "NONE",
+        "access_token": access_token,
+    }
+    async with httpx.AsyncClient(timeout=60) as client:
+        r = await client.post(
+            f"{GRAPH}/{s.meta_api_version}/{business_id}/adaccount",
+            data=payload,
+        )
+        data = r.json() if r.content else {}
+        if r.status_code >= 400 or not isinstance(data, dict):
+            err = (data.get("error") or {}) if isinstance(data, dict) else {}
+            msg = err.get("error_user_msg") or err.get("message") or f"Create ad account failed ({r.status_code})"
+            raise RuntimeError(msg)
+        aid = str(data.get("id") or "")
+        if not aid:
+            raise RuntimeError("Meta created the ad account but returned no id.")
+        if not aid.startswith("act_"):
+            aid = f"act_{aid}"
+        return {
+            "id": aid,
+            "name": name.strip()[:100] or "Roarr ad account",
+            "business_id": business_id,
+        }
 
 
 async def list_ad_accounts(access_token: str) -> list[dict[str, str]]:
@@ -317,13 +362,19 @@ def store_pending(
     return pending_id
 
 
-def take_pending(pending_id: str, *, workspace_id: str, user_id: str) -> PendingOAuth:
+def peek_pending(pending_id: str, *, workspace_id: str, user_id: str) -> PendingOAuth:
     _purge()
-    item = _pending.pop(pending_id, None)
+    item = _pending.get(pending_id)
     if item is None or item.expires_at < time.time():
         raise KeyError("pending expired")
     if item.workspace_id != workspace_id or item.user_id != user_id:
         raise KeyError("pending mismatch")
+    return item
+
+
+def take_pending(pending_id: str, *, workspace_id: str, user_id: str) -> PendingOAuth:
+    item = peek_pending(pending_id, workspace_id=workspace_id, user_id=user_id)
+    _pending.pop(pending_id, None)
     return item
 
 

@@ -51,6 +51,10 @@ function ConnectorCard({ ws, connector, onChange, canEdit }: { ws: string; conne
   const [businesses, setBusinesses] = useState<MetaBusiness[]>([]);
   const [accounts, setAccounts] = useState<MetaAccount[]>([]);
   const [selectedBusinessId, setSelectedBusinessId] = useState<string | null>(null);
+  const [creatingAdAccount, setCreatingAdAccount] = useState(false);
+  const [newAdName, setNewAdName] = useState("Roarr ads");
+  const [newAdCurrency, setNewAdCurrency] = useState("USD");
+  const [newAdTimezone, setNewAdTimezone] = useState("105");
   const ProviderIcon = connector.provider === "shopify" ? Store : isMeta ? Megaphone : Plug;
 
   function startEdit() {
@@ -116,6 +120,46 @@ function ConnectorCard({ ws, connector, onChange, canEdit }: { ws: string; conne
     setBusinesses([]);
     setAccounts([]);
     setSelectedBusinessId(null);
+    setCreatingAdAccount(false);
+    setNewAdName("Roarr ads");
+    setNewAdCurrency("USD");
+    setNewAdTimezone("105");
+  }
+
+  async function createMetaAdAccount() {
+    if (!pendingId) return;
+    const businessId =
+      selectedBusinessId && selectedBusinessId !== "__all__"
+        ? selectedBusinessId
+        : businesses[0]?.id;
+    if (!businessId) {
+      setFormError("Pick a Business portfolio first — Meta needs one to create an ad account.");
+      return;
+    }
+    setBusy(true);
+    setFormError("");
+    try {
+      const res = await api<{ account: MetaAccount; accounts: MetaAccount[] }>(
+        `/workspaces/${ws}/connectors/meta/oauth/create-ad-account`,
+        {
+          method: "POST",
+          json: {
+            pending_id: pendingId,
+            business_id: businessId,
+            name: newAdName.trim() || "Roarr ads",
+            currency: newAdCurrency,
+            timezone_id: Number(newAdTimezone) || 1,
+          },
+        },
+      );
+      setAccounts(res.accounts);
+      setCreatingAdAccount(false);
+      // Connect the new account immediately.
+      await finishMetaAccount(res.account.id, res.account.business_id ?? businessId);
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Couldn't create ad account.");
+      setBusy(false);
+    }
   }
 
   function connectMetaPopup() {
@@ -167,11 +211,12 @@ function ConnectorCard({ ws, connector, onChange, canEdit }: { ws: string; conne
         }
         return;
       }
-      if (data.pending_id && data.accounts?.length) {
+      if (data.pending_id && ((data.accounts?.length ?? 0) > 0 || (data.businesses?.length ?? 0) > 0)) {
         const biz = data.businesses ?? [];
+        const accts = data.accounts ?? [];
         setPendingId(data.pending_id);
         setBusinesses(biz);
-        setAccounts(data.accounts);
+        setAccounts(accts);
         // Skip portfolio step when there is only one (or none) — go straight to ad accounts.
         setSelectedBusinessId(biz.length === 1 ? biz[0].id : biz.length === 0 ? "__all__" : null);
         return;
@@ -238,7 +283,7 @@ function ConnectorCard({ ws, connector, onChange, canEdit }: { ws: string; conne
         </span>
       </div>
 
-      {pendingId && accounts.length ? (
+      {pendingId && (accounts.length > 0 || businesses.length > 0) ? (
         <div className="mt-5 space-y-3">
           {selectedBusinessId === null && businesses.length > 1 ? (
             <>
@@ -277,39 +322,99 @@ function ConnectorCard({ ws, connector, onChange, canEdit }: { ws: string; conne
                     {selectedBusinessId && selectedBusinessId !== "__all__"
                       ? ` in ${businesses.find((b) => b.id === selectedBusinessId)?.name ?? "portfolio"}`
                       : ""}
-                    . Pages are linked automatically from the ad account.
+                    . Pick one or create a new one. Pages are linked automatically.
                   </>
                 ) : (
-                  <>Choose which ad account to use. Pages linked to that account are fetched automatically.</>
+                  <>Choose an ad account, or create a new one. Pages linked to that account are fetched automatically.</>
                 )}
               </p>
               {businesses.length > 1 ? (
                 <button
                   type="button"
                   className="text-[13px] font-medium text-link hover:underline"
-                  onClick={() => setSelectedBusinessId(null)}
+                  onClick={() => { setSelectedBusinessId(null); setCreatingAdAccount(false); }}
                 >
                   ← Change portfolio
                 </button>
               ) : null}
-              <ul className="divide-y divide-line overflow-hidden rounded-[10px] border border-line">
-                {filteredAccounts.map((a) => (
-                  <li key={a.id}>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => finishMetaAccount(a.id, a.business_id ?? selectedBusinessId)}
-                      className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left text-sm hover:bg-hover disabled:opacity-50"
+              {filteredAccounts.length ? (
+                <ul className="divide-y divide-line overflow-hidden rounded-[10px] border border-line">
+                  {filteredAccounts.map((a) => (
+                    <li key={a.id}>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => finishMetaAccount(a.id, a.business_id ?? selectedBusinessId)}
+                        className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left text-sm hover:bg-hover disabled:opacity-50"
+                      >
+                        <span className="font-medium text-ink">{a.name}</span>
+                        <span className="font-mono text-[12px] text-faint">{a.id}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-muted">No ad accounts in this portfolio yet. Create one below.</p>
+              )}
+
+              {creatingAdAccount ? (
+                <div className="space-y-3 rounded-[10px] border border-line bg-paper p-3.5">
+                  <p className="text-sm font-medium text-ink">Create ad account</p>
+                  <Field label="Name" value={newAdName} onChange={(e) => setNewAdName(e.target.value)} />
+                  <label className="block">
+                    <span className="mb-1.5 block text-[13px] font-medium text-ink">Currency</span>
+                    <select
+                      className="h-11 w-full rounded-[10px] border border-line bg-surface px-3.5 text-[15px] outline-none"
+                      value={newAdCurrency}
+                      onChange={(e) => setNewAdCurrency(e.target.value)}
                     >
-                      <span className="font-medium text-ink">{a.name}</span>
-                      <span className="font-mono text-[12px] text-faint">{a.id}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              {!filteredAccounts.length ? (
-                <p className="text-sm text-muted">No ad accounts in this portfolio. Pick another, or create an ad account in Meta Business Settings.</p>
-              ) : null}
+                      <option value="USD">USD</option>
+                      <option value="PKR">PKR</option>
+                      <option value="EUR">EUR</option>
+                      <option value="GBP">GBP</option>
+                      <option value="AED">AED</option>
+                      <option value="INR">INR</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="mb-1.5 block text-[13px] font-medium text-ink">Timezone</span>
+                    <select
+                      className="h-11 w-full rounded-[10px] border border-line bg-surface px-3.5 text-[15px] outline-none"
+                      value={newAdTimezone}
+                      onChange={(e) => setNewAdTimezone(e.target.value)}
+                    >
+                      <option value="1">America/Los Angeles</option>
+                      <option value="6">America/Chicago</option>
+                      <option value="7">America/New York</option>
+                      <option value="8">Asia/Dubai</option>
+                      <option value="58">Europe/London</option>
+                      <option value="71">Asia/Kolkata</option>
+                      <option value="105">Asia/Karachi</option>
+                    </select>
+                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    <Button size="sm" type="button" onClick={createMetaAdAccount} disabled={busy}>
+                      {busy ? "Creating…" : "Create & connect"}
+                    </Button>
+                    <Button size="sm" type="button" variant="ghost" onClick={() => setCreatingAdAccount(false)} disabled={busy}>
+                      Cancel
+                    </Button>
+                  </div>
+                  <p className="text-[12px] text-faint">
+                    Requires Business admin access. Meta limits how many ad accounts you can create via API. You’ll still need a payment method in Ads Manager for ads to deliver.
+                  </p>
+                </div>
+              ) : (
+                <Button
+                  size="sm"
+                  type="button"
+                  variant="secondary"
+                  disabled={busy || (!businesses.length && selectedBusinessId === "__all__")}
+                  onClick={() => setCreatingAdAccount(true)}
+                >
+                  Create new ad account
+                </Button>
+              )}
             </>
           )}
           <FormError>{formError}</FormError>
