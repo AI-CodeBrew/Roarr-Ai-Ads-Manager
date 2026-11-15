@@ -45,7 +45,8 @@ _(competitor-research, YYYY-MM-DD)_
 ## Ad account
 _(account-audit, YYYY-MM-DD)_
 - Last 30 days: spend <x> · purchases <x> · cost per purchase <x> · ROAS <x> (Meta-reported) vs break-even <x>
-- Structure: <...> · Top issues: <...>
+- First bottleneck: <step · rate vs benchmark> · Structure: <...> · Top waste: <...>
+- Top issues: <ordered by money at stake>
 
 ## Store and funnel
 _(store-audit, YYYY-MM-DD)_

@@ -39,7 +39,10 @@ Don't block on answers you can estimate: estimate, label it as an assumption, mo
 
 ## 3. Research in parallel (helpers)
 Start these together with the `task` tool, one helper each, so they run at the same time:
-`account-audit`, `store-audit`, `customer-research`, `competitor-research`.
+`store-audit`, `customer-research`, `competitor-research`.
+
+**Do not** start a free-form Meta dump in parallel. Meta ads follow Brand Manager order in step 4
+(`account-audit` already includes tracking → economics → inventory → diagnose → one summary).
 
 Every brief must stand alone (helpers don't see this chat). Include:
 - The store basics from step 1, the merchant's answers, and the `## Economics` section if you
@@ -50,8 +53,10 @@ Every brief must stand alone (helpers don't see this chat). Include:
   exactly in the skill's format, and the top 5 findings with the numbers behind them."
 
 ## 4. Then, yourself
-1. `unit-economics` (needs the merchant's answers and costs).
-2. `tracking-audit` (or a helper, if Meta is connected).
+1. `unit-economics` first if Economics is missing (costs / COD answers from step 2) — or let
+   `account-audit` compute them as its economics stage.
+2. `account-audit` when Meta is connected (full pipeline: tracking → economics → inventory →
+   diagnose → one Meta ads audit document). Skip if Meta is not connected; say so in the summary.
 3. `brand-positioning`, using what the helpers found.
 4. `growth-plan` last: it uses everything above.
 

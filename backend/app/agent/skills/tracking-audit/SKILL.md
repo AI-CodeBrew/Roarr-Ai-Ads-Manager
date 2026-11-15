@@ -59,6 +59,9 @@ to Meta is the long-term fix (a later Roarr feature). Don't propose hacks.
 - **At risk**: ratio drifting, no server events, low match quality, duplicates. Scale carefully.
 - **Healthy**: ratio in range, server events deduplicated, match quality 6+.
 
+## Budgets
+Prefer **≤ 3** sandbox `execute` calls. Batch pixel + stats + quality pulls.
+
 ## Output
 1. Document with `create_document`, title "Tracking audit (<Mon YYYY>)": verdict and "safe to
    scale", the Meta vs Shopify table, each finding with the fix as clear steps (most fixes are in
@@ -66,3 +69,8 @@ to Meta is the long-term fix (a later Roarr feature). Don't propose hacks.
 2. The `## Tracking` profile section (format in `/skills/onboarding/profile-template.md`).
 3. No changes during the audit. Anything Roarr can change through the API goes via `meta_write`
    with approval.
+
+## When called from `account-audit`
+Stay quiet: do not create a separate Tracking document and do not chat findings mid-flight. Return
+the verdict, safe-to-scale flag, Meta vs Shopify ratio, and match-quality notes to the parent; the
+parent folds them into the one Meta ads audit summary and may write `## Tracking` at the end.

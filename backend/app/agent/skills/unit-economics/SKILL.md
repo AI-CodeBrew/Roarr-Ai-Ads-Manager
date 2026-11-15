@@ -66,5 +66,6 @@ Read `shopify-data` first.
 1. The `## Economics` profile section (format in `/skills/onboarding/profile-template.md`) with
    inputs, sources (data / merchant / estimate), results and the date. Update it whenever an input
    changes; other skills rely on it.
-2. A short document "Unit economics (<Mon YYYY>)" when asked for or during onboarding: the table,
-   inputs and sources, the sensitivity table, and what it means for ads.
+2. A short document "Unit economics (<Mon YYYY>)" when asked for or during onboarding (skip a
+   separate doc when this is only a stage inside `account-audit` — return numbers to the parent):
+   the table, inputs and sources, the sensitivity table, and what it means for ads.

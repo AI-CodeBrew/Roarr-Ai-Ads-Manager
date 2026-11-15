@@ -1,85 +1,70 @@
 ---
 name: account-audit
-description: Audit the merchant's Meta ad account like a senior media buyer - health, structure, spend efficiency, wasted spend, learning phase, creative fatigue, funnel, settings - and rank fixes by money at stake. Use when asked to audit or review the ad account, why ads aren't working, or during onboarding.
+description: Full Meta ads audit like Brand Manager - tracking, unit economics, account inventory, then diagnose first bottleneck and waste - and deliver one ranked summary. Use when asked to audit or review the ad account, why ads aren't working, Media Buying Mode, or during onboarding.
 ---
 
-# Meta ad account audit
+# Meta ads audit (Brand Manager style)
 
-Goal: tell the merchant, with numbers, where the money goes, what's wasted, what's working, and
-the few changes that matter most. Read `meta-ads-data` first for how to query. Work in the sandbox;
-save pulls to `/workspace/*.csv` and reuse them.
+Goal: one honest picture of the Meta account — **what is broken first**, **what is wasting money**,
+**what to fix in order** — without a wall of charts. Same shape as Brand Manager's Media Buying
+Mode audit: measure → economics → inventory → diagnose → **one** summary.
 
-## Inputs
-- Break-even and target cost per purchase / ROAS from the store profile (`## Economics`). If
-  missing, run the `unit-economics` skill first or estimate (say so): without break-even, "good"
-  and "bad" ROAS mean nothing.
-- Periods: last 30 days vs the 30 before; last 7 days for fatigue and pacing; 90 days for history.
+You run the stages. Helpers may run individual stages if you brief them; **only you** write the
+final document and the `## Ad account` / related profile sections.
 
-## Pull
-1. Account: `name,currency,timezone_name,account_status,disable_reason,amount_spent,spend_cap`.
-   `account_status` 1 = active; anything else is the first finding.
-2. Campaigns, ad sets, ads with status, objective, `optimization_goal`, `bid_strategy`, budgets,
-   `promoted_object`, `attribution_spec`, `learning_stage_info` (ad sets), `created_time`,
-   `effective_status`, and for ads `creative{object_type}`.
-3. Insights at campaign, ad set and ad level (30 + prior 30 days) using the default campaign
-   results columns from `meta-ads-data`: Reach, Impression, 3sec (`video_view`), Thru Play
-   (`video_thruplay_watched_actions`), CTR (Link click) (`inline_link_click_ctr`), Add to cart,
-   Initiated checkout, Amount spent, ROAS, CPR, CPC, CPM — plus frequency and purchases for the
-   checks below. Funnel actions: `landing_page_view`, `omni_add_to_cart`,
-   `omni_initiated_checkout`, `omni_purchase`. Hook rate = 3sec / impressions.
-4. Daily account insights (90 days, `time_increment: 1`) for trend and seasonality.
+## Hard rules
+- **Order is fixed.** Do not skip ahead. Do not grade during inventory.
+- **Stay quiet between stages.** No mid-audit essays, no "here's what I found so far". Progress
+  via `write_todos` only. The merchant gets **one** reply at the end.
+- **Every number from code or a cited source**, with the period. Estimates labelled.
+- **No changes** on Meta or Shopify during the audit. Fixes are proposed; `meta_write` later with
+  approval.
+- **Budgets (recursion / Graph):** across the whole audit prefer **≤ 10** sandbox `execute` calls
+  and **≤ 8** `web_fetch`. Batch pulls. Cap campaign/ad set/ad pages (see stage skills).
 
-## Checks
-Score each area **Good / Needs work / Critical** and keep the evidence.
+## Prerequisites
+- Meta connected (system prompt). If not: stop, point to Connectors, offer store-only work.
+- Shopify connected strongly preferred for tracking + economics. If missing, say so and continue
+  with Meta-only where possible.
+- Read `meta-ads-data` once before the first Meta pull. Read `shopify-data` before Shopify pulls.
 
-**Health and settings**
-- Account status, spend cap, payment issues, disapproved ads or ads `WITH_ISSUES`.
-- Optimisation event: prospecting should optimise for purchases (not clicks or add to cart) once
-  the account gets ~50 purchases a week; below that, note the trade-off.
-- Attribution setting consistent across ad sets (usually 7-day click, 1-day view).
+## Stages (in order)
 
-**Structure**
-- Number of active campaigns / ad sets / ads vs budget. Budget spread so thin that ad sets can't
-  get ~50 purchases a week stays stuck in learning: flag ad sets whose daily budget is below about
-  7× the target cost per purchase, and any `learning_stage_info.status` of `FAIL` (learning limited).
-- Prospecting vs retargeting split (by campaign naming, audiences or exclusions). Retargeting
-  above ~25% of spend on a small store usually means paying for sales that would happen anyway.
-- Overlapping ad sets competing for the same people (same audiences in several ad sets).
+### 1. Tracking — read `/skills/tracking-audit/SKILL.md`
+Run the checks. Save the verdict (`healthy` / `at risk` / `broken`, safe to scale) and the Meta vs
+Shopify purchase ratio into workspace notes / your working memory. **Do not** create the Tracking
+document yet if this is a full account audit — fold the verdict into the final summary; you may
+still write `## Tracking` on the store profile at the end.
 
-**Efficiency and waste**
-- Per campaign / ad set / ad: cost per purchase and ROAS vs break-even and target.
-- Waste: spend on ad sets or ads with no purchases after spending more than 2× the target cost per
-  purchase; total it. This is usually the headline number.
-- Spend concentration: share of spend on the top 3 ads. One winner carrying everything is a risk.
-- Trend: last 30 vs prior 30 days (spend, CPM, CTR, cost per purchase). Say what moved first.
+If tracking is **broken**, note it as the top blocker; still finish inventory + diagnose so the
+merchant sees structure and waste, but lead the summary with "fix tracking first".
 
-**Creative**
-- Active ads per ad set, ages, format mix (image / video / carousel), share of spend on ads older
-  than 30 days.
-- Fatigue: frequency rising above ~3 (prospecting, 7 days) while CTR falls, or cost per purchase
-  up 30%+ week on week on the same ad.
-- Hook rate (video) and link CTR: compare ads against the account's own median before quoting any
-  outside benchmark; benchmarks vary a lot by market and category.
+### 2. Economics — read `/skills/unit-economics/SKILL.md`
+Get break-even and target CPA / ROAS (Meta-reported). Prefer existing `## Economics` in the store
+profile if dated within 30 days. Otherwise compute (ask once for costs if needed, or estimate and
+label). **Required before diagnose** — without break-even, "good ROAS" is meaningless.
 
-**Funnel (from Meta's actions)**
-- Landing page views → add to cart → checkout → purchase rates. A big drop at one step points to
-  the store (see `store-audit`) or tracking (see `tracking-audit`), not the ads.
-- Clicks vs landing page views: under ~70% suggests slow pages or accidental clicks.
+### 3. Inventory — read `/skills/meta-inventory/SKILL.md`
+State the account: structure, learning, creative ages, audiences, settings. **Facts only — do not
+diagnose or rank fixes here.**
 
-## Output
-1. Document with `create_document`, title "Meta ad account audit (<Mon YYYY>)":
-   - Summary: 3-5 lines, with the wasted-spend number and the single biggest fix.
-   - Scorecard table: area, score, one-line reason.
-   - Findings, ranked by money at stake: what we saw (numbers, period), why it matters, what to do.
-   - Quick wins (this week) vs structural changes (next month).
-   - Appendix: account totals for the period, then a **campaign-wise** table (one row per
-     campaign) with: Campaign, Reach, Impression, 3sec, Thru Play, CTR (Link click), Add to cart,
-     Initiated checkout, Amount spent, ROAS, CPR, CPC, CPM. Sort by Amount spent. If the merchant
-     only asked for account-level, the account summary is enough — skip the campaign table.
-2. The `## Ad account` profile section (format in `/skills/onboarding/profile-template.md`).
-3. Never change anything during an audit. Proposed changes go through `meta_write` later, with
-   approval.
+### 4. Diagnose — read `/skills/meta-diagnose/SKILL.md`
+Use inventory + economics + tracking. Compute the **first funnel bottleneck** (deterministic helper
+preferred), rank waste, and produce the ordered fix list. Still no merchant-facing essay — prepare
+the payload for stage 5.
 
-Plain words: in prose say "cost per purchase" for CPR and "people who saw it too often" for
-frequency; keep the appendix column headers as CPR / the customise set above. Use the account
-currency.
+### 5. One summary (you)
+1. Document with `create_document`, title **"Meta ads audit (<Mon YYYY>)"** — short:
+   - Headline: first bottleneck + whether the account is above / at / below break-even.
+   - Tracking one-liner (verdict + safe to scale).
+   - Top **5** findings, each with the number and the period, ordered by money at stake.
+   - What to do **this week** (3–5 concrete steps). Detail can live in bullets; no second audit doc.
+2. Update store profile sections: `## Ad account`, and `## Tracking` / `## Economics` if you ran
+   those stages fresh (formats in `/skills/onboarding/profile-template.md`).
+3. Reply in chat: the same headline, the top 3 findings with numbers, and the week-1 list. Point at
+   the document; don't paste it.
+
+## Onboarding
+When called from `onboarding`, still follow this pipeline. Helpers may own stages 1–4 if briefed
+with stand-alone context; **you** still own stage 5 and the profile paste. Do not run a separate
+free-form "account health dump" in parallel — this skill replaces that.

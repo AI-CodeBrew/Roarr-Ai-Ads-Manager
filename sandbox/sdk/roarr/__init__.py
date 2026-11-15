@@ -25,7 +25,7 @@ import urllib.request
 from collections.abc import Iterator
 from typing import Any
 
-__all__ = ["RoarrError", "WriteNeedsApproval", "shopify", "meta"]
+__all__ = ["RoarrError", "WriteNeedsApproval", "shopify", "meta"]  # diagnose: from roarr.diagnose import …
 
 
 class RoarrError(Exception):
