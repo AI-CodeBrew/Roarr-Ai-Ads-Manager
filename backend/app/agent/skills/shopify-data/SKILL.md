@@ -72,6 +72,9 @@ BRAND = "{ shop { brand { logo { image { url } } squareLogo { image { url } } co
 - Keep `first` ≤ 100 and nested connections small: query cost multiplies. On a `THROTTLED`
   error, the proxy retries; if it persists, narrow the date range or fields.
 - Cache what you fetched in `/workspace/*.csv` and reuse it later in the conversation.
+- For audits and overviews: **do not** `paginate` the whole catalog or months of orders until
+  exhaustion. Use a date window, `first: 50–100`, and stop after you have enough for the answer
+  (e.g. top 10 products). Full-catalog walks burn recursion and often fail the run.
 
 ## Changing the store
 Call the `shopify_write` tool (never from the sandbox) with the mutation and variables, plus what
