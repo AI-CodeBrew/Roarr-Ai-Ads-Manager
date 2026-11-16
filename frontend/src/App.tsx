@@ -10,7 +10,7 @@ import MembersSettings from "./pages/settings/Members";
 import MemorySettings from "./pages/settings/Memory";
 import OrganizationSettings from "./pages/settings/Organization";
 import UsageSettings from "./pages/settings/Usage";
-import AdminPage from "./pages/Admin";
+import AdminApp from "./pages/admin";
 import LandingPage from "./pages/Landing";
 import { DataDeletionPage, PrivacyPage } from "./pages/Legal";
 import LoginPage from "./pages/Login";
@@ -49,7 +49,7 @@ export default function App() {
       <Route path="/login" element={<GuestOnly><LoginPage /></GuestOnly>} />
       <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/data-deletion" element={<DataDeletionPage />} />
-      <Route path="/admin" element={<AdminPage />} />
+      <Route path="/admin/*" element={<AdminApp />} />
       <Route element={<RequireAuth><AppShell /></RequireAuth>}>
         <Route path="/chat" element={<ChatRoute />} />
         <Route path="/chat/:conversationId" element={<ChatRoute />} />
