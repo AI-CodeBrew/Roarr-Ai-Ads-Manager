@@ -228,6 +228,17 @@ function ConnectorCard({ ws, connector, onChange, canEdit }: { ws: string; conne
         <div className="min-w-0 flex-1">
           <h2 className="text-[15px] font-semibold tracking-[-0.01em]">{connector.name}</h2>
           <p className="mt-0.5 text-[13px] leading-relaxed text-muted">{connector.description}</p>
+          {isMeta && connected ? (
+            <p className="mt-1.5 text-[13px] text-ink">
+              <span className="text-muted">Ad account:</span>{" "}
+              <span className="font-medium">
+                {connector.config.ad_account_name || health?.account_name || "Connected"}
+              </span>
+              {connector.config.ad_account_id ? (
+                <span className="ml-1.5 font-mono text-[12px] text-faint">{connector.config.ad_account_id}</span>
+              ) : null}
+            </p>
+          ) : null}
         </div>
         <span
           className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium ${

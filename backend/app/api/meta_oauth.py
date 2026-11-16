@@ -45,6 +45,7 @@ async def _save_meta(
     access_token: str,
     ad_account_id: str,
     business_id: str | None = None,
+    ad_account_name: str | None = None,
 ) -> dict[str, Any]:
     """Persist Meta creds; auto-resolve Page from the ad account (promote_pages)."""
     pages = await oauth.list_promote_pages(access_token, ad_account_id)
@@ -54,6 +55,8 @@ async def _save_meta(
         payload["business_id"] = business_id
     if page_id:
         payload["page_id"] = page_id
+    if ad_account_name:
+        payload["ad_account_name"] = ad_account_name.strip()
     return await connectors_svc.save_credentials(
         db,
         workspace_id=workspace_id,
@@ -162,6 +165,7 @@ async def meta_oauth_complete(
             access_token=pending.access_token,
             ad_account_id=account_id,
             business_id=business_id,
+            ad_account_name=str(account.get("name") or "").strip() or None,
         )
     except connectors_svc.ConnectorCheckError as e:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, {"fields": {e.field: e.message}}) from None

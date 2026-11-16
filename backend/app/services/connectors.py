@@ -265,8 +265,15 @@ async def save_credentials(
     creds = spec.schema.model_validate(payload).model_dump(exclude_none=True)
     secrets = {k: v for k, v in creds.items() if k in spec.secret_fields}
     config = {k: v for k, v in creds.items() if k not in spec.secret_fields}
+    # Display-only fields (not in the credentials schema) still get stored in config.
+    for key in ("ad_account_name",):
+        if payload.get(key):
+            config[key] = str(payload[key]).strip()
     if get_settings().connector_verify:
         config["health"] = await check(provider, creds)  # raises ConnectorCheckError if it can't work
+        # Keep a stable name on the card even when health is later refreshed.
+        if provider == "meta" and (config.get("health") or {}).get("account_name"):
+            config["ad_account_name"] = config["health"]["account_name"]
 
     row = await db.scalar(
         select(ConnectorCredential).where(
@@ -300,7 +307,10 @@ async def recheck(db: AsyncSession, *, workspace_id: uuid.UUID, provider: str) -
     except ConnectorCheckError as exc:
         health = {"checked_at": _now(), "error": exc.message, "warnings": []}
         row.status = "needs_reconnect"
-    row.config = {**row.config, "health": health}
+    next_config = {**row.config, "health": health}
+    if provider == "meta" and health.get("account_name"):
+        next_config["ad_account_name"] = health["account_name"]
+    row.config = next_config
     await db.commit()
     await db.refresh(row)
     return describe(provider, row)
