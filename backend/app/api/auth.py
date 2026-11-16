@@ -9,6 +9,7 @@ from app.config import get_settings
 from app.db.models import Organization, OrganizationMember, User, Workspace, WorkspaceMember
 from app.services import accounts
 from app.services.permissions import effective
+from app.services.platform_admin import is_platform_admin
 from app.services.security import hash_password, verify_password
 
 router = APIRouter(tags=["auth"])
@@ -65,7 +66,12 @@ async def me_payload(db: DB, user: User) -> dict[str, Any]:
         )
     ).all()
     return {
-        "user": {"id": str(user.id), "name": user.name, "email": user.email},
+        "user": {
+            "id": str(user.id),
+            "name": user.name,
+            "email": user.email,
+            "is_platform_admin": is_platform_admin(user),
+        },
         "organizations": [{"id": str(o.id), "name": o.name, "role": r} for o, r in orgs],
         "workspaces": [
             {
@@ -86,6 +92,13 @@ async def signup(body: SignUpIn, response: Response, db: DB) -> dict[str, Any]:
         result = await accounts.sign_up(db, name=body.name, email=body.email, password=body.password)
     except accounts.EmailTakenError:
         raise HTTPException(status.HTTP_409_CONFLICT, "An account with this email already exists") from None
+    if result.user.approval_status != "approved":
+        # Pending: no cookie — they cannot use the product until a platform admin approves.
+        return {
+            "status": "pending",
+            "message": "Your account is awaiting admin approval. You'll be able to log in once it's approved.",
+            "email": result.user.email,
+        }
     _set_cookie(response, await accounts.create_session(db, result.user.id))
     return await me_payload(db, result.user)
 
@@ -97,6 +110,16 @@ async def login(body: LoginIn, response: Response, db: DB) -> dict[str, Any]:
     except accounts.DeactivatedError:
         raise HTTPException(
             status.HTTP_403_FORBIDDEN, "This account has been deactivated. Ask your workspace admin to turn it back on."
+        ) from None
+    except accounts.PendingApprovalError:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "Your account is awaiting admin approval. You'll be able to log in once it's approved.",
+        ) from None
+    except accounts.RejectedError:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "This signup request was not approved. Contact support if you think that's a mistake.",
         ) from None
     if user is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Incorrect email or password")

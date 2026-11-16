@@ -103,6 +103,13 @@ class Settings(BaseSettings):
     agent_recursion_limit: int = 250
     run_event_ttl_seconds: int = 24 * 3600
 
+    # Comma-separated emails that can open /admin and approve signups.
+    # Matching emails are auto-approved on signup so you are never locked out.
+    platform_admin_emails: str = ""
+
+    def platform_admin_email_set(self) -> set[str]:
+        return {e.strip().lower() for e in self.platform_admin_emails.split(",") if e.strip()}
+
     @property
     def checkpoint_db_url(self) -> str:
         """LangGraph's Postgres checkpointer uses psycopg, not asyncpg.

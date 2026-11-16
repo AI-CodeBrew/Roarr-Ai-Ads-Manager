@@ -36,7 +36,7 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
 // ---- types ---------------------------------------------------------------
 
 export interface Me {
-  user: { id: string; name: string; email: string };
+  user: { id: string; name: string; email: string; is_platform_admin?: boolean };
   organizations: { id: string; name: string; role: string }[];
   workspaces: { id: string; name: string; organization_id: string; role: string; permissions?: Permissions }[];
 }

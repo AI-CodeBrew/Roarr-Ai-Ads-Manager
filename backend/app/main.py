@@ -13,6 +13,7 @@ from psycopg_pool import AsyncConnectionPool
 
 from app.agent.runner import fail_orphaned_runs
 from app.api import (
+    admin,
     auth,
     connectors,
     conversations,
@@ -96,6 +97,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     for module in (
+        admin,
         auth,
         connectors,
         conversations,

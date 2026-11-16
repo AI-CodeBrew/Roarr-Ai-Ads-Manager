@@ -21,6 +21,24 @@ class DeactivatedError(Exception):
     """Right password, but an admin has deactivated the account."""
 
 
+class PendingApprovalError(Exception):
+    """Right password, but a platform admin has not approved the account yet."""
+
+
+class RejectedError(Exception):
+    """Right password, but signup was rejected."""
+
+
+def can_sign_in(user: User) -> None:
+    """Raise if this user must not receive a session."""
+    if not user.is_active:
+        raise DeactivatedError
+    if user.approval_status == "pending":
+        raise PendingApprovalError
+    if user.approval_status == "rejected":
+        raise RejectedError
+
+
 @dataclass
 class SignUpResult:
     user: User
@@ -33,13 +51,25 @@ def normalize_email(email: str) -> str:
 
 
 async def sign_up(db: AsyncSession, *, name: str, email: str, password: str) -> SignUpResult:
-    """Create a user, their organization (as owner) and a first workspace — atomically."""
+    """Create a user, their organization (as owner) and a first workspace — atomically.
+
+    Self-serve signups are `pending` until a platform admin approves (unless the email is in
+    PLATFORM_ADMIN_EMAILS). No session is created here — the auth route decides that.
+    """
     email = normalize_email(email)
     name = name.strip()
     if await db.scalar(select(User.id).where(User.email == email)):
         raise EmailTakenError
+    settings = get_settings()
+    # Tests keep immediate access; platform admins are never locked out of their own signup.
+    approved = settings.app_env == "test" or email in settings.platform_admin_email_set()
     try:
-        user = User(name=name, email=email, password_hash=hash_password(password))
+        user = User(
+            name=name,
+            email=email,
+            password_hash=hash_password(password),
+            approval_status="approved" if approved else "pending",
+        )
         db.add(user)
         await db.flush()
 
@@ -63,8 +93,7 @@ async def sign_up(db: AsyncSession, *, name: str, email: str, password: str) -> 
 async def authenticate(db: AsyncSession, *, email: str, password: str) -> User | None:
     user = await db.scalar(select(User).where(User.email == normalize_email(email)))
     if user and verify_password(user.password_hash, password):
-        if not user.is_active:
-            raise DeactivatedError
+        can_sign_in(user)  # Deactivated / pending / rejected
         return user
     return None
 
@@ -81,7 +110,12 @@ async def user_for_session(db: AsyncSession, token: str) -> User | None:
     row = await db.execute(
         select(User)
         .join(Session, Session.user_id == User.id)
-        .where(Session.token_hash == hash_token(token), Session.expires_at > datetime.now(UTC), User.is_active)
+        .where(
+            Session.token_hash == hash_token(token),
+            Session.expires_at > datetime.now(UTC),
+            User.is_active,
+            User.approval_status == "approved",
+        )
     )
     return row.scalar_one_or_none()
 

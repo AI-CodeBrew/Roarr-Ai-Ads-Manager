@@ -5,6 +5,12 @@ import { api, ApiError, type Me } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import AuthLayout from "./AuthLayout";
 
+type SignupResult = Me | { status: "pending"; message: string; email: string };
+
+function isPending(res: SignupResult): res is { status: "pending"; message: string; email: string } {
+  return "status" in res && res.status === "pending";
+}
+
 export default function SignUpPage() {
   const { setMe } = useAuth();
   const navigate = useNavigate();
@@ -12,6 +18,7 @@ export default function SignUpPage() {
   const [errors, setErrors] = useState<Partial<Record<keyof typeof form, string>>>({});
   const [formError, setFormError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [pendingMsg, setPendingMsg] = useState("");
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -29,13 +36,40 @@ export default function SignUpPage() {
 
     setBusy(true);
     try {
-      setMe(await api<Me>("/auth/signup", { method: "POST", json: form }));
+      const res = await api<SignupResult>("/auth/signup", { method: "POST", json: form });
+      if (isPending(res)) {
+        setPendingMsg(res.message);
+        return;
+      }
+      setMe(res);
       navigate("/chat", { replace: true });
     } catch (err) {
       setFormError(err instanceof ApiError ? err.message : "Couldn't create the account. Try again.");
     } finally {
       setBusy(false);
     }
+  }
+
+  if (pendingMsg) {
+    return (
+      <AuthLayout
+        title="Awaiting approval"
+        subtitle="Your account was created, but an admin needs to approve it before you can log in."
+        footer={
+          <>
+            Already approved?{" "}
+            <Link to="/login" className="font-medium text-link underline-offset-4 hover:underline">
+              Log in
+            </Link>
+          </>
+        }
+      >
+        <div className="rounded-xl border border-line bg-surface px-4 py-5 text-[15px] leading-relaxed text-ink">
+          {pendingMsg}
+          <p className="mt-3 text-sm text-muted">We’ll unlock your workspace as soon as you’re approved.</p>
+        </div>
+      </AuthLayout>
+    );
   }
 
   return (

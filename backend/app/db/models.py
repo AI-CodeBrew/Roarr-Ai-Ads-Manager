@@ -42,6 +42,10 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255))
     # False = deactivated by an admin: can't sign in, sessions are ended.
     is_active: Mapped[bool] = mapped_column(Boolean, server_default="true", default=True)
+    # Self-serve signup starts as pending until a platform admin approves.
+    # Teammates created by an org admin, and accounts that existed before this column, are approved.
+    # pending | approved | rejected
+    approval_status: Mapped[str] = mapped_column(String(20), server_default="approved", default="approved", index=True)
     # Set when an organization's admin created this account for a teammate. That organization's
     # admins may reset its password, deactivate it and delete it; accounts people signed up for
     # themselves (NULL) are never managed by anyone else.

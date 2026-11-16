@@ -178,7 +178,11 @@ async def add_member(body: AddMemberIn, ws: CurrentWorkspace, user: CurrentUser,
         target = existing
     else:
         target = User(
-            name=body.name, email=email, password_hash=hash_password(body.password), managed_by=ws.organization_id
+            name=body.name,
+            email=email,
+            password_hash=hash_password(body.password),
+            managed_by=ws.organization_id,
+            approval_status="approved",  # teammates skip the public signup queue
         )
         db.add(target)
         try:
