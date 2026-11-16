@@ -17,6 +17,7 @@ export default function AdminEditUser() {
   const [approval, setApproval] = useState("approved");
   const [creditsGranted, setCreditsGranted] = useState("0");
   const [addCredits, setAddCredits] = useState("");
+  const [newPassword, setNewPassword] = useState("");
   const [error, setError] = useState("");
   const [flash, setFlash] = useState("");
   const [busy, setBusy] = useState(false);
@@ -103,11 +104,34 @@ export default function AdminEditUser() {
     }
   }
 
-  async function resetPassword() {
+  async function setPasswordManual() {
+    if (!userId) return;
+    const plain = newPassword.trim();
+    if (plain.length < 8) {
+      setError("Password must be at least 8 characters");
+      return;
+    }
+    if (!confirm("Set this password? Their current sessions will end.")) return;
+    setBusy(true);
+    setError("");
+    try {
+      const password = await cache.resetPassword(userId, plain);
+      setNewPassword("");
+      setFlash(`Password set: ${password}`);
+    } catch (err) {
+      setError(toError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function generatePassword() {
     if (!userId || !confirm("Generate a new password? Their current sessions will end.")) return;
     setBusy(true);
+    setError("");
     try {
       const password = await cache.resetPassword(userId);
+      setNewPassword("");
       setFlash(`New password: ${password}`);
     } catch (err) {
       setError(toError(err));
@@ -213,9 +237,6 @@ export default function AdminEditUser() {
           <Button type="submit" disabled={busy}>
             {busy ? "Saving…" : "Save changes"}
           </Button>
-          <Button type="button" variant="secondary" disabled={busy} onClick={() => void resetPassword()}>
-            Reset password
-          </Button>
           <button
             type="button"
             className="inline-flex h-10 items-center px-3 text-sm font-medium text-muted hover:text-ink"
@@ -225,6 +246,30 @@ export default function AdminEditUser() {
           </button>
         </div>
       </form>
+
+      <div className="rounded-xl border border-line bg-paper p-5 shadow-card">
+        <h2 className="text-sm font-semibold text-ink">Password</h2>
+        <p className="mt-1 text-[13px] text-muted">Set one yourself, or auto-generate. Either way ends their current sessions.</p>
+        <div className="mt-3 space-y-3">
+          <Field
+            label="New password"
+            type="password"
+            autoComplete="new-password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            hint="At least 8 characters"
+            placeholder="Enter a password to set manually"
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" disabled={busy || newPassword.trim().length < 8} onClick={() => void setPasswordManual()}>
+              Set password
+            </Button>
+            <Button type="button" variant="secondary" disabled={busy} onClick={() => void generatePassword()}>
+              Auto-generate
+            </Button>
+          </div>
+        </div>
+      </div>
 
       <div className="rounded-xl border border-line bg-paper p-5 shadow-card">
         <h2 className="text-sm font-semibold text-ink">Give credits</h2>

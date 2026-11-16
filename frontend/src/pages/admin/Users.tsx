@@ -61,10 +61,19 @@ export default function AdminUsers() {
   }
 
   async function resetPassword(id: string) {
-    if (!confirm("Generate a new password for this user? Their current sessions will end.")) return;
+    const entered = window.prompt(
+      "Enter a new password (min 8 characters), or leave blank to auto-generate.\nTheir current sessions will end.",
+    );
+    if (entered === null) return; // cancelled
+    const manual = entered.trim();
+    if (manual && manual.length < 8) {
+      setError("Password must be at least 8 characters");
+      return;
+    }
     setBusyId(id);
+    setError("");
     try {
-      const password = await cache.resetPassword(id);
+      const password = await cache.resetPassword(id, manual || undefined);
       setFlash(`New password: ${password}`);
       setRows((prev) => prev?.map((u) => (u.id === id ? { ...u, active_sessions: 0 } : u)) ?? prev);
     } catch (err) {

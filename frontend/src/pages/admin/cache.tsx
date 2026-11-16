@@ -19,7 +19,7 @@ interface AdminCacheApi {
   approve: (id: string) => Promise<void>;
   reject: (id: string) => Promise<void>;
   setActive: (id: string, active: boolean) => Promise<AdminUserCard>;
-  resetPassword: (id: string) => Promise<string>;
+  resetPassword: (id: string, password?: string) => Promise<string>;
   afterCreate: (user: AdminUserCard) => void;
   patchUser: (user: Partial<AdminUser> & { id: string }) => void;
   bump: number; // subscribe to re-render when cache mutates
@@ -163,10 +163,10 @@ export function AdminCacheProvider({ children }: { children: ReactNode }) {
         return card;
       },
 
-      resetPassword: async (id) => {
+      resetPassword: async (id, password) => {
         const res = await api<{ password: string }>(`/admin/users/${id}/reset-password`, {
           method: "POST",
-          json: {},
+          json: password ? { password } : {},
         });
         // Sessions cleared server-side; just zero the session counters on the row if present
         patchUserEverywhere(id, { active_sessions: 0 } as Partial<AdminUser>);
