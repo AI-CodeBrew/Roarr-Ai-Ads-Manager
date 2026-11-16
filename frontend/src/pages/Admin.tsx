@@ -1,9 +1,8 @@
 import { Check, Shield, X } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
-import { Link, Navigate } from "react-router-dom";
-import { Logo } from "../components/ui";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
+import { Button, Field, FormError, Logo } from "../components/ui";
 import { api, ApiError } from "../lib/api";
-import { useAuth } from "../lib/auth";
 import { formatDate, formatUsd, relativeTime } from "../lib/format";
 
 interface PendingUser {
@@ -18,7 +17,6 @@ interface AdminUser {
   name: string;
   email: string;
   created_at: string | null;
-  is_platform_admin: boolean;
   organizations: { name: string; role: string }[];
   chats_total: number;
   runs_30d: number;
@@ -35,7 +33,13 @@ interface Overview {
 }
 
 export default function AdminPage() {
-  const { me, loading } = useAuth();
+  const [checking, setChecking] = useState(true);
+  const [authed, setAuthed] = useState(false);
+  const [adminEmail, setAdminEmail] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loginError, setLoginError] = useState("");
+  const [loginBusy, setLoginBusy] = useState(false);
   const [data, setData] = useState<Overview | null>(null);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -45,23 +49,51 @@ export default function AdminPage() {
       setData(await api<Overview>("/admin/overview"));
       setError("");
     } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        setAuthed(false);
+        return;
+      }
       setError(err instanceof ApiError ? err.message : "Couldn't load admin data");
     }
   }, []);
 
   useEffect(() => {
-    if (me?.user.is_platform_admin) void load();
-  }, [me, load]);
+    api<{ authenticated: boolean; email: string | null }>("/admin/session")
+      .then((s) => {
+        setAuthed(s.authenticated);
+        setAdminEmail(s.email);
+        if (s.authenticated) void load();
+      })
+      .catch(() => setAuthed(false))
+      .finally(() => setChecking(false));
+  }, [load]);
 
-  if (loading) {
-    return (
-      <div className="grid h-full place-items-center" role="status" aria-label="Loading">
-        <Logo className="animate-pulse" />
-      </div>
-    );
+  async function login(e: FormEvent) {
+    e.preventDefault();
+    setLoginBusy(true);
+    setLoginError("");
+    try {
+      const res = await api<{ ok: boolean; email: string }>("/admin/login", {
+        method: "POST",
+        json: { email, password },
+      });
+      setAuthed(true);
+      setAdminEmail(res.email);
+      setPassword("");
+      await load();
+    } catch (err) {
+      setLoginError(err instanceof ApiError ? err.message : "Couldn't log in");
+    } finally {
+      setLoginBusy(false);
+    }
   }
-  if (!me) return <Navigate to="/login" replace />;
-  if (!me.user.is_platform_admin) return <Navigate to="/chat" replace />;
+
+  async function logout() {
+    await api("/admin/logout", { method: "POST" }).catch(() => undefined);
+    setAuthed(false);
+    setAdminEmail(null);
+    setData(null);
+  }
 
   async function decide(userId: string, status: "approved" | "rejected") {
     setBusyId(userId);
@@ -75,6 +107,65 @@ export default function AdminPage() {
     }
   }
 
+  if (checking) {
+    return (
+      <div className="grid h-full place-items-center" role="status" aria-label="Loading">
+        <Logo className="animate-pulse" />
+      </div>
+    );
+  }
+
+  if (!authed) {
+    return (
+      <div className="flex min-h-full items-center justify-center bg-canvas px-5 py-12">
+        <div className="w-full max-w-[400px]">
+          <div className="mb-8 flex items-center gap-2.5">
+            <Logo />
+            <span className="h-5 w-px bg-line" aria-hidden />
+            <span className="flex items-center gap-1.5 text-sm font-medium text-muted">
+              <Shield className="size-3.5" /> Admin
+            </span>
+          </div>
+          <h1 className="font-display text-[30px] leading-tight font-semibold tracking-[-0.025em] text-near">
+            Admin sign in
+          </h1>
+          <p className="mt-2 text-[15px] text-muted">Separate from merchant accounts. Approve signups and review usage.</p>
+          <form onSubmit={login} className="mt-8 space-y-4">
+            <Field
+              label="Email"
+              type="email"
+              autoComplete="username"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoFocus
+              required
+              placeholder="admin@…"
+            />
+            <Field
+              label="Password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              placeholder="Admin password"
+            />
+            <FormError>{loginError}</FormError>
+            <Button type="submit" className="mt-1 h-12 w-full text-[15px]" disabled={loginBusy}>
+              {loginBusy ? "Signing in…" : "Sign in"}
+            </Button>
+          </form>
+          <p className="mt-7 text-sm text-muted">
+            Looking for the product?{" "}
+            <Link to="/login" className="font-medium text-link underline-offset-4 hover:underline">
+              Merchant login
+            </Link>
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   const counts = data?.counts;
 
   return (
@@ -82,18 +173,23 @@ export default function AdminPage() {
       <header className="border-b border-line bg-paper">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4">
           <div className="flex items-center gap-3">
-            <Link to="/chat" className="shrink-0">
-              <Logo />
-            </Link>
+            <Logo />
             <span className="hidden h-5 w-px bg-line sm:block" aria-hidden />
             <div className="flex items-center gap-2 text-ink">
               <Shield className="size-4 text-muted" />
               <h1 className="font-display text-lg font-semibold tracking-[-0.02em]">Admin</h1>
             </div>
           </div>
-          <Link to="/chat" className="text-sm font-medium text-link underline-offset-4 hover:underline">
-            Back to app
-          </Link>
+          <div className="flex items-center gap-3 text-sm">
+            {adminEmail ? <span className="hidden text-muted sm:inline">{adminEmail}</span> : null}
+            <button
+              type="button"
+              onClick={() => void logout()}
+              className="font-medium text-link underline-offset-4 hover:underline"
+            >
+              Log out
+            </button>
+          </div>
         </div>
       </header>
 
@@ -119,11 +215,9 @@ export default function AdminPage() {
         </section>
 
         <section>
-          <div className="mb-3 flex items-end justify-between gap-3">
-            <div>
-              <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-near">Pending requests</h2>
-              <p className="mt-1 text-sm text-muted">New signups stay locked out until you approve them.</p>
-            </div>
+          <div className="mb-3">
+            <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-near">Pending requests</h2>
+            <p className="mt-1 text-sm text-muted">New signups stay locked out until you approve them.</p>
           </div>
           {!data ? (
             <p className="text-sm text-muted">Loading…</p>
@@ -169,7 +263,7 @@ export default function AdminPage() {
         <section>
           <div className="mb-3">
             <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-near">Active users</h2>
-            <p className="mt-1 text-sm text-muted">Who’s in, what they’ve connected, and how much they run.</p>
+            <p className="mt-1 text-sm text-muted">Who is in, what they have connected, and how much they run.</p>
           </div>
           {!data ? (
             <p className="text-sm text-muted">Loading…</p>
@@ -192,14 +286,7 @@ export default function AdminPage() {
                     return (
                       <tr key={u.id} className="border-t border-line align-top">
                         <td className="px-5 py-3">
-                          <p className="font-medium text-ink">
-                            {u.name}
-                            {u.is_platform_admin ? (
-                              <span className="ml-2 rounded-md bg-stone px-1.5 py-0.5 text-[11px] font-medium text-muted">
-                                admin
-                              </span>
-                            ) : null}
-                          </p>
+                          <p className="font-medium text-ink">{u.name}</p>
                           <p className="text-[13px] text-muted">{u.email}</p>
                           <p className="mt-0.5 text-[12px] text-faint">
                             {u.organizations[0]?.name ?? "—"} · since {formatDate(u.created_at)}
@@ -220,11 +307,6 @@ export default function AdminPage() {
                           ) : (
                             <span className="text-faint">No connectors</span>
                           )}
-                          {u.connectors.length ? (
-                            <p className="mt-1 max-w-[200px] truncate text-[11px] text-faint">
-                              {u.connectors.map((c) => c.workspace).filter((v, i, a) => a.indexOf(v) === i).join(", ")}
-                            </p>
-                          ) : null}
                         </td>
                         <td className="px-3 py-3 text-right tabular-nums text-muted">{u.chats_total}</td>
                         <td className="px-3 py-3 text-right tabular-nums text-muted">{u.runs_30d}</td>

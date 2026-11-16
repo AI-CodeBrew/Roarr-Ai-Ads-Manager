@@ -53,16 +53,14 @@ def normalize_email(email: str) -> str:
 async def sign_up(db: AsyncSession, *, name: str, email: str, password: str) -> SignUpResult:
     """Create a user, their organization (as owner) and a first workspace — atomically.
 
-    Self-serve signups are `pending` until a platform admin approves (unless the email is in
-    PLATFORM_ADMIN_EMAILS). No session is created here — the auth route decides that.
+    Self-serve signups are `pending` until a platform admin approves via /admin.
+    No session is created here — the auth route decides that. Tests auto-approve.
     """
     email = normalize_email(email)
     name = name.strip()
     if await db.scalar(select(User.id).where(User.email == email)):
         raise EmailTakenError
-    settings = get_settings()
-    # Tests keep immediate access; platform admins are never locked out of their own signup.
-    approved = settings.app_env == "test" or email in settings.platform_admin_email_set()
+    approved = get_settings().app_env == "test"
     try:
         user = User(
             name=name,

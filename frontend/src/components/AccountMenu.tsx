@@ -1,4 +1,4 @@
-import { Check, ChevronRight, ChevronsUpDown, LogOut, Plus, Shield } from "lucide-react";
+import { Check, ChevronRight, ChevronsUpDown, LogOut, Plus } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
@@ -236,18 +236,6 @@ export default function AccountMenu({ collapsed }: { collapsed: boolean }) {
       </div>
       <Divider />
       <div className="p-1 pb-1.5">
-        {me.user.is_platform_admin ? (
-          <button
-            type="button"
-            onClick={() => {
-              setOpen(false);
-              navigate("/admin");
-            }}
-            className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] text-ink hover:bg-hover"
-          >
-            <Shield className="size-4" /> Admin
-          </button>
-        ) : null}
         <button
           type="button"
           onClick={() => logout().then(() => navigate("/login"))}

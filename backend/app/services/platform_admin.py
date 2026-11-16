@@ -9,7 +9,6 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.config import get_settings
 from app.db.models import (
     ConnectorCredential,
     Conversation,
@@ -21,11 +20,6 @@ from app.db.models import (
     Workspace,
     WorkspaceMember,
 )
-from app.services.accounts import normalize_email
-
-
-def is_platform_admin(user: User) -> bool:
-    return normalize_email(user.email) in get_settings().platform_admin_email_set()
 
 
 def user_card(u: User) -> dict[str, Any]:
@@ -149,7 +143,6 @@ async def list_users_with_usage(db: AsyncSession) -> list[dict[str, Any]]:
         out.append(
             {
                 **user_card(u),
-                "is_platform_admin": is_platform_admin(u),
                 "organizations": orgs.get(u.id, []),
                 "chats_total": chats.get(u.id, 0),
                 "runs_30d": usage["runs"],

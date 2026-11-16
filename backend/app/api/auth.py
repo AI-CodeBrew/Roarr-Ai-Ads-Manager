@@ -9,7 +9,6 @@ from app.config import get_settings
 from app.db.models import Organization, OrganizationMember, User, Workspace, WorkspaceMember
 from app.services import accounts
 from app.services.permissions import effective
-from app.services.platform_admin import is_platform_admin
 from app.services.security import hash_password, verify_password
 
 router = APIRouter(tags=["auth"])
@@ -66,12 +65,7 @@ async def me_payload(db: DB, user: User) -> dict[str, Any]:
         )
     ).all()
     return {
-        "user": {
-            "id": str(user.id),
-            "name": user.name,
-            "email": user.email,
-            "is_platform_admin": is_platform_admin(user),
-        },
+        "user": {"id": str(user.id), "name": user.name, "email": user.email},
         "organizations": [{"id": str(o.id), "name": o.name, "role": r} for o, r in orgs],
         "workspaces": [
             {
