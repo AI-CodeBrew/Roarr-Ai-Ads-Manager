@@ -58,7 +58,11 @@ export default function AdminDashboard() {
         )}
       </section>
 
-      <section className="grid gap-3 sm:grid-cols-3">
+      <section className="grid gap-3 sm:grid-cols-4">
+        <div className="rounded-xl border border-line bg-paper px-4 py-3">
+          <p className="text-[12px] font-medium text-muted">Spend total</p>
+          <p className="mt-1 text-xl font-semibold tabular-nums">{c ? formatUsd(c.cost_usd_total ?? 0) : "…"}</p>
+        </div>
         <div className="rounded-xl border border-line bg-paper px-4 py-3">
           <p className="text-[12px] font-medium text-muted">Total accounts</p>
           <p className="mt-1 text-xl font-semibold tabular-nums">{c?.total ?? "…"}</p>

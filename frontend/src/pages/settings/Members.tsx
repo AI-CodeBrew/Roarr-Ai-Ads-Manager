@@ -36,7 +36,7 @@ const AREAS: { id: AccessArea; label: string; text: string; levels: AccessLevel[
   },
   { id: "integrations", label: "Integrations", text: "Store and ad account connections", levels: ["none", "read", "write"] },
   { id: "knowledge", label: "Knowledge", text: "Store profile and agent notes", levels: ["none", "read", "write"] },
-  { id: "usage", label: "Usage & costs", text: "Spend and run figures", levels: ["none", "read"] },
+  { id: "usage", label: "Plans", text: "Credit balance and usage", levels: ["none", "read"] },
 ];
 
 interface Access {

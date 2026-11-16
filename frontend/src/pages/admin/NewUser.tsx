@@ -11,6 +11,7 @@ export default function AdminNewUser() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [credits, setCredits] = useState("500");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [createdPass, setCreatedPass] = useState("");
@@ -20,8 +21,10 @@ export default function AdminNewUser() {
     setBusy(true);
     setError("");
     try {
-      const body: { name: string; email: string; password?: string } = { name, email };
+      const body: { name: string; email: string; password?: string; credits_granted?: number } = { name, email };
       if (password.trim()) body.password = password.trim();
+      const granted = Number.parseInt(credits, 10);
+      if (!Number.isNaN(granted) && granted >= 0) body.credits_granted = granted;
       const res = await api<AdminUserCard & { password: string }>("/admin/users", { method: "POST", json: body });
       cache.afterCreate(res);
       setCreatedPass(res.password);
@@ -77,6 +80,14 @@ export default function AdminNewUser() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           hint="Leave blank to auto-generate one"
+        />
+        <Field
+          label="Credits"
+          type="number"
+          min={0}
+          value={credits}
+          onChange={(e) => setCredits(e.target.value)}
+          hint="Starting credit allotment (merchants see credits, not dollar cost)"
         />
         <FormError>{error}</FormError>
         <div className="flex gap-2 pt-1">

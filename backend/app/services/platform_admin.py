@@ -22,11 +22,13 @@ from app.db.models import (
     Workspace,
     WorkspaceMember,
 )
+from app.services import credits as credits_svc
 from app.services.accounts import EmailTakenError, end_sessions, normalize_email
 from app.services.security import hash_password
 
 
-def user_card(u: User) -> dict[str, Any]:
+def user_card(u: User, *, used_usd: float = 0.0) -> dict[str, Any]:
+    snap = credits_svc.credits_snapshot(granted=u.credits_granted, used_usd=used_usd)
     return {
         "id": str(u.id),
         "name": u.name,
@@ -35,7 +37,50 @@ def user_card(u: User) -> dict[str, Any]:
         "is_active": u.is_active,
         "created_at": u.created_at.isoformat() if u.created_at else None,
         "managed_by": str(u.managed_by) if u.managed_by else None,
+        **snap,
     }
+
+
+async def _user_cost_totals(db: AsyncSession, user_ids: list[uuid.UUID]) -> dict[uuid.UUID, dict[str, float]]:
+    """All-time and 30d cost (USD) per user from runs they created."""
+    if not user_ids:
+        return {}
+    since = datetime.now(UTC) - timedelta(days=30)
+    totals: dict[uuid.UUID, dict[str, float]] = {
+        uid: {"cost_usd_total": 0.0, "cost_usd_30d": 0.0, "runs_total": 0, "runs_30d": 0}
+        for uid in user_ids
+    }
+    for uid, n, cost in (
+        await db.execute(
+            select(
+                Run.created_by,
+                func.count(Run.id),
+                func.coalesce(func.sum(Run.usage["cost_usd"].as_float()), 0.0),
+            )
+            .where(Run.created_by.in_(user_ids))
+            .group_by(Run.created_by)
+        )
+    ).all():
+        if uid is None:
+            continue
+        totals[uid]["runs_total"] = int(n)
+        totals[uid]["cost_usd_total"] = float(cost or 0)
+    for uid, n, cost in (
+        await db.execute(
+            select(
+                Run.created_by,
+                func.count(Run.id),
+                func.coalesce(func.sum(Run.usage["cost_usd"].as_float()), 0.0),
+            )
+            .where(Run.created_by.in_(user_ids), Run.created_at >= since)
+            .group_by(Run.created_by)
+        )
+    ).all():
+        if uid is None:
+            continue
+        totals[uid]["runs_30d"] = int(n)
+        totals[uid]["cost_usd_30d"] = float(cost or 0)
+    return totals
 
 
 def _cost(u: Any, key: str = "cost_usd") -> float:
@@ -70,10 +115,17 @@ async def dashboard_stats(db: AsyncSession) -> dict[str, Any]:
     cost_raw = await db.scalar(
         select(func.coalesce(func.sum(Run.usage["cost_usd"].as_float()), 0.0)).where(Run.created_at >= since)
     )
+    cost_total_raw = await db.scalar(
+        select(func.coalesce(func.sum(Run.usage["cost_usd"].as_float()), 0.0))
+    )
     try:
         cost_usd_30d = round(float(cost_raw or 0), 4)
     except (TypeError, ValueError):
         cost_usd_30d = 0.0
+    try:
+        cost_usd_total = round(float(cost_total_raw or 0), 4)
+    except (TypeError, ValueError):
+        cost_usd_total = 0.0
 
     recent_pending = (
         await db.execute(
@@ -89,6 +141,7 @@ async def dashboard_stats(db: AsyncSession) -> dict[str, Any]:
             "total": total,
             "runs_30d": runs_30d,
             "cost_usd_30d": cost_usd_30d,
+            "cost_usd_total": cost_usd_total,
         },
         "recent_pending": [user_card(u) for u in recent_pending],
     }
@@ -121,23 +174,7 @@ async def list_users(db: AsyncSession, *, status: str | None = None) -> list[dic
         return []
 
     ids = [u.id for u in users]
-    since = datetime.now(UTC) - timedelta(days=30)
-
-    runs_30d = {
-        uid: {"runs": int(n), "cost_usd": float(cost or 0)}
-        for uid, n, cost in (
-            await db.execute(
-                select(
-                    Run.created_by,
-                    func.count(Run.id),
-                    func.coalesce(func.sum(Run.usage["cost_usd"].as_float()), 0.0),
-                )
-                .where(Run.created_by.in_(ids), Run.created_at >= since)
-                .group_by(Run.created_by)
-            )
-        ).all()
-        if uid is not None
-    }
+    costs = await _user_cost_totals(db, ids)
 
     chats = {
         uid: int(n)
@@ -187,21 +224,144 @@ async def list_users(db: AsyncSession, *, status: str | None = None) -> list[dic
 
     out: list[dict[str, Any]] = []
     for u in users:
-        usage = runs_30d.get(u.id, {"runs": 0, "cost_usd": 0.0})
+        usage = costs.get(u.id, {"runs": 0, "runs_30d": 0, "cost_usd_total": 0.0, "cost_usd_30d": 0.0})
         sess = sessions.get(u.id, {"last_session_at": None, "active_sessions": 0})
         out.append(
             {
-                **user_card(u),
+                **user_card(u, used_usd=float(usage["cost_usd_total"])),
                 "organizations": orgs.get(u.id, []),
                 "chats_total": chats.get(u.id, 0),
-                "runs_30d": usage["runs"],
-                "cost_usd_30d": round(float(usage["cost_usd"]), 4),
+                "runs_30d": int(usage["runs_30d"]),
+                "runs_total": int(usage["runs_total"]),
+                "cost_usd_30d": round(float(usage["cost_usd_30d"]), 4),
+                "cost_usd_total": round(float(usage["cost_usd_total"]), 4),
                 "connectors": connectors.get(u.id, []),
                 "active_sessions": sess["active_sessions"],
                 "last_session_at": sess["last_session_at"],
             }
         )
     return out
+
+
+async def get_user(db: AsyncSession, user_id: uuid.UUID) -> dict[str, Any]:
+    user = await db.get(User, user_id)
+    if user is None:
+        raise LookupError("user not found")
+    costs = await _user_cost_totals(db, [user_id])
+    usage = costs.get(user_id, {"runs_total": 0, "runs_30d": 0, "cost_usd_total": 0.0, "cost_usd_30d": 0.0})
+
+    org_rows = (
+        await db.execute(
+            select(Organization.name, OrganizationMember.role)
+            .join(Organization, Organization.id == OrganizationMember.organization_id)
+            .where(OrganizationMember.user_id == user_id)
+        )
+    ).all()
+    connector_rows = (
+        await db.execute(
+            select(ConnectorCredential.provider)
+            .join(Workspace, Workspace.id == ConnectorCredential.workspace_id)
+            .join(WorkspaceMember, WorkspaceMember.workspace_id == Workspace.id)
+            .where(WorkspaceMember.user_id == user_id, ConnectorCredential.status == "connected")
+            .distinct()
+        )
+    ).scalars().all()
+    chats_total = int(
+        await db.scalar(
+            select(func.count(Conversation.id)).where(Conversation.created_by == user_id)
+        )
+        or 0
+    )
+    sess = (
+        await db.execute(
+            select(func.max(Session.created_at), func.count(Session.id)).where(
+                Session.user_id == user_id, Session.expires_at > datetime.now(UTC)
+            )
+        )
+    ).one()
+    last_session_at, active_sessions = sess[0], int(sess[1] or 0)
+
+    return {
+        **user_card(user, used_usd=float(usage["cost_usd_total"])),
+        "organizations": [{"name": name, "role": role} for name, role in org_rows],
+        "chats_total": chats_total,
+        "runs_30d": int(usage["runs_30d"]),
+        "runs_total": int(usage["runs_total"]),
+        "cost_usd_30d": round(float(usage["cost_usd_30d"]), 4),
+        "cost_usd_total": round(float(usage["cost_usd_total"]), 4),
+        "connectors": list(connector_rows),
+        "active_sessions": active_sessions,
+        "last_session_at": last_session_at.isoformat() if last_session_at else None,
+    }
+
+
+async def update_user(
+    db: AsyncSession,
+    user_id: uuid.UUID,
+    *,
+    name: str | None = None,
+    email: str | None = None,
+    is_active: bool | None = None,
+    approval_status: str | None = None,
+    credits_granted: int | None = None,
+) -> User:
+    user = await db.get(User, user_id)
+    if user is None:
+        raise LookupError("user not found")
+    if name is not None:
+        name = name.strip()
+        if not name:
+            raise ValueError("name required")
+        user.name = name
+    if email is not None:
+        email = normalize_email(email)
+        other = await db.scalar(select(User.id).where(User.email == email, User.id != user_id))
+        if other:
+            raise EmailTakenError
+        if email != user.email:
+            user.email = email
+            await end_sessions(db, user.id)
+    if is_active is not None:
+        user.is_active = is_active
+        if not is_active:
+            await end_sessions(db, user.id)
+    if approval_status is not None:
+        if approval_status not in ("approved", "rejected", "pending"):
+            raise ValueError("invalid status")
+        user.approval_status = approval_status
+        if approval_status == "approved":
+            user.is_active = True
+            if user.credits_granted <= 0:
+                user.credits_granted = credits_svc.DEFAULT_SIGNUP_CREDITS
+        else:
+            await end_sessions(db, user.id)
+    if credits_granted is not None:
+        if credits_granted < 0:
+            raise ValueError("credits cannot be negative")
+        user.credits_granted = int(credits_granted)
+    try:
+        await db.commit()
+    except IntegrityError as exc:
+        await db.rollback()
+        raise EmailTakenError from exc
+    await db.refresh(user)
+    return user
+
+
+async def grant_credits(db: AsyncSession, user_id: uuid.UUID, amount: int) -> User:
+    """Add credits to the user's allotment (amount may be negative to claw back)."""
+    if amount == 0:
+        raise ValueError("amount required")
+    user = await db.get(User, user_id)
+    if user is None:
+        raise LookupError("user not found")
+    new_total = int(user.credits_granted or 0) + int(amount)
+    if new_total < 0:
+        raise ValueError("credits cannot go below zero")
+    user.credits_granted = new_total
+    await db.commit()
+    await db.refresh(user)
+    return user
 
 
 async def set_approval(db: AsyncSession, user_id: uuid.UUID, status: str) -> User:
@@ -213,6 +373,8 @@ async def set_approval(db: AsyncSession, user_id: uuid.UUID, status: str) -> Use
     user.approval_status = status
     if status == "approved":
         user.is_active = True
+        if int(user.credits_granted or 0) <= 0:
+            user.credits_granted = credits_svc.DEFAULT_SIGNUP_CREDITS
     else:
         await end_sessions(db, user.id)
     await db.commit()
@@ -233,7 +395,12 @@ async def set_active(db: AsyncSession, user_id: uuid.UUID, active: bool) -> User
 
 
 async def create_user(
-    db: AsyncSession, *, name: str, email: str, password: str | None = None
+    db: AsyncSession,
+    *,
+    name: str,
+    email: str,
+    password: str | None = None,
+    credits_granted: int | None = None,
 ) -> tuple[User, str]:
     """Create an approved merchant account (+ org + workspace). Returns user and plaintext password."""
     email = normalize_email(email)
@@ -245,6 +412,9 @@ async def create_user(
     plain = password.strip() if password else secrets.token_urlsafe(12)
     if len(plain) < 8:
         raise ValueError("password must be at least 8 characters")
+    allotment = credits_svc.DEFAULT_SIGNUP_CREDITS if credits_granted is None else int(credits_granted)
+    if allotment < 0:
+        raise ValueError("credits cannot be negative")
     try:
         user = User(
             name=name,
@@ -252,6 +422,7 @@ async def create_user(
             password_hash=hash_password(plain),
             approval_status="approved",
             is_active=True,
+            credits_granted=allotment,
         )
         db.add(user)
         await db.flush()

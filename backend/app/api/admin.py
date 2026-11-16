@@ -61,10 +61,23 @@ class CreateUserIn(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     email: EmailStr
     password: str | None = Field(default=None, min_length=8, max_length=200)
+    credits_granted: int | None = Field(default=None, ge=0, le=10_000_000)
 
 
 class ResetPasswordIn(BaseModel):
     password: str | None = Field(default=None, min_length=8, max_length=200)
+
+
+class UpdateUserIn(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    email: EmailStr | None = None
+    is_active: bool | None = None
+    approval_status: Literal["approved", "rejected", "pending"] | None = None
+    credits_granted: int | None = Field(default=None, ge=0, le=10_000_000)
+
+
+class GrantCreditsIn(BaseModel):
+    amount: int = Field(..., ge=-10_000_000, le=10_000_000)
 
 
 @router.get("/session")
@@ -118,12 +131,58 @@ async def users(
 @router.post("/users", status_code=status.HTTP_201_CREATED)
 async def create_user(body: CreateUserIn, _: AdminSession, db: DB) -> dict[str, Any]:
     try:
-        user, plain = await admin_svc.create_user(db, name=body.name, email=body.email, password=body.password)
+        user, plain = await admin_svc.create_user(
+            db,
+            name=body.name,
+            email=body.email,
+            password=body.password,
+            credits_granted=body.credits_granted,
+        )
     except EmailTakenError:
         raise HTTPException(status.HTTP_409_CONFLICT, "An account with this email already exists") from None
     except ValueError as exc:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from None
     return {**admin_svc.user_card(user), "password": plain}
+
+
+@router.get("/users/{user_id}")
+async def get_user(user_id: uuid.UUID, _: AdminSession, db: DB) -> dict[str, Any]:
+    try:
+        return await admin_svc.get_user(db, user_id)
+    except LookupError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found") from None
+
+
+@router.patch("/users/{user_id}")
+async def update_user(user_id: uuid.UUID, body: UpdateUserIn, _: AdminSession, db: DB) -> dict[str, Any]:
+    try:
+        await admin_svc.update_user(
+            db,
+            user_id,
+            name=body.name,
+            email=str(body.email) if body.email is not None else None,
+            is_active=body.is_active,
+            approval_status=body.approval_status,
+            credits_granted=body.credits_granted,
+        )
+        return await admin_svc.get_user(db, user_id)
+    except LookupError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found") from None
+    except EmailTakenError:
+        raise HTTPException(status.HTTP_409_CONFLICT, "An account with this email already exists") from None
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from None
+
+
+@router.post("/users/{user_id}/credits")
+async def grant_credits(user_id: uuid.UUID, body: GrantCreditsIn, _: AdminSession, db: DB) -> dict[str, Any]:
+    try:
+        await admin_svc.grant_credits(db, user_id, body.amount)
+        return await admin_svc.get_user(db, user_id)
+    except LookupError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found") from None
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc)) from None
 
 
 @router.post("/users/{user_id}/approval")

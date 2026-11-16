@@ -5,6 +5,7 @@ import { api } from "../../lib/api";
 import { AdminCacheProvider } from "./cache";
 import AdminDashboard from "./Dashboard";
 import AdminLogin from "./AdminLogin";
+import AdminEditUser from "./EditUser";
 import AdminNewUser from "./NewUser";
 import AdminPending from "./Pending";
 import AdminShell from "./AdminShell";
@@ -53,6 +54,7 @@ export default function AdminApp() {
           <Route path="pending" element={<AdminPending />} />
           <Route path="users" element={<AdminUsers />} />
           <Route path="users/new" element={<AdminNewUser />} />
+          <Route path="users/:userId" element={<AdminEditUser />} />
           <Route path="*" element={<Navigate to="dashboard" replace />} />
         </Route>
       </Routes>

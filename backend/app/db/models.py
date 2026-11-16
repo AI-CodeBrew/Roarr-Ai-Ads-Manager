@@ -50,6 +50,8 @@ class User(Base):
     # admins may reset its password, deactivate it and delete it; accounts people signed up for
     # themselves (NULL) are never managed by anyone else.
     managed_by: Mapped[uuid.UUID | None] = _fk("organizations.id", nullable=True, ondelete="SET NULL")
+    # Credits allotted by platform admin. Used credits = sum(run cost_usd) × CREDITS_PER_USD.
+    credits_granted: Mapped[int] = mapped_column(Integer, server_default="0", default=0)
     created_at: Mapped[datetime] = _created()
 
 

@@ -122,10 +122,12 @@ async def test_conversation_and_workspace_usage(client):
     assert usage["cost_usd"] == 0  # the offline demo is free
 
     totals = (await client.get(f"/api/workspaces/{ws}/usage")).json()
-    assert totals["cost_usd_total"] == 0 and totals["cost_usd_30d"] == 0
+    assert totals["credits_used_total"] == 0 and totals["credits_used_30d"] == 0
+    assert "credits_granted" in totals and "credits_remaining" in totals
     assert totals["runs_30d"] == 2 and totals["runs_total"] == 2
     assert [(m["model"], m["runs"]) for m in totals["by_model_30d"]] == [("scripted:demo", 2)]
     assert totals["by_model_30d"][0]["output_tokens"] > 0
+    assert totals["by_model_30d"][0]["credits"] == 0
 
 
 def test_reasoning_summary_parts_get_paragraph_breaks():

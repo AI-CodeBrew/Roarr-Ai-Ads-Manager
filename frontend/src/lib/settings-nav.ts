@@ -1,4 +1,4 @@
-import { BarChart3, BookOpenText, Building2, Plug, UserRound, Users, type LucideIcon } from "lucide-react";
+import { BookOpenText, Building2, CreditCard, Plug, UserRound, Users, type LucideIcon } from "lucide-react";
 
 // Settings sections shown in the sidebar (settings mode) and their routes.
 export const SETTINGS_SECTIONS: { heading: string; items: { id: string; label: string; to: string; icon: LucideIcon }[] }[] = [
@@ -11,7 +11,7 @@ export const SETTINGS_SECTIONS: { heading: string; items: { id: string; label: s
     items: [
       { id: "connectors", label: "Integrations", to: "/settings/connectors", icon: Plug },
       { id: "memory", label: "Knowledge", to: "/settings/memory", icon: BookOpenText },
-      { id: "usage", label: "Usage & costs", to: "/settings/usage", icon: BarChart3 },
+      { id: "plans", label: "Plans", to: "/settings/plans", icon: CreditCard },
     ],
   },
   {

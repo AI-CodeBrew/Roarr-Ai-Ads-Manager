@@ -306,13 +306,17 @@ export interface ConversationUsage {
 }
 
 export interface WorkspaceUsage {
-  cost_usd_total: number;
-  cost_usd_30d: number;
+  credits_granted: number;
+  credits_used: number;
+  credits_remaining: number;
+  credits_used_30d: number;
+  credits_used_total: number;
   runs_30d: number;
   runs_total?: number;
-  model_cost_usd_30d?: number;
-  tool_cost_usd_30d?: number;
-  by_model_30d?: { model: string; cost_usd: number; runs: number; input_tokens: number; output_tokens: number }[];
+  by_model_30d?: { model: string; credits: number; runs: number; input_tokens: number; output_tokens: number }[];
+  // Legacy admin-only fields (not returned to merchants anymore)
+  cost_usd_total?: number;
+  cost_usd_30d?: number;
 }
 
 export interface Run {

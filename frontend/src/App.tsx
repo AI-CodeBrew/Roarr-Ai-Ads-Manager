@@ -9,7 +9,7 @@ import GeneralSettings from "./pages/settings/General";
 import MembersSettings from "./pages/settings/Members";
 import MemorySettings from "./pages/settings/Memory";
 import OrganizationSettings from "./pages/settings/Organization";
-import UsageSettings from "./pages/settings/Usage";
+import PlansSettings from "./pages/settings/Plans";
 import AdminApp from "./pages/admin";
 import LandingPage from "./pages/Landing";
 import { DataDeletionPage, PrivacyPage } from "./pages/Legal";
@@ -57,7 +57,8 @@ export default function App() {
         <Route path="/settings/general" element={<GeneralSettings />} />
         <Route path="/settings/connectors" element={<ConnectorsPage />} />
         <Route path="/settings/memory" element={<MemorySettings />} />
-        <Route path="/settings/usage" element={<UsageSettings />} />
+        <Route path="/settings/plans" element={<PlansSettings />} />
+        <Route path="/settings/usage" element={<Navigate to="/settings/plans" replace />} />
         <Route path="/settings/organization" element={<OrganizationSettings />} />
         <Route path="/settings/members" element={<MembersSettings />} />
         <Route path="/connectors" element={<Navigate to="/settings/connectors" replace />} />

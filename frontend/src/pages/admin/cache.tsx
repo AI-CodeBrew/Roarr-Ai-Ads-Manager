@@ -21,6 +21,7 @@ interface AdminCacheApi {
   setActive: (id: string, active: boolean) => Promise<AdminUserCard>;
   resetPassword: (id: string) => Promise<string>;
   afterCreate: (user: AdminUserCard) => void;
+  patchUser: (user: Partial<AdminUser> & { id: string }) => void;
   bump: number; // subscribe to re-render when cache mutates
 }
 
@@ -181,6 +182,13 @@ export function AdminCacheProvider({ children }: { children: ReactNode }) {
         });
         touch();
         void _user;
+      },
+
+      patchUser: (user) => {
+        patchUserEverywhere(user.id, user);
+        // Clear lists so filters refetch with spend/credits
+        users.current = {};
+        touch();
       },
     }),
     [bump, once, patchDashboardCounts, patchUserEverywhere],

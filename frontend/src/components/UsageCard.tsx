@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { WorkspaceUsage } from "../lib/api";
-import { formatTokens, formatUsd } from "../lib/format";
+import { formatCredits, formatTokens, usdToCredits } from "../lib/format";
 
 export interface ChatStats {
   costUsd: number;
@@ -15,10 +15,11 @@ export interface ChatStats {
 const contextPct = (chat: ChatStats | null) =>
   chat?.contextWindow ? Math.min(100, (chat.contextTokens / chat.contextWindow) * 100) : 0;
 
-/** Spend and context for the open chat, plus the workspace's recent total. */
+/** Credits and context for the open chat, plus the workspace's recent total. */
 export function UsageCard({ chat, workspace }: { chat: ChatStats | null; workspace: WorkspaceUsage | null }) {
   const pct = contextPct(chat);
   const bar = pct > 85 ? "bg-danger" : pct > 60 ? "bg-warn" : "bg-agent";
+  const chatCredits = chat ? usdToCredits(chat.costUsd) : 0;
   return (
     <div className="w-72 rounded-xl border border-line bg-canvas px-4 py-3.5 text-sm shadow-pop">
       {chat ? (
@@ -30,10 +31,10 @@ export function UsageCard({ chat, workspace }: { chat: ChatStats | null; workspa
           <dl className="space-y-1.5">
             <div
               className="flex justify-between gap-3"
-              title={`Estimated from list prices. ${chat.inputTokens.toLocaleString()} input and ${chat.outputTokens.toLocaleString()} output tokens across ${chat.modelCalls} model calls.`}
+              title={`${chat.inputTokens.toLocaleString()} input and ${chat.outputTokens.toLocaleString()} output tokens across ${chat.modelCalls} model calls.`}
             >
-              <dt className="text-muted">Cost (est.)</dt>
-              <dd className="font-medium tabular-nums">{formatUsd(chat.costUsd)}</dd>
+              <dt className="text-muted">Credits</dt>
+              <dd className="font-medium tabular-nums">{formatCredits(chatCredits)}</dd>
             </div>
             <div className="flex justify-between gap-3" title="Size of the conversation the agent carries into its next step">
               <dt className="text-muted">Context</dt>
@@ -58,8 +59,9 @@ export function UsageCard({ chat, workspace }: { chat: ChatStats | null; workspa
       ) : null}
       {workspace ? (
         <p className={`text-xs text-faint ${chat ? "mt-3 border-t border-hairline pt-3" : ""}`}>
-          Workspace, last 30 days: <span className="text-muted tabular-nums">{formatUsd(workspace.cost_usd_30d)}</span> across{" "}
-          {workspace.runs_30d} {workspace.runs_30d === 1 ? "run" : "runs"}
+          Credits left: <span className="text-muted tabular-nums">{formatCredits(workspace.credits_remaining)}</span>
+          {" · "}
+          last 30 days: <span className="text-muted tabular-nums">{formatCredits(workspace.credits_used_30d)}</span>
         </p>
       ) : null}
     </div>
@@ -89,7 +91,7 @@ function ContextRing({ pct }: { pct: number }) {
   );
 }
 
-/** In the chat header: cost and context at a glance; click for the details. */
+/** In the chat header: credits and context at a glance; click for the details. */
 export default function UsagePill({ chat, workspace }: { chat: ChatStats; workspace: WorkspaceUsage | null }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -111,11 +113,12 @@ export default function UsagePill({ chat, workspace }: { chat: ChatStats; worksp
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        title="Cost and context for this chat"
+        title="Credits and context for this chat"
         className={`flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12.5px] font-medium transition-colors ${open ? "border-agent/50 bg-wash" : "border-line bg-canvas hover:bg-hover"}`}
       >
         <ContextRing pct={pct} />
-        <span className="tabular-nums">{formatUsd(chat.costUsd)}</span>
+        <span className="tabular-nums">{formatCredits(usdToCredits(chat.costUsd))}</span>
+        <span className="hidden text-faint sm:inline">cr</span>
         <span className="hidden text-faint sm:inline">·</span>
         <span className="hidden font-normal text-muted tabular-nums sm:inline">{formatTokens(chat.contextTokens)}</span>
         {chat.live ? <span className="size-1.5 animate-pulse rounded-full bg-accent" aria-label="Updating live" /> : null}

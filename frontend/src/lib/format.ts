@@ -5,6 +5,20 @@ export function formatUsd(v: number): string {
   return `$${v.toFixed(2)}`;
 }
 
+/** Merchant-facing credits (100 per $1 list-price usage). */
+export const CREDITS_PER_USD = 100;
+
+export function usdToCredits(usd: number): number {
+  return Math.round((usd || 0) * CREDITS_PER_USD * 100) / 100;
+}
+
+export function formatCredits(v: number): string {
+  if (!v) return "0";
+  if (Math.abs(v) < 1) return v.toFixed(2).replace(/\.?0+$/, "") || "0";
+  if (Number.isInteger(v)) return v.toLocaleString();
+  return v.toLocaleString(undefined, { maximumFractionDigits: 2 });
+}
+
 export function formatTokens(n: number): string {
   if (n >= 1_000_000) return `${+(n / 1_000_000).toFixed(n % 1_000_000 ? 2 : 0)}M`;
   if (n >= 1_000) return `${+(n / 1_000).toFixed(1)}k`;

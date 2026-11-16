@@ -7,7 +7,7 @@ per-area overrides ("custom access"), so an admin can open or close one area for
     approvals     none | write          approve or reject changes to the store and ad account
     integrations  none | read | write   store and ad account connections
     knowledge     none | read | write   the store profile and the agent's notes
-    usage         none | read           cost and usage figures
+    usage         none | read           plan credits and usage figures
 
 Owners and admins always have everything, and only they manage the team.
 """

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { formatDate, formatUsd, relativeTime } from "../../lib/format";
+import { formatCredits, formatDate, formatUsd, relativeTime } from "../../lib/format";
 import { toError, useAdminCache } from "./cache";
 import type { AdminUser } from "./types";
 
@@ -79,7 +79,7 @@ export default function AdminUsers() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-[-0.02em] text-near">Users</h1>
-          <p className="mt-1 text-sm text-muted">Activate, suspend, or reset passwords.</p>
+          <p className="mt-1 text-sm text-muted">Edit accounts, credits, spend, and access.</p>
         </div>
         <Link
           to="/admin/users/new"
@@ -128,6 +128,7 @@ export default function AdminUsers() {
                 <th className="px-3 py-2.5 font-medium">Uses</th>
                 <th className="px-3 py-2.5 text-right font-medium">Runs 30d</th>
                 <th className="px-3 py-2.5 text-right font-medium">Spend</th>
+                <th className="px-3 py-2.5 text-right font-medium">Credits</th>
                 <th className="px-3 py-2.5 text-right font-medium">Last seen</th>
                 <th className="px-5 py-2.5 text-right font-medium">Actions</th>
               </tr>
@@ -138,7 +139,9 @@ export default function AdminUsers() {
                 return (
                   <tr key={u.id} className="border-t border-line align-top">
                     <td className="px-5 py-3">
-                      <p className="font-medium text-ink">{u.name}</p>
+                      <Link to={`/admin/users/${u.id}`} className="font-medium text-ink hover:underline">
+                        {u.name}
+                      </Link>
                       <p className="text-[13px] text-muted">{u.email}</p>
                       <p className="mt-0.5 text-[12px] text-faint">
                         {u.organizations[0]?.name ?? "—"} · {formatDate(u.created_at)}
@@ -179,10 +182,25 @@ export default function AdminUsers() {
                       )}
                     </td>
                     <td className="px-3 py-3 text-right tabular-nums text-muted">{u.runs_30d}</td>
-                    <td className="px-3 py-3 text-right font-medium tabular-nums">{formatUsd(u.cost_usd_30d)}</td>
+                    <td className="px-3 py-3 text-right font-medium tabular-nums">
+                      <div>{formatUsd(u.cost_usd_30d)}</div>
+                      <div className="text-[11px] font-normal text-faint">{formatUsd(u.cost_usd_total ?? 0)} total</div>
+                    </td>
+                    <td className="px-3 py-3 text-right tabular-nums">
+                      <div className="font-medium">{formatCredits(u.credits_remaining ?? 0)} left</div>
+                      <div className="text-[11px] text-faint">
+                        {formatCredits(u.credits_used ?? 0)} / {formatCredits(u.credits_granted ?? 0)}
+                      </div>
+                    </td>
                     <td className="px-3 py-3 text-right text-muted">{u.last_session_at ? relativeTime(u.last_session_at) : "—"}</td>
                     <td className="px-5 py-3 text-right">
                       <div className="flex flex-wrap justify-end gap-1.5">
+                        <Link
+                          to={`/admin/users/${u.id}`}
+                          className="rounded-lg border border-line px-2 py-1 text-[12px] font-medium hover:bg-hover"
+                        >
+                          Edit
+                        </Link>
                         {u.approval_status === "approved" ? (
                           suspended ? (
                             <button
