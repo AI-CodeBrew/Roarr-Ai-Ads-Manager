@@ -51,6 +51,8 @@ export interface ConnectorField {
   label: string;
   secret: boolean;
   placeholder: string;
+  /** Display-only value injected by the API (store name / ad account name). */
+  value?: string;
 }
 
 export interface ConnectorHealth {

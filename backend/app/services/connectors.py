@@ -195,7 +195,22 @@ async def check_shopify(shop_domain: str, access_token: str) -> dict[str, Any]:
         ) from None
     have = set(scopes)
     warnings = [f"Missing scope {s}: Roarr can't {what}." for s, what in SHOPIFY_SCOPES.items() if s not in have]
-    return {"checked_at": _now(), "granted": scopes, "warnings": warnings}
+    shop_name: str | None = None
+    try:
+        body = await shopify_client.graphql(
+            shop_domain=shop_domain,
+            access_token=access_token,
+            api_version=get_settings().shopify_api_version,
+            query="{ shop { name } }",
+        )
+        shop_name = ((body.get("data") or {}).get("shop") or {}).get("name") or None
+    except PlatformError:
+        pass  # scopes already proved the token; name is display-only
+    out: dict[str, Any] = {"checked_at": _now(), "granted": scopes, "warnings": warnings}
+    if shop_name:
+        out["shop_name"] = shop_name
+        out["account_name"] = shop_name  # same shape as Meta health for the UI
+    return out
 
 
 async def check(provider: str, creds: dict[str, Any]) -> dict[str, Any]:
@@ -236,18 +251,61 @@ def describe(provider: str, row: ConnectorCredential | None) -> dict[str, Any]:
     if row:
         secrets = row.secrets or {}
         config = {k: v for k, v in (row.config or {}).items() if k != "health"}
+        health = (row.config or {}).get("health") or {}
         # Surface auto-resolved portfolio / Page when present (read-only in the UI field list).
         for name in oauth_only:
             if config.get(name):
                 label = spec.schema.model_fields[name].title or name
                 fields.append({"name": name, "label": label, "secret": False, "placeholder": ""})
+
+        # Inject display-only names under the right parent field (shop domain / business portfolio).
+        display_fields: list[dict[str, Any]] = []
+        for f in fields:
+            display_fields.append(f)
+            if provider == "shopify" and f["name"] == "shop_domain":
+                shop_name = config.get("shop_name") or health.get("shop_name") or health.get("account_name")
+                if shop_name:
+                    display_fields.append(
+                        {"name": "shop_name", "label": "Store name", "secret": False, "placeholder": "", "value": shop_name}
+                    )
+            if provider == "meta" and f["name"] == "business_id":
+                ad_name = config.get("ad_account_name") or health.get("account_name")
+                if ad_name:
+                    display_fields.append(
+                        {
+                            "name": "ad_account_name",
+                            "label": "Ad account",
+                            "secret": False,
+                            "placeholder": "",
+                            "value": ad_name,
+                        }
+                    )
+        # Meta without a business_id: still show the ad account name under the ad account id.
+        if provider == "meta" and not config.get("business_id"):
+            ad_name = config.get("ad_account_name") or health.get("account_name")
+            if ad_name and not any(f["name"] == "ad_account_name" for f in display_fields):
+                rebuilt: list[dict[str, Any]] = []
+                for f in display_fields:
+                    rebuilt.append(f)
+                    if f["name"] == "ad_account_id":
+                        rebuilt.append(
+                            {
+                                "name": "ad_account_name",
+                                "label": "Ad account",
+                                "secret": False,
+                                "placeholder": "",
+                                "value": ad_name,
+                            }
+                        )
+                display_fields = rebuilt
+
         out.update(
             status=row.status,
             config=config,
-            health=(row.config or {}).get("health"),
+            health=health or None,
             secret_hints={k: _hint(v) for k, v in secrets.items()},
             updated_at=row.updated_at.isoformat() if row.updated_at else None,
-            fields=fields,
+            fields=display_fields,
         )
     return out
 
@@ -266,14 +324,17 @@ async def save_credentials(
     secrets = {k: v for k, v in creds.items() if k in spec.secret_fields}
     config = {k: v for k, v in creds.items() if k not in spec.secret_fields}
     # Display-only fields (not in the credentials schema) still get stored in config.
-    for key in ("ad_account_name",):
+    for key in ("ad_account_name", "shop_name"):
         if payload.get(key):
             config[key] = str(payload[key]).strip()
     if get_settings().connector_verify:
         config["health"] = await check(provider, creds)  # raises ConnectorCheckError if it can't work
-        # Keep a stable name on the card even when health is later refreshed.
-        if provider == "meta" and (config.get("health") or {}).get("account_name"):
-            config["ad_account_name"] = config["health"]["account_name"]
+        # Keep stable display names on the card even when health is later refreshed.
+        health = config.get("health") or {}
+        if provider == "meta" and health.get("account_name"):
+            config["ad_account_name"] = health["account_name"]
+        if provider == "shopify" and health.get("shop_name"):
+            config["shop_name"] = health["shop_name"]
 
     row = await db.scalar(
         select(ConnectorCredential).where(
@@ -310,6 +371,8 @@ async def recheck(db: AsyncSession, *, workspace_id: uuid.UUID, provider: str) -
     next_config = {**row.config, "health": health}
     if provider == "meta" and health.get("account_name"):
         next_config["ad_account_name"] = health["account_name"]
+    if provider == "shopify" and health.get("shop_name"):
+        next_config["shop_name"] = health["shop_name"]
     row.config = next_config
     await db.commit()
     await db.refresh(row)

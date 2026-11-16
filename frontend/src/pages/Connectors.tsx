@@ -228,17 +228,6 @@ function ConnectorCard({ ws, connector, onChange, canEdit }: { ws: string; conne
         <div className="min-w-0 flex-1">
           <h2 className="text-[15px] font-semibold tracking-[-0.01em]">{connector.name}</h2>
           <p className="mt-0.5 text-[13px] leading-relaxed text-muted">{connector.description}</p>
-          {isMeta && connected ? (
-            <p className="mt-1.5 text-[13px] text-ink">
-              <span className="text-muted">Ad account:</span>{" "}
-              <span className="font-medium">
-                {connector.config.ad_account_name || health?.account_name || "Connected"}
-              </span>
-              {connector.config.ad_account_id ? (
-                <span className="ml-1.5 font-mono text-[12px] text-faint">{connector.config.ad_account_id}</span>
-              ) : null}
-            </p>
-          ) : null}
         </div>
         <span
           className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium ${
@@ -343,14 +332,20 @@ function ConnectorCard({ ws, connector, onChange, canEdit }: { ws: string; conne
       ) : !connected && !canEdit ? null : connected && !editing ? (
         <>
           <dl className="mt-5 divide-y divide-line rounded-[10px] border border-line bg-paper text-sm">
-            {connector.fields.map((f) => (
-              <div key={f.name} className="flex items-center justify-between gap-4 px-3.5 py-2.5">
-                <dt className="shrink-0 text-muted">{f.label}</dt>
-                <dd className="truncate font-mono text-[12.5px]">
-                  {f.secret ? connector.secret_hints[f.name] : connector.config[f.name]}
-                </dd>
-              </div>
-            ))}
+            {connector.fields.map((f) => {
+              const displayOnly = f.name === "shop_name" || f.name === "ad_account_name";
+              const raw =
+                f.value ||
+                (f.secret ? connector.secret_hints[f.name] : connector.config[f.name]) ||
+                (displayOnly ? health?.account_name : undefined);
+              if (displayOnly && !raw) return null;
+              return (
+                <div key={f.name} className="flex items-center justify-between gap-4 px-3.5 py-2.5">
+                  <dt className="shrink-0 text-muted">{f.label}</dt>
+                  <dd className={`truncate text-[12.5px] ${displayOnly ? "font-medium" : "font-mono"}`}>{raw}</dd>
+                </div>
+              );
+            })}
           </dl>
           <HealthNotes health={health} broken={broken} />
           <FormError>{formError}</FormError>
@@ -388,7 +383,9 @@ function ConnectorCard({ ws, connector, onChange, canEdit }: { ws: string; conne
         </div>
       ) : (
         <form onSubmit={save} className="mt-5 space-y-3.5" noValidate>
-          {connector.fields.map((f) => (
+          {connector.fields
+            .filter((f) => f.name !== "shop_name" && f.name !== "ad_account_name")
+            .map((f) => (
             <Field
               key={f.name}
               label={f.label}
