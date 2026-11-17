@@ -21,11 +21,11 @@ class Settings(BaseSettings):
     cookie_secure: bool = False
     cors_origins: list[str] = ["http://localhost:5180"]
 
-    # Default model for new chats, as "provider:model" (see app/agent/catalog.py).
-    # Used when the merchant hasn't picked one; falls back to the first provider with a key.
+    # Default chat model ("provider:model"). Prefer the cheapest capable model you have a key for.
+    # With OpenAI + Gemini: Luna for chat/directing, OpenAI for images, Gemini Omni for video.
     model: str = "openai:gpt-6-luna"
     model_max_tokens: int = 16000
-    scripted_delay: float = 0.015  # seconds per streamed token for the offline demo model
+    scripted_delay: float = 0.015  # offline test model only (not offered in the picker)
 
     # Provider keys. A provider shows up as selectable only when its key is set.
     anthropic_api_key: str | None = None
@@ -33,10 +33,10 @@ class Settings(BaseSettings):
     gemini_api_key: str | None = None
     deepseek_api_key: str | None = None
 
-    # Reasoning / thinking per provider.
+    # Reasoning / thinking per provider. Default low to keep chat spend down.
     anthropic_thinking: Literal["off", "adaptive", "enabled"] = "adaptive"
     anthropic_thinking_budget: int = 4000
-    openai_reasoning_effort: Literal["minimal", "low", "medium", "high"] = "medium"
+    openai_reasoning_effort: Literal["minimal", "low", "medium", "high"] = "low"
     openai_reasoning_summary: bool = True  # stream reasoning summaries (may need a verified OpenAI org)
     gemini_include_thoughts: bool = True
     deepseek_thinking: bool = True
@@ -50,10 +50,9 @@ class Settings(BaseSettings):
     # Web search (Exa). The web tools are offered to the agent only when this is set.
     exa_api_key: str | None = None
 
-    # The image and video directors plan on DIRECTOR_MODEL (a vision model: it looks at the product
-    # photos) and, with REVIEW_RENDERS, check each render before the merchant sees it.
+    # Image/video directors plan on DIRECTOR_MODEL (vision). Luna is cheap and sufficient for directing.
     director_model: str = "openai:gpt-6-luna"
-    director_reasoning_effort: Literal["minimal", "low", "medium", "high"] = "medium"
+    director_reasoning_effort: Literal["minimal", "low", "medium", "high"] = "low"
     review_renders: bool = True
 
     # Images (OpenAI; offered when OPENAI_API_KEY is set): rendered with IMAGE_MODEL at IMAGE_QUALITY.

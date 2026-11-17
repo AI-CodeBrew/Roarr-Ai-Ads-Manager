@@ -21,12 +21,12 @@ async def test_catalog_without_keys(client):
     await signup(client)
     data = (await client.get("/api/models")).json()
     providers = {p["id"]: p for p in data["providers"]}
-    assert set(providers) == {"anthropic", "openai", "google", "deepseek", "scripted"}
+    assert set(providers) == {"anthropic", "openai", "google", "deepseek"}
+    assert "scripted" not in providers  # offline demo is never offered in the picker
     assert providers["anthropic"]["status"] == "missing_key"
     assert "ANTHROPIC_API_KEY" in providers["anthropic"]["message"]
     assert not any(m["available"] for m in providers["openai"]["models"])
-    assert providers["scripted"]["status"] == "ready"
-    assert data["default"] == "scripted:demo"
+    assert data["default"] == "openai:gpt-6-luna"
 
 
 async def test_only_the_selected_provider_is_called(client, settings, monkeypatch):

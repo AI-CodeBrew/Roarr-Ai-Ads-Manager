@@ -123,7 +123,7 @@ def test_directors_run_on_director_model_only(monkeypatch):
     monkeypatch.setattr(s, "openai_api_key", "sk-test")
     model, model_id = _director_model(None)
     assert model_id == "openai:gpt-6-luna" and model.model_name == "gpt-6-luna"
-    assert model.reasoning == {"effort": "medium", "summary": "auto"}
+    assert model.reasoning == {"effort": "low", "summary": "auto"}
     # DIRECTOR_MODEL decides, whatever the chat runs on; the offline demo can be chosen there too.
     monkeypatch.setattr(s, "director_model", "scripted:demo")
     assert _director_model(None)[1] == "scripted:demo"

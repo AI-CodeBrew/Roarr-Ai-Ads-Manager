@@ -59,30 +59,9 @@ class ProviderSpec:
     models: tuple[ModelSpec, ...]
 
 
+# Order: cheapest day-to-day providers first. Scripted stays registered for offline
+# tests only and is never returned by `catalog()` (not offered in the picker).
 PROVIDERS: tuple[ProviderSpec, ...] = (
-    ProviderSpec(
-        id="anthropic",
-        name="Anthropic",
-        env_var="ANTHROPIC_API_KEY",
-        settings_key="anthropic_api_key",
-        default="anthropic:claude-sonnet-5-5",
-        models=(
-            ModelSpec(
-                "anthropic:claude-opus-5-5",
-                "Claude Opus 5.5",
-                "Most capable",
-                context_window=1_000_000,
-                price=Price(4, 20, cache_read=0.20, cache_write=5, cache_write_1h=8),
-            ),
-            ModelSpec(
-                "anthropic:claude-sonnet-5-5",
-                "Claude Sonnet 5.5",
-                "Balanced",
-                context_window=1_000_000,
-                price=Price(2, 10, cache_read=0.10, cache_write=2.5, cache_write_1h=4),
-            ),
-        ),
-    ),
     ProviderSpec(
         id="openai",
         name="OpenAI",
@@ -91,9 +70,23 @@ PROVIDERS: tuple[ProviderSpec, ...] = (
         default="openai:gpt-6-luna",
         models=(
             ModelSpec(
+                "openai:gpt-6-luna",
+                "GPT-6 Luna",
+                "Cheapest — default for chat",
+                context_window=1_050_000,
+                price=Price(
+                    0.10,
+                    0.50,
+                    cache_read=0.01,
+                    cache_write=0.125,
+                    long_above=272_000,
+                    long=Price(0.20, 0.75, cache_read=0.02, cache_write=0.25),
+                ),
+            ),
+            ModelSpec(
                 "openai:gpt-6.1-sol",
                 "GPT-6.1 Sol",
-                "Latest",
+                "Stronger reasoning",
                 context_window=1_050_000,
                 price=Price(
                     2,
@@ -121,6 +114,7 @@ PROVIDERS: tuple[ProviderSpec, ...] = (
             ModelSpec(
                 "openai:gpt-6-astra",
                 "GPT-6 Astra",
+                "Most expensive",
                 context_window=1_000_000,
                 price=Price(
                     10,
@@ -129,20 +123,6 @@ PROVIDERS: tuple[ProviderSpec, ...] = (
                     cache_write=12.5,
                     long_above=272_000,
                     long=Price(20, 75, cache_read=2.0, cache_write=25),
-                ),
-            ),
-            ModelSpec(
-                "openai:gpt-6-luna",
-                "GPT-6 Luna",
-                "Smallest",
-                context_window=1_050_000,
-                price=Price(
-                    0.10,
-                    0.50,
-                    cache_read=0.01,
-                    cache_write=0.125,
-                    long_above=272_000,
-                    long=Price(0.20, 0.75, cache_read=0.02, cache_write=0.25),
                 ),
             ),
         ),
@@ -157,8 +137,32 @@ PROVIDERS: tuple[ProviderSpec, ...] = (
             ModelSpec(
                 "google:gemini-3.8-flash",
                 "Gemini 3.8 Flash",
+                "Fast chat · videos use Omni",
                 context_window=1_000_000,
                 price=Price(0.75, 3.75, cache_read=0.075),
+            ),
+        ),
+    ),
+    ProviderSpec(
+        id="anthropic",
+        name="Anthropic",
+        env_var="ANTHROPIC_API_KEY",
+        settings_key="anthropic_api_key",
+        default="anthropic:claude-sonnet-5-5",
+        models=(
+            ModelSpec(
+                "anthropic:claude-sonnet-5-5",
+                "Claude Sonnet 5.5",
+                "Balanced (needs Anthropic key)",
+                context_window=1_000_000,
+                price=Price(2, 10, cache_read=0.10, cache_write=2.5, cache_write_1h=4),
+            ),
+            ModelSpec(
+                "anthropic:claude-opus-5-5",
+                "Claude Opus 5.5",
+                "Most capable — costly",
+                context_window=1_000_000,
+                price=Price(4, 20, cache_read=0.20, cache_write=5, cache_write_1h=8),
             ),
         ),
     ),
@@ -170,21 +174,24 @@ PROVIDERS: tuple[ProviderSpec, ...] = (
         default="deepseek:deepseek-v4-flash",
         models=(
             ModelSpec(
-                "deepseek:deepseek-v4-pro",
-                "DeepSeek V4 Pro",
-                context_window=1_048_576,
-                price=Price(0.66, 1.98, cache_read=0.022, peak=Price(1.32, 3.96, cache_read=0.044)),
-                vision=False,
-            ),
-            ModelSpec(
                 "deepseek:deepseek-v4-flash",
                 "DeepSeek V4 Flash",
+                "Cheap text (no vision)",
                 context_window=1_048_576,
                 price=Price(0.15, 0.60, cache_read=0.003, peak=Price(0.30, 1.20, cache_read=0.006)),
                 vision=False,
             ),
+            ModelSpec(
+                "deepseek:deepseek-v4-pro",
+                "DeepSeek V4 Pro",
+                "Stronger text (no vision)",
+                context_window=1_048_576,
+                price=Price(0.66, 1.98, cache_read=0.022, peak=Price(1.32, 3.96, cache_read=0.044)),
+                vision=False,
+            ),
         ),
     ),
+    # Kept for unit/integration tests only — never listed in the merchant model picker.
     ProviderSpec(
         id="scripted",
         name="Offline demo",
@@ -193,7 +200,7 @@ PROVIDERS: tuple[ProviderSpec, ...] = (
         default="scripted:demo",
         models=(
             ModelSpec(
-                "scripted:demo", "Scripted demo", "No API key, canned answers", context_window=200_000, vision=False
+                "scripted:demo", "Scripted demo", "Tests only", context_window=200_000, vision=False
             ),
         ),
     ),
@@ -304,9 +311,11 @@ async def catalog(settings: Settings | None = None) -> dict[str, Any]:
     """The model picker's list. Makes no provider calls: availability comes from which keys are set
     and what checking the models actually used found (`check_selectable`)."""
     s = settings or get_settings()
-    results = await asyncio.gather(*(provider_status(p, s, check=False) for p in PROVIDERS))
+    # Never offer the offline scripted demo in the product UI.
+    public = [p for p in PROVIDERS if p.id != "scripted"]
+    results = await asyncio.gather(*(provider_status(p, s, check=False) for p in public))
     providers = []
-    for p, (status, ids, message) in zip(PROVIDERS, results, strict=True):
+    for p, (status, ids, message) in zip(public, results, strict=True):
         models = []
         for m in p.models:
             name = m.id.split(":", 1)[1]
@@ -338,17 +347,23 @@ async def catalog(settings: Settings | None = None) -> dict[str, Any]:
 
 
 def _default_model(s: Settings, providers: list[dict[str, Any]]) -> str:
+    """Prefer MODEL when usable; otherwise the cheapest available chat model."""
     available = [m["id"] for p in providers for m in p["models"] if m["available"]]
     wanted = normalize_model_id(s.model)
     if wanted in available:
         return wanted
-    for p in providers:  # first real provider that works, preferring its default
-        if p["id"] == "scripted":
+    priced: list[tuple[float, str]] = []
+    for mid in available:
+        spec = spec_for(mid)
+        if spec is None:
             continue
-        ids = [m["id"] for m in p["models"] if m["available"]]
-        if ids:
-            return p["default"] if p["default"] in ids else ids[0]
-    return "scripted:demo"
+        priced.append((spec.price.input + spec.price.output, mid))
+    if priced:
+        priced.sort()
+        return priced[0][1]
+    if wanted and provider_of(wanted) != "scripted":
+        return wanted
+    return "openai:gpt-6-luna"
 
 
 async def check_selectable(model_id: str, settings: Settings | None = None) -> str | None:

@@ -68,7 +68,7 @@ def build_agent(
     *,
     checkpointer: BaseCheckpointSaver,
     store: BaseStore,
-    model_id: str = "scripted:demo",
+    model_id: str = "openai:gpt-6-luna",
     model: Any = None,
     sandbox: Any = None,
     director_model: Any = None,
