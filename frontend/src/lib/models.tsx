@@ -2,14 +2,20 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { api, type ModelCatalog, type ModelOption } from "./api";
 
 const STORAGE_KEY = "roarr.model";
+/** System picks the cheapest suitable chat model. Image/video tools still use their own models. */
+export const AUTO_MODEL = "auto";
 
 interface ModelsState {
   catalog: ModelCatalog | null;
   reload: (refresh?: boolean) => void;
   find: (id: string | null | undefined) => ModelOption | undefined;
-  /** Last model picked by this browser (default for new chats). */
+  /** Last preference: `auto` or a concrete `provider:model`. */
   remembered: () => string | null;
   remember: (id: string) => void;
+  /** Label for the picker: Auto, or the concrete model name. */
+  labelFor: (id: string | null | undefined) => string;
+  /** Concrete model id Auto currently resolves to (for the subtitle). */
+  autoResolved: () => string | null;
 }
 
 const ModelsContext = createContext<ModelsState | null>(null);
@@ -24,7 +30,7 @@ export function ModelsProvider({ children }: { children: ReactNode }) {
 
   const find = useCallback(
     (id: string | null | undefined) =>
-      id ? catalog?.providers.flatMap((p) => p.models).find((m) => m.id === id) : undefined,
+      id && id !== AUTO_MODEL ? catalog?.providers.flatMap((p) => p.models).find((m) => m.id === id) : undefined,
     [catalog],
   );
 
@@ -43,8 +49,23 @@ export function ModelsProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Stable value: consumers re-render only when the catalog actually changes.
-  const value = useMemo(() => ({ catalog, reload, find, remembered, remember }), [catalog, reload, find, remembered, remember]);
+  const autoResolved = useCallback(() => catalog?.default ?? null, [catalog]);
+
+  const labelFor = useCallback(
+    (id: string | null | undefined) => {
+      if (!id || id === AUTO_MODEL) {
+        const resolved = catalog?.default ? find(catalog.default)?.name : null;
+        return resolved ? `Auto · ${resolved}` : "Auto";
+      }
+      return find(id)?.name ?? id;
+    },
+    [catalog, find],
+  );
+
+  const value = useMemo(
+    () => ({ catalog, reload, find, remembered, remember, labelFor, autoResolved }),
+    [catalog, reload, find, remembered, remember, labelFor, autoResolved],
+  );
   return <ModelsContext.Provider value={value}>{children}</ModelsContext.Provider>;
 }
 
@@ -54,8 +75,18 @@ export function useModels(): ModelsState {
   return ctx;
 }
 
-/** First usable model among the candidates, else the catalog default. */
-export function pickModel(state: ModelsState, ...candidates: (string | null | undefined)[]): string | null {
-  for (const id of candidates) if (state.find(id)?.available) return id!;
-  return state.catalog?.default ?? null;
+/**
+ * Preference for this chat: user pick → chat's stored preference → remembered → Auto.
+ * Returns `auto` or a concrete model id (never null once catalog is loaded).
+ */
+export function pickModel(state: ModelsState, ...candidates: (string | null | undefined)[]): string {
+  for (const id of candidates) {
+    if (!id) continue;
+    if (id === AUTO_MODEL) return AUTO_MODEL;
+    if (state.find(id)?.available) return id;
+  }
+  const remembered = state.remembered();
+  if (remembered === AUTO_MODEL) return AUTO_MODEL;
+  if (remembered && state.find(remembered)?.available) return remembered;
+  return AUTO_MODEL;
 }

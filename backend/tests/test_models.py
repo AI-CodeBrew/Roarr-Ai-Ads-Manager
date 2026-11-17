@@ -29,6 +29,15 @@ async def test_catalog_without_keys(client):
     assert data["default"] == "openai:gpt-6-luna"
 
 
+async def test_auto_model_resolves_and_is_selectable(settings, monkeypatch):
+    monkeypatch.setattr(settings, "openai_api_key", "sk-test")
+    monkeypatch.setattr(settings, "model_catalog_verify", False)
+    catalog.clear_cache()
+    assert await catalog.resolve_model_id("auto") == "openai:gpt-6-luna"
+    assert await catalog.check_selectable("auto") is None
+    assert catalog.is_auto_model(None) and catalog.normalize_model_id("default") == "auto"
+
+
 async def test_only_the_selected_provider_is_called(client, settings, monkeypatch):
     await signup(client)
     monkeypatch.setattr(settings, "anthropic_api_key", "sk-good")

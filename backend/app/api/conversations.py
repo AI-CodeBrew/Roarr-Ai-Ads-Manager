@@ -28,7 +28,10 @@ class UpdateConversationIn(BaseModel):
 
 class SendMessageIn(BaseModel):
     content: str = Field(default="", max_length=50_000)
-    model: str | None = Field(default=None, description='"provider:model"; defaults to the chat\'s last model')
+    model: str | None = Field(
+        default=None,
+        description='"auto" (cheapest available) or "provider:model"; defaults to the chat\'s preference',
+    )
     attachments: list[uuid.UUID] = Field(
         default_factory=list, max_length=uploads.MAX_ATTACHMENTS, description="File ids from POST .../uploads"
     )
@@ -201,7 +204,10 @@ async def send_message(
         # The merchant closed the question card and typed instead: their message is the answer.
         return await _reply_to_questions(db, conv, pending, content, attached, user.id)
 
-    model_id = catalog.normalize_model_id(body.model or conv.model or await catalog.resolve_default())
+    # `auto` (or empty): pick the cheapest available chat model. A concrete pick sticks on the chat.
+    requested = body.model if body.model is not None else conv.model
+    preference = catalog.normalize_model_id(requested) if requested else catalog.AUTO_MODEL
+    model_id = await catalog.resolve_model_id(preference)
     if problem := await catalog.check_selectable(model_id):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, problem)
 
@@ -221,7 +227,8 @@ async def send_message(
     db.add(run)
     await db.flush()
     msg.run_id = run.id
-    conv.model = model_id
+    # Keep Auto on the conversation so later messages can re-pick if keys change; lock when user picks.
+    conv.model = preference if preference == catalog.AUTO_MODEL else model_id
     if first_message and conv.title == "New chat":
         kinds = {p["kind"] for p in attached}
         shared = "a video" if kinds == {"video"} else "an image" if kinds == {"image"} else "files"

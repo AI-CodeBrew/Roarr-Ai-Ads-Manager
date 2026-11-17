@@ -28,7 +28,7 @@ import { stripHighlights } from "../lib/highlight";
 import { useAccess, useAuth, useWorkspaceId } from "../lib/auth";
 import { BRAND } from "../lib/brand";
 import { rememberPreSettingsPath } from "../lib/settings-nav";
-import { pickModel, useModels } from "../lib/models";
+import { AUTO_MODEL, pickModel, useModels } from "../lib/models";
 import { hasUsage, sessionUsage } from "../lib/session";
 import { useRunStream } from "../lib/useRunStream";
 
@@ -73,7 +73,9 @@ export default function ChatPage({ conversationId }: { conversationId: string | 
   const firstName = me?.user.name.trim().split(/\s+/)[0] ?? "";
   const models = useModels();
   const [chosenModel, setChosenModel] = useState<string | null>(null);
+  // Auto by default; a concrete pick (here or remembered) locks that model for chat.
   const model = pickModel(models, chosenModel, detail?.model, models.remembered());
+  const resolvedModel = model === AUTO_MODEL ? (models.autoResolved() ?? model) : model;
 
   function chooseModel(id: string) {
     setChosenModel(id);
@@ -165,7 +167,7 @@ export default function ChatPage({ conversationId }: { conversationId: string | 
 
   // Cost + context (top-left pill): finished runs from the server, plus the live run's running totals.
   const liveUsage = live && !live.finished ? live.transcript.usage : null;
-  const modelWindow = models.find(model)?.context_window ?? null;
+  const modelWindow = models.find(resolvedModel)?.context_window ?? null;
   const stats = useMemo<ChatStats | null>(() => {
     if (!conversationId) return null;
     const base = detail?.usage;
@@ -310,7 +312,7 @@ export default function ChatPage({ conversationId }: { conversationId: string | 
     else if (latestAsset) setOpenAsset({ id: latestAsset.id, version: null });
   }
   const notConnected = connectors.filter((c) => c.status !== "connected");
-  const modelName = models.find(model)?.name;
+  const modelName = model === AUTO_MODEL ? models.labelFor(AUTO_MODEL) : models.find(model)?.name;
 
   // Everything docked with the message box: a waiting question or approval, errors, then the composer.
   const dock = (

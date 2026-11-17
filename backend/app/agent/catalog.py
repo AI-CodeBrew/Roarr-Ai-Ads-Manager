@@ -210,15 +210,27 @@ BY_PROVIDER = {p.id: p for p in PROVIDERS}
 BY_MODEL = {m.id: (p, m) for p in PROVIDERS for m in p.models}
 
 
+AUTO_MODEL = "auto"
+
+
+def is_auto_model(model_id: str | None) -> bool:
+    return not model_id or model_id.strip().lower() in ("auto", "default")
+
+
 def normalize_model_id(model_id: str) -> str:
-    """Accept legacy values ("scripted") and bare names."""
+    """Accept legacy values ("scripted") and bare names. `auto` stays `auto` until resolved."""
+    if is_auto_model(model_id):
+        return AUTO_MODEL
     if model_id == "scripted":
         return "scripted:demo"
     return model_id
 
 
 def provider_of(model_id: str) -> str:
-    return normalize_model_id(model_id).split(":", 1)[0]
+    mid = normalize_model_id(model_id)
+    if mid == AUTO_MODEL:
+        return AUTO_MODEL
+    return mid.split(":", 1)[0]
 
 
 def api_key(provider: ProviderSpec, settings: Settings | None = None) -> str | None:
@@ -370,6 +382,11 @@ async def check_selectable(model_id: str, settings: Settings | None = None) -> s
     """Return an error message if the model can't be used right now, else None. Checks this model's
     provider only (its key and model list, cached for 10 minutes)."""
     model_id = normalize_model_id(model_id)
+    if model_id == AUTO_MODEL:
+        resolved = await resolve_default(settings)
+        if is_auto_model(resolved) or resolved not in BY_MODEL:
+            return "No model provider is configured. Add OPENAI_API_KEY or GEMINI_API_KEY."
+        return await check_selectable(resolved, settings)
     if model_id not in BY_MODEL:
         return f"Unknown model '{model_id}'"
     provider, _ = BY_MODEL[model_id]
@@ -383,6 +400,13 @@ async def check_selectable(model_id: str, settings: Settings | None = None) -> s
 
 async def resolve_default(settings: Settings | None = None) -> str:
     return (await catalog(settings))["default"]
+
+
+async def resolve_model_id(model_id: str | None, settings: Settings | None = None) -> str:
+    """Turn `auto` / empty into the cheapest available chat model; otherwise normalize."""
+    if is_auto_model(model_id):
+        return await resolve_default(settings)
+    return normalize_model_id(model_id or "")
 
 
 def supports_vision(model_id: str | None) -> bool:
