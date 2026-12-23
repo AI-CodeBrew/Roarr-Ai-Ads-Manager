@@ -1,0 +1,6 @@
+# Python packages the agent's sandbox code can use. Installed in the sandbox image (sandbox/Dockerfile)
+# and in the backend image (backend/Dockerfile), where SANDBOX_MODE=local runs the code in-process.
+pandas>=2.2
+numpy>=2.0
+python-dateutil>=2.9
+tabulate>=0.9

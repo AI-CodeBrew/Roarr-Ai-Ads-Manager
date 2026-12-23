@@ -1,4 +1,4 @@
-import { ArrowLeft, Menu, PanelLeftClose, PanelLeftOpen, Plug, Plus, Search, Settings, SquarePen, Trash2, X } from "lucide-react";
+import { ArrowLeft, Menu, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, SquarePen, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { api, type ConversationSummary, type WorkspaceUsage } from "../lib/api";
@@ -299,18 +299,6 @@ export default function AppShell() {
         <div className={`shrink-0 border-t border-white/10 px-3 pt-2 pb-3 ${collapsed ? "flex flex-col items-center" : ""}`}>
           {inSettings ? null : (
             <div className={`mb-1 flex flex-col gap-0.5 ${collapsed ? "items-center" : ""}`}>
-              {hidden.has("connectors") ? null : (
-                <Link
-                  to="/settings/connectors"
-                  onClick={() => rememberPreSettingsPath(path)}
-                  title={collapsed ? "Integrations" : undefined}
-                  aria-label="Integrations"
-                  className={`${navRow(false, collapsed)} ${collapsed ? "w-9" : ""}`}
-                >
-                  <Plug className="size-4 shrink-0" />
-                  {collapsed ? null : "Integrations"}
-                </Link>
-              )}
               <Link
                 to="/settings/general"
                 onClick={() => rememberPreSettingsPath(path)}

@@ -2,7 +2,8 @@
 # hash of this folder, so any change here triggers a rebuild on the next run.
 FROM python:3.12-slim
 
-RUN pip install --no-cache-dir "pandas>=2.2" "numpy>=2.0" "python-dateutil>=2.9" "tabulate>=0.9" \
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt \
  && useradd --create-home --uid 1000 agent \
  && mkdir -p /workspace && chown agent:agent /workspace
 

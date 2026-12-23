@@ -8,6 +8,7 @@ from the LangGraph runtime context (RunContext) and delegates to:
   local   LocalShellBackend in a per-conversation temp folder (NOT isolated; tests only)
 """
 
+import logging
 import os
 import sys
 import tempfile
@@ -28,6 +29,10 @@ from langgraph.runtime import get_runtime
 from app.config import Settings
 from app.sandbox.docker_sandbox import DockerManager, DockerSandbox
 
+log = logging.getLogger(__name__)
+
+# Local mode puts this on PYTHONPATH: the repo's sandbox/sdk in development, /sandbox/sdk in the
+# backend image (copied there by backend/Dockerfile, mounted there by docker-compose).
 SDK_PATH = Path(__file__).resolve().parents[3] / "sandbox" / "sdk"
 
 
@@ -35,6 +40,8 @@ class ConversationSandbox(SandboxBackendProtocol):
     def __init__(self, settings: Settings, docker: DockerManager | None = None) -> None:
         self.settings = settings
         self.docker = docker
+        if settings.sandbox_mode == "local" and not (SDK_PATH / "roarr" / "__init__.py").is_file():
+            log.error("roarr SDK not found at %s: the agent can't read store or ad data", SDK_PATH)
 
     @property
     def id(self) -> str:

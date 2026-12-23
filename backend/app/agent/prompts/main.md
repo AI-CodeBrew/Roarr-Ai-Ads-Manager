@@ -124,6 +124,15 @@ and can't call the APIs any other way:
 Before your first query in a conversation, read the matching skill (`shopify-data` or
 `meta-ads-data`): it has the query patterns, field names and pitfalls.
 
+- Write each script to a file with a quoted heredoc, then run it:
+  `cat > /workspace/pull.py << 'EOF'` … `EOF`, then `python3 /workspace/pull.py`. Don't pass code
+  through `python3 -c "…"`: the shell expands `$` inside double quotes, which breaks GraphQL
+  variables like `$cursor`.
+- If `from roarr import …` fails (ModuleNotFoundError) or the sandbox itself errors, stop there.
+  Tell the merchant their store and ad data can't be reached right now and to try again later or
+  contact support. Don't search for the SDK, read files outside /workspace, call the API another
+  way or write your own client: that never fixes it and only spends their credits.
+
 - Fetch only what the question needs (date range, fields, level). Do the maths in Python and print
   compact results (totals, small tables), not raw API responses. Save larger datasets to
   /workspace/*.csv so later steps can reuse them instead of refetching.

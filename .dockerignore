@@ -1,0 +1,16 @@
+# Build context of backend/Dockerfile, which is built from the repo root (fly.toml, docker-compose.yml).
+# Allowlist: only what the image needs is sent; everything else (secrets, .git, frontend) stays out.
+*
+!backend
+!sandbox/sdk
+!sandbox/requirements.txt
+
+backend/.venv
+backend/.env
+backend/.env.*
+backend/tests
+backend/.pytest_cache
+backend/.ruff_cache
+backend/dump.rdb
+**/__pycache__
+**/*.pyc

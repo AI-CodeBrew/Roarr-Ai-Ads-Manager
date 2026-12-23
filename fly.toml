@@ -1,5 +1,6 @@
-# Fly.io — Roarr AI API (FastAPI). Deploy from this directory:
+# Fly.io — Roarr AI API (FastAPI). Deploy from the repo root (this directory):
 #   fly deploy
+# The image is built from the repo root so it includes the sandbox's roarr SDK (see backend/Dockerfile).
 #
 # App name is separate from the older Flask "roarr" app on this account.
 
@@ -7,7 +8,7 @@ app = "roarr-ai"
 primary_region = "syd"
 
 [build]
-  dockerfile = "Dockerfile"
+  dockerfile = "backend/Dockerfile"
 
 [env]
   APP_ENV = "prod"

@@ -310,7 +310,10 @@ frontend/
 
 ## Deploy (Fly / Render)
 
-- **Backend:** build `backend/Dockerfile`, one worker, set secrets from `backend/.env.production.example`.
+- **Backend:** build `backend/Dockerfile` **from the repo root** (on Fly: `fly deploy` in the repo root, where
+  `fly.toml` is), one worker, set secrets from `backend/.env.production.example`. The root context lets
+  the image include the sandbox's `roarr` SDK and pandas, which `SANDBOX_MODE=local` needs; the root
+  `.dockerignore` sends only `backend/` and the SDK.
 - **Frontend:** `cd frontend && npm ci && npm run build`, host `dist` as a static site (or proxy `/api` to the backend).
 - **Database:** managed Postgres (e.g. Supabase). Run migrations via the backend start command (`alembic upgrade head`).
 - **Sandbox:** on Fly/Render prefer `SANDBOX_MODE=local` or `off` (no Docker socket).

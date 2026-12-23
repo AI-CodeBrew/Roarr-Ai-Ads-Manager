@@ -35,7 +35,7 @@ services:
     networks: [default, sandbox]
 
   backend:
-    build: ./backend
+    build: { context: ., dockerfile: backend/Dockerfile }  # repo root: the image includes the sandbox SDK
     env_file: ./backend/.env
     environment:
       DATABASE_URL: postgresql+asyncpg://roarr:roarr@postgres:5432/roarr_ai
