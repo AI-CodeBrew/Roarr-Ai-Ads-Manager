@@ -395,7 +395,15 @@ async def check_selectable(model_id: str, settings: Settings | None = None) -> s
 
 
 async def resolve_default(settings: Settings | None = None) -> str:
-    return (await catalog(settings))["default"]
+    """The model `auto` runs: the picker's default, except that with MODEL=scripted:demo (tests, the
+    offline demo) and no real provider available it runs the scripted model, which the picker never
+    lists."""
+    s = settings or get_settings()
+    listing = await catalog(s)
+    wanted = normalize_model_id(s.model)
+    if provider_of(wanted) == "scripted" and not any(m["available"] for p in listing["providers"] for m in p["models"]):
+        return wanted
+    return listing["default"]
 
 
 async def resolve_model_id(model_id: str | None, settings: Settings | None = None) -> str:

@@ -149,7 +149,8 @@ async def test_save_refuses_page_tokens_and_keeps_warnings(client, monkeypatch):
     assert r.status_code == 200, r.text
     saved = r.json()
     assert saved["status"] == "connected" and "health" not in saved["config"]
-    assert saved["config"] == {"ad_account_id": "act_42"}
+    # The account's name from the check is kept for the Integrations card.
+    assert saved["config"] == {"ad_account_id": "act_42", "ad_account_name": "Easy Ads"}
     assert saved["health"]["warnings"] == ["Missing permission pages_manage_ads: Roarr can't create ads for a Page."]
     assert seen["access_token"] == META_TOKEN and seen["ad_account_id"] == "act_42"
     assert META_TOKEN not in json.dumps(saved)

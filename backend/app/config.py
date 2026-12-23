@@ -3,6 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -112,18 +113,20 @@ class Settings(BaseSettings):
     def checkpoint_db_url(self) -> str:
         """LangGraph's Postgres checkpointer uses psycopg, not asyncpg.
 
-        asyncpg accepts `?ssl=require`; psycopg needs `?sslmode=require`.
+        asyncpg accepts `?ssl=require`; psycopg needs `?sslmode=require`. With neither, SSL is
+        required for a remote host (Supabase) but not for a local one: localhost, or a docker
+        service name with no dot such as `postgres` in docker-compose. Those Postgres servers (dev,
+        CI) have no SSL, and requiring it there leaves the checkpointer unable to connect.
         """
         url = self.database_url.replace("postgresql+asyncpg://", "postgresql://", 1)
-        # Normalize SSL query params for psycopg (Supabase pooler URIs use ssl=require).
-        if "sslmode=" not in url:
-            if "ssl=require" in url:
-                url = url.replace("ssl=require", "sslmode=require")
-            elif "?" in url:
-                url = f"{url}&sslmode=require"
-            else:
-                url = f"{url}?sslmode=require"
-        return url
+        if "sslmode=" in url:
+            return url
+        if "ssl=require" in url:
+            return url.replace("ssl=require", "sslmode=require")
+        host = urlsplit(url).hostname or ""
+        if host in ("localhost", "127.0.0.1", "::1") or "." not in host:
+            return url
+        return f"{url}{'&' if '?' in url else '?'}sslmode=require"
 
 
 @lru_cache

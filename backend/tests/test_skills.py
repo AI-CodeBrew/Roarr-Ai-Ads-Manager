@@ -1,5 +1,6 @@
 """The skill library parses, and the sandbox economics calculator does the maths right."""
 
+import re
 import sys
 from pathlib import Path
 
@@ -167,8 +168,10 @@ def test_skills_point_at_real_things():
         body = (SKILLS_DIR / name / "SKILL.md").read_text()
         assert "create_document" in body or name == "unit-economics"
         if "profile section" in body:
-            section = body.split("The `## ")[1].split("`")[0]
-            assert f"## {section}" in template, f"{name} writes a section the template lacks: {section}"
+            sections = re.findall(r"`## ([^`]+)`", body)
+            assert sections, f"{name} mentions a profile section without naming it as `## <Section>`"
+            for section in sections:
+                assert f"## {section}" in template, f"{name} writes a section the template lacks: {section}"
     assert STORE_PROFILE == "/memories/store-profile.md"
 
 

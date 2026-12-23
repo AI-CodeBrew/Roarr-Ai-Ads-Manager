@@ -483,7 +483,9 @@ async def test_scripted_demo_plans_then_renders_a_video(client, monkeypatch, tmp
     monkeypatch.setattr(s, "director_model", "scripted:demo")  # the offline demo directs too
     CALLS.clear()
     rt = get_runtime()
-    rt.agents.override = build_agent(checkpointer=rt.checkpointer, store=rt.store, sandbox=rt.agents.sandbox)
+    rt.agents.override = build_agent(
+        model_id="scripted:demo", checkpointer=rt.checkpointer, store=rt.store, sandbox=rt.agents.sandbox
+    )
     try:
         ws = (await signup(client))["workspaces"][0]["id"]
         conv = (await client.post(f"/api/workspaces/{ws}/conversations", json={})).json()["id"]
