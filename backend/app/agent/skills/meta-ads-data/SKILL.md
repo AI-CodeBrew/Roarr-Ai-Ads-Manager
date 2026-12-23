@@ -100,12 +100,9 @@ df["Thru Play"] = [thruplay(r) for r in rows]
 df["CTR (Link click)"] = pd.to_numeric(df.get("inline_link_click_ctr"), errors="coerce")
 df["Add to cart"] = [action(r, "omni_add_to_cart") for r in rows]
 df["Initiated checkout"] = [action(r, "omni_initiated_checkout") for r in rows]
-df["purchases"] = [
-    action(r, "omni_purchase") or action(r, "offsite_conversion.fb_pixel_purchase") for r in rows
-]
+df["purchases"] = [action(r, "omni_purchase") or action(r, "offsite_conversion.fb_pixel_purchase") for r in rows]
 df["revenue"] = [
-    action(r, "omni_purchase", "action_values")
-    or action(r, "offsite_conversion.fb_pixel_purchase", "action_values")
+    action(r, "omni_purchase", "action_values") or action(r, "offsite_conversion.fb_pixel_purchase", "action_values")
     for r in rows
 ]
 df["ROAS"] = df["revenue"] / df["Amount spent"].where(df["Amount spent"] > 0)
@@ -113,23 +110,27 @@ df["CPR"] = df["Amount spent"] / df["purchases"].where(df["purchases"] > 0)
 df["CPC"] = pd.to_numeric(df.get("cpc"), errors="coerce")
 df["CPM"] = pd.to_numeric(df.get("cpm"), errors="coerce")
 
-campaign_table = df[
-    [
-        "campaign_name",
-        "Reach",
-        "Impression",
-        "3sec",
-        "Thru Play",
-        "CTR (Link click)",
-        "Add to cart",
-        "Initiated checkout",
-        "Amount spent",
-        "ROAS",
-        "CPR",
-        "CPC",
-        "CPM",
+campaign_table = (
+    df[
+        [
+            "campaign_name",
+            "Reach",
+            "Impression",
+            "3sec",
+            "Thru Play",
+            "CTR (Link click)",
+            "Add to cart",
+            "Initiated checkout",
+            "Amount spent",
+            "ROAS",
+            "CPR",
+            "CPC",
+            "CPM",
+        ]
     ]
-].rename(columns={"campaign_name": "Campaign"}).sort_values("Amount spent", ascending=False)
+    .rename(columns={"campaign_name": "Campaign"})
+    .sort_values("Amount spent", ascending=False)
+)
 ```
 
 Same shaping at ad set or ad level when they ask for that: change `"level"` and include `adset_name`

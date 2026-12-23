@@ -13,7 +13,6 @@ from pydantic import BaseModel, Field
 
 from app.api.deps import DB
 from app.integrations.errors import PlatformError
-from app.runtime import get_runtime
 from app.services import platform_data, sandbox_tokens
 from app.services.connectors import get_credentials
 from app.services.sandbox_tokens import SandboxGrant

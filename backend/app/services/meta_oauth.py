@@ -187,9 +187,7 @@ async def list_promote_pages(access_token: str, ad_account_id: str) -> list[dict
     """Pages already linked to an ad account — no separate Page picker needed."""
     account = ad_account_id if ad_account_id.startswith("act_") else f"act_{ad_account_id}"
     async with httpx.AsyncClient(timeout=30) as client:
-        data = await _graph_get(
-            client, f"{account}/promote_pages", access_token, fields="id,name", limit="50"
-        )
+        data = await _graph_get(client, f"{account}/promote_pages", access_token, fields="id,name", limit="50")
         if data.get("_status", 500) >= 400:
             return []
         out: list[dict[str, str]] = []

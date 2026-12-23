@@ -266,7 +266,13 @@ def describe(provider: str, row: ConnectorCredential | None) -> dict[str, Any]:
                 shop_name = config.get("shop_name") or health.get("shop_name") or health.get("account_name")
                 if shop_name:
                     display_fields.append(
-                        {"name": "shop_name", "label": "Store name", "secret": False, "placeholder": "", "value": shop_name}
+                        {
+                            "name": "shop_name",
+                            "label": "Store name",
+                            "secret": False,
+                            "placeholder": "",
+                            "value": shop_name,
+                        }
                     )
             if provider == "meta" and f["name"] == "business_id":
                 ad_name = config.get("ad_account_name") or health.get("account_name")

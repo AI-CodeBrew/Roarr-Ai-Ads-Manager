@@ -198,11 +198,7 @@ PROVIDERS: tuple[ProviderSpec, ...] = (
         env_var=None,
         settings_key=None,
         default="scripted:demo",
-        models=(
-            ModelSpec(
-                "scripted:demo", "Scripted demo", "Tests only", context_window=200_000, vision=False
-            ),
-        ),
+        models=(ModelSpec("scripted:demo", "Scripted demo", "Tests only", context_window=200_000, vision=False),),
     ),
 )
 

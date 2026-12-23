@@ -34,7 +34,7 @@ from roarr.diagnose import first_bottleneck, waste_rank
 # Use omni_* / actions counts; if a step is missing, pass None for that rate.
 result = first_bottleneck(
     rates={
-        "view_content": vc_rate,       # VC / landing or link clicks — see helper docstring
+        "view_content": vc_rate,  # VC / landing or link clicks — see helper docstring
         "add_to_cart": atc_rate,
         "checkout": ic_rate,
         "purchase": purchase_rate,

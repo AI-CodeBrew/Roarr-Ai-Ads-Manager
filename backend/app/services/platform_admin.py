@@ -47,8 +47,7 @@ async def _user_cost_totals(db: AsyncSession, user_ids: list[uuid.UUID]) -> dict
         return {}
     since = datetime.now(UTC) - timedelta(days=30)
     totals: dict[uuid.UUID, dict[str, float]] = {
-        uid: {"cost_usd_total": 0.0, "cost_usd_30d": 0.0, "runs_total": 0, "runs_30d": 0}
-        for uid in user_ids
+        uid: {"cost_usd_total": 0.0, "cost_usd_30d": 0.0, "runs_total": 0, "runs_30d": 0} for uid in user_ids
     }
     for uid, n, cost in (
         await db.execute(
@@ -115,9 +114,7 @@ async def dashboard_stats(db: AsyncSession) -> dict[str, Any]:
     cost_raw = await db.scalar(
         select(func.coalesce(func.sum(Run.usage["cost_usd"].as_float()), 0.0)).where(Run.created_at >= since)
     )
-    cost_total_raw = await db.scalar(
-        select(func.coalesce(func.sum(Run.usage["cost_usd"].as_float()), 0.0))
-    )
+    cost_total_raw = await db.scalar(select(func.coalesce(func.sum(Run.usage["cost_usd"].as_float()), 0.0)))
     try:
         cost_usd_30d = round(float(cost_raw or 0), 4)
     except (TypeError, ValueError):
@@ -128,10 +125,14 @@ async def dashboard_stats(db: AsyncSession) -> dict[str, Any]:
         cost_usd_total = 0.0
 
     recent_pending = (
-        await db.execute(
-            select(User).where(User.approval_status == "pending").order_by(User.created_at.desc()).limit(5)
+        (
+            await db.execute(
+                select(User).where(User.approval_status == "pending").order_by(User.created_at.desc()).limit(5)
+            )
         )
-    ).scalars().all()
+        .scalars()
+        .all()
+    )
     return {
         "counts": {
             "pending": pending,
@@ -149,10 +150,10 @@ async def dashboard_stats(db: AsyncSession) -> dict[str, Any]:
 
 async def list_pending(db: AsyncSession) -> list[dict[str, Any]]:
     rows = (
-        await db.execute(
-            select(User).where(User.approval_status == "pending").order_by(User.created_at.desc())
-        )
-    ).scalars().all()
+        (await db.execute(select(User).where(User.approval_status == "pending").order_by(User.created_at.desc())))
+        .scalars()
+        .all()
+    )
     return [user_card(u) for u in rows]
 
 
@@ -258,19 +259,20 @@ async def get_user(db: AsyncSession, user_id: uuid.UUID) -> dict[str, Any]:
         )
     ).all()
     connector_rows = (
-        await db.execute(
-            select(ConnectorCredential.provider)
-            .join(Workspace, Workspace.id == ConnectorCredential.workspace_id)
-            .join(WorkspaceMember, WorkspaceMember.workspace_id == Workspace.id)
-            .where(WorkspaceMember.user_id == user_id, ConnectorCredential.status == "connected")
-            .distinct()
+        (
+            await db.execute(
+                select(ConnectorCredential.provider)
+                .join(Workspace, Workspace.id == ConnectorCredential.workspace_id)
+                .join(WorkspaceMember, WorkspaceMember.workspace_id == Workspace.id)
+                .where(WorkspaceMember.user_id == user_id, ConnectorCredential.status == "connected")
+                .distinct()
+            )
         )
-    ).scalars().all()
+        .scalars()
+        .all()
+    )
     chats_total = int(
-        await db.scalar(
-            select(func.count(Conversation.id)).where(Conversation.created_by == user_id)
-        )
-        or 0
+        await db.scalar(select(func.count(Conversation.id)).where(Conversation.created_by == user_id)) or 0
     )
     sess = (
         await db.execute(

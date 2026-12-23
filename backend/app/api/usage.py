@@ -3,7 +3,7 @@ from typing import Any
 from fastapi import APIRouter
 from sqlalchemy import func, select
 
-from app.api.deps import CurrentUser, DB, UsageRead
+from app.api.deps import DB, CurrentUser, UsageRead
 from app.db.models import Run
 from app.services import credits as credits_svc
 from app.services import runs as run_svc

@@ -59,9 +59,7 @@ async def get_file(file_id: uuid.UUID, request: Request, user: CurrentUser, db: 
 
 
 @router.post("/workspaces/{workspace_id}/uploads", status_code=status.HTTP_201_CREATED)
-async def upload(
-    request: Request, ws: ChatWrite, user: CurrentUser, db: DB, filename: str = ""
-) -> dict[str, Any]:
+async def upload(request: Request, ws: ChatWrite, user: CurrentUser, db: DB, filename: str = "") -> dict[str, Any]:
     """Attach a file to a message: the raw bytes as the body, its type as Content-Type, its name in
     `?filename=`. Returns the attachment (file id, kind, size, length, poster) to send with the message."""
     declared = int(request.headers.get("content-length") or 0)

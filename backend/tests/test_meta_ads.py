@@ -13,7 +13,6 @@ from app.config import get_settings
 from app.db.session import SessionLocal
 from app.integrations.errors import PlatformError
 from app.integrations.meta import client as meta_client
-from app.runtime import get_runtime
 from app.services import assets as asset_svc
 from app.services import connectors as connector_svc
 from app.services import platform_data, sandbox_tokens

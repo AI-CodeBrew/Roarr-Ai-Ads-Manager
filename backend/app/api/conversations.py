@@ -86,9 +86,7 @@ async def list_conversations(ws: ChatRead, db: DB) -> list[dict[str, Any]]:
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
-async def create_conversation(
-    body: CreateConversationIn, ws: ChatWrite, user: CurrentUser, db: DB
-) -> dict[str, Any]:
+async def create_conversation(body: CreateConversationIn, ws: ChatWrite, user: CurrentUser, db: DB) -> dict[str, Any]:
     conv = Conversation(workspace_id=ws.id, created_by=user.id, title=body.title or "New chat")
     db.add(conv)
     await db.commit()

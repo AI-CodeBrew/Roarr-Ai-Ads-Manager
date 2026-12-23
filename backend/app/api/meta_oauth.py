@@ -99,7 +99,9 @@ async def meta_oauth_callback(
             oauth.popup_html(
                 {
                     "ok": False,
-                    "error": "No Business portfolio or ad accounts returned. Create a Business in Meta, then try again.",
+                    "error": (
+                        "No Business portfolio or ad accounts returned. Create a Business in Meta, then try again."
+                    ),
                 }
             ),
             status_code=200,
