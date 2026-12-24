@@ -31,13 +31,14 @@ from app.config import get_settings
 from app.db.session import engine
 from app.runtime import AgentCache, AppRuntime, RunTasks, set_runtime
 from app.sandbox.backend import ConversationSandbox
-from app.sandbox.docker_sandbox import DockerManager
+from app.sandbox.fly_sandbox import FlySandboxManager
 from app.services.events import EventBus
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 # httpx logs full request URLs; Meta OAuth URLs contain secrets/tokens.
 logging.getLogger("httpx").setLevel(logging.WARNING)
 logging.getLogger("httpcore").setLevel(logging.WARNING)
+log = logging.getLogger("roarr.main")
 
 
 @asynccontextmanager
@@ -56,26 +57,28 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     await checkpointer.setup()
     await store.setup()
 
-    docker = DockerManager(settings) if settings.sandbox_mode == "docker" else None
-    sandbox = ConversationSandbox(settings, docker) if settings.sandbox_mode != "off" else None
+    fly = FlySandboxManager(settings) if settings.sandbox_mode == "fly" else None
+    if fly is not None and (problem := fly.problem()):
+        log.error("the Fly sandbox can't run (%s): the agent can't read store or ad data", problem)
+    sandbox = ConversationSandbox(settings, fly) if settings.sandbox_mode != "off" else None
     rt = AppRuntime(
         bus=EventBus(),
         agents=AgentCache(checkpointer=checkpointer, store=store, sandbox=sandbox),
         checkpointer=checkpointer,
         store=store,
         tasks=RunTasks(),
-        docker=docker,
+        sandboxes=fly,
     )
     set_runtime(rt)
     await fail_orphaned_runs(rt)
 
-    async def stop_idle_sandboxes() -> None:
+    async def reap_sandboxes() -> None:
         while True:
             await asyncio.sleep(300)
-            with contextlib.suppress(Exception):
-                await asyncio.to_thread(docker.stop_idle)  # type: ignore[union-attr]
+            with contextlib.suppress(Exception):  # reap() logs its own failures
+                await asyncio.to_thread(fly.reap)  # type: ignore[union-attr]
 
-    reaper = asyncio.create_task(stop_idle_sandboxes()) if docker else None
+    reaper = asyncio.create_task(reap_sandboxes()) if fly is not None and not fly.problem() else None
     try:
         yield
     finally:

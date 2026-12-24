@@ -7,15 +7,24 @@ places marked below.
 
 ## Run it
 
-Requires Docker Desktop.
+Requires Python 3.12, Node 22 and a Postgres database (a Supabase project, or any Postgres you run).
 
 ```bash
-cp backend/.env.example backend/.env      # then add your API keys / DB URL
+cp backend/.env.example backend/.env      # then add your API keys and DATABASE_URL
 cp frontend/.env.example frontend/.env
-docker compose up --build
+
+cd backend && python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+alembic upgrade head
+uvicorn app.main:app --port 8010 --reload              # reads backend/.env
+# or: python run.py
+
+cd frontend && npm install && npm run dev              # reads frontend/.env; http://localhost:5180
 ```
 
-Open http://localhost:5180 and create an account.
+Open http://localhost:5180 and create an account. For the agent to run code locally, set
+`SANDBOX_MODE=local` and `SANDBOX_PROXY_URL=http://127.0.0.1:8010` in `backend/.env` (see "Store and
+ad data" below).
 
 ### Models
 
@@ -37,32 +46,18 @@ tool turns, which DeepSeek requires).
 |----------|-------------------------|
 | Web app  | http://localhost:5180   |
 | API      | http://localhost:8010/api (docs at /docs) |
-| Postgres | localhost:5434 (roarr / roarr / roarr_ai) |
-
-Ports are offset from the old e-com-world stack, so both can run at the same time.
-
-### Without Docker for the app code
-
-```bash
-docker compose up -d postgres sandbox-gateway    # database + the sandbox's gateway
-
-cd backend && python3.12 -m venv .venv && source .venv/bin/activate
-pip install -r requirements-dev.txt
-alembic upgrade head
-uvicorn app.main:app --port 8010 --reload              # reads backend/.env
-# or: python run.py
-
-cd frontend && npm install && npm run dev              # reads frontend/.env; http://localhost:5180
-```
 
 ### Tests
 
 ```bash
-cd backend && pytest        # needs Postgres running
+cd backend && pytest
 cd frontend && npm run build
 ```
 
-CI (`.github/workflows/ci.yml`) runs both on every PR.
+The backend tests need their own Postgres database: by default
+`postgresql+asyncpg://roarr:roarr@localhost:5434/roarr_ai_test`, or set `DATABASE_URL`. They drop and
+recreate its `public` schema, so never point them at a database you care about. CI
+(`.github/workflows/ci.yml`) runs both on every push and PR, with a throwaway Postgres.
 
 ## What happens on sign-up
 
@@ -83,11 +78,10 @@ When Shopify or Meta is connected, the agent reads data by writing Python and ru
 `execute` in a sandbox, then summarises the results. Credentials never enter the sandbox:
 
 ```
-Agent ──execute──▶ Sandbox container (Python + pandas + roarr SDK; no credentials, no internet)
+Agent ──execute──▶ Sandbox Machine, one per conversation (Python + pandas + roarr SDK;
+                   no credentials, no internet)
                      from roarr import shopify, meta
-                     │  HTTP, with a token that only lives for this agent run
-                     ▼
-                   sandbox-gateway (nginx; the container's only network route)
+                     │  HTTP over Fly's private network, with a token that only lives for this run
                      ▼
                    Backend data proxy  /api/sandbox/v1/*   (backend/app/api/sandbox_proxy.py)
                      · token → workspace → stored credentials
@@ -97,12 +91,18 @@ Agent ──execute──▶ Sandbox container (Python + pandas + roarr SDK; no 
                    Shopify Admin GraphQL API / Meta Graph API
 ```
 
-- **One container per conversation** (`roarr-sbx-<conversation id>`): runs as an unprivileged user,
-  with no Linux capabilities and with CPU, memory and process limits. Its only network is the
-  internal `roarr-sandbox` network, which leads to the gateway. Files in `/workspace` persist
-  between turns. Containers stop after 30 idle minutes and are removed when the chat is deleted.
-- **Image:** `sandbox/Dockerfile`. It is built automatically on first use, which takes about a
-  minute; or build it yourself with `docker build -t roarr-sandbox:latest sandbox/`.
+- **One Fly Machine per conversation** (`SANDBOX_MODE=fly`, `backend/app/sandbox/fly_sandbox.py`):
+  a separate microVM in its own Fly app (`roarr-sandbox`), so one merchant's code can't see the
+  backend, its secrets or another conversation. The Machine has no services (nothing on the internet
+  can reach it) and no secrets. Its boot script (`sandbox/init.sh`) blocks all outgoing traffic,
+  DNS included; before each command, `sandbox/allow-proxy.sh` opens it to the one backend address
+  and port that sent the command. So the code can't reach the internet or the organization's other
+  apps on the private network. The agent's commands run as an unprivileged user that can't change
+  the firewall. Files in `/workspace` persist between turns.
+  Idle Machines are suspended after 30 minutes (files kept), destroyed after 7 days unused or when
+  the chat is deleted, and replaced when the image changes.
+- **Image:** `sandbox/Dockerfile`, built on Fly's builders by `scripts/deploy-sandbox.sh` (no local
+  Docker). See "Deploy" for the one-time setup.
 - **SDK:** `sandbox/sdk/roarr`. Calls are `shopify.query`, `shopify.paginate`, `meta.get`,
   `meta.get_all` and `meta.ad_account()`. The skills `shopify-data` and `meta-ads-data` (in
   `backend/app/agent/skills/`) teach the agent the query patterns. They're read-only to the agent.
@@ -111,8 +111,9 @@ Agent ──execute──▶ Sandbox container (Python + pandas + roarr SDK; no 
   approval card with the agent's reason and the exact request. Subagents never get these tools.
 - **Tools follow connections.** `shopify_write` and `meta_write` are only offered while their
   account is connected.
-- `SANDBOX_MODE=local` runs code in a temp folder on the host. It is **not isolated**, so use it
-  only for tests (CI uses it). `SANDBOX_MODE=off` disables code execution.
+- `SANDBOX_MODE=local` runs code in a temp folder on the backend's own machine. It is **not
+  isolated**: use it only for development and tests (CI uses it), never with merchants' data.
+  `SANDBOX_MODE=off` (the default) disables code execution.
 
 ## How a chat turn works
 
@@ -288,13 +289,14 @@ backend/
     agent/          factory, model catalog + factory, runner, stream translator, transcript, prompts
     services/       accounts, connectors, event bus, runs
     integrations/   Shopify Admin GraphQL + Meta Graph clients
-    sandbox/        per-conversation sandbox (Docker driver, router)
+    sandbox/        per-conversation sandbox (Fly Machines driver, router)
     tools/          shopify_write / meta_write (approval required)
     db/             SQLAlchemy models, session
     runtime.py      process-wide objects (agent, event bus, run tasks)
   alembic/          migrations (LangGraph's own tables are excluded)
   tests/            auth, connectors, full chat turns, cancel, approvals
-sandbox/            sandbox image, roarr SDK, gateway config
+sandbox/            sandbox image (Dockerfile, init.sh firewall, fly.toml), roarr SDK
+scripts/            deploy-sandbox.sh
 frontend/
   src/pages/        SignUp, Login, Connectors, Chat
   src/components/   AppShell, chat/{Parts, TodoPanel, ApprovalCard, Composer}
@@ -310,11 +312,21 @@ frontend/
 
 ## Deploy (Fly / Render)
 
-- **Backend:** build `backend/Dockerfile` **from the repo root** (on Fly: `fly deploy` in the repo root, where
-  `fly.toml` is), one worker, set secrets from `backend/.env.production.example`. The root context lets
-  the image include the sandbox's `roarr` SDK and pandas, which `SANDBOX_MODE=local` needs; the root
-  `.dockerignore` sends only `backend/` and the SDK.
+- **Backend:** `fly deploy` in the repo root, where `fly.toml` is. Fly builds `backend/Dockerfile` on
+  its own builders (no local Docker), from the repo root so the image can include the sandbox's
+  `roarr` SDK for `SANDBOX_MODE=local`; the root `.dockerignore` sends only `backend/` and the SDK.
+  One worker; set secrets from `backend/.env.production.example`.
 - **Frontend:** `cd frontend && npm ci && npm run build`, host `dist` as a static site (or proxy `/api` to the backend).
 - **Database:** managed Postgres (e.g. Supabase). Run migrations via the backend start command (`alembic upgrade head`).
-- **Sandbox:** on Fly/Render prefer `SANDBOX_MODE=local` or `off` (no Docker socket).
+- **Sandbox** (`SANDBOX_MODE=fly`), once:
+  1. `fly apps create roarr-sandbox` (same organization as the backend).
+  2. Give the backend a token that can manage only that app, without printing it:
+     `fly secrets set SANDBOX_FLY_API_TOKEN="$(fly tokens create deploy -a roarr-sandbox)" -a roarr-ai --stage`
+  3. `scripts/deploy-sandbox.sh`: builds and pushes the image and sets the backend's
+     `SANDBOX_FLY_IMAGE`. Run it again whenever `sandbox/` changes.
+  4. `SANDBOX_MODE = "fly"` in `fly.toml`, then `fly deploy`.
+
+  The backend reaches sandboxes and they reach it over Fly's private network, which is why
+  uvicorn listens on `::`. Costs: a Machine bills while it runs; suspended ones bill only for
+  storage until they're destroyed.
 - **Files:** set `S3_BUCKET` (local disk is ephemeral).

@@ -18,7 +18,6 @@ from app.integrations.meta import client as meta_client
 from app.integrations.shopify import client as shopify_client
 from app.main import app
 from app.runtime import get_runtime
-from app.sandbox.docker_sandbox import DockerManager, DockerSandbox
 from app.services import sandbox_tokens
 from tests.conftest import read_events, signup
 
@@ -105,74 +104,6 @@ async def test_proxy_rules(client, monkeypatch):
     assert meta_post.status_code == 403
     meta_get = await client.post("/api/sandbox/v1/meta", json={"path": "act_1/campaigns"}, headers=auth)
     assert meta_get.status_code == 409 and meta_get.json()["detail"]["code"] == "not_connected"
-
-
-# ---- docker sandbox (mocked docker API) ------------------------------------------------
-
-
-class _ExecResult:
-    def __init__(self, code: int, out: bytes) -> None:
-        self.exit_code, self.output = code, out
-
-
-class FakeContainer:
-    def __init__(self, labels: dict[str, str] | None = None) -> None:
-        self.status, self.execs, self.labels, self.removed = "running", [], labels or {}, False
-
-    def remove(self, force: bool = False) -> None:
-        self.removed = True
-
-    def exec_run(self, cmd, **kw):  # type: ignore[no-untyped-def]
-        self.execs.append((cmd, kw))
-        return _ExecResult(0, b"hello\n")
-
-    def reload(self) -> None: ...
-    def start(self) -> None:
-        self.status = "running"
-
-
-class FakeDocker:
-    def __init__(self) -> None:
-        from docker.errors import NotFound
-
-        self.NotFound, self.created, self.container = NotFound, None, FakeContainer()
-        outer = self
-
-        class Containers:
-            def get(self, name):  # type: ignore[no-untyped-def]
-                if outer.created is None:
-                    raise outer.NotFound("no")
-                return outer.container
-
-            def run(self, image, **kw):  # type: ignore[no-untyped-def]
-                outer.created = {"image": image, **kw}
-                outer.container = FakeContainer(kw.get("labels"))
-                return outer.container
-
-        class Images:
-            def get(self, name): ...  # type: ignore[no-untyped-def]
-
-        class Networks:
-            def get(self, name): ...  # type: ignore[no-untyped-def]
-
-        self.containers, self.images, self.networks = Containers(), Images(), Networks()
-
-
-def test_docker_sandbox_is_locked_down():
-    fake = FakeDocker()
-    manager = DockerManager(get_settings(), client=fake)
-    sb = DockerSandbox(manager, "conv-1", {"ROARR_TOKEN": "ksb_x", "ROARR_PROXY_URL": "http://sandbox-gateway:8080"})
-    res = sb.execute("python3 -c 'print(1)'", timeout=30)
-    assert res.output == "hello\n" and res.exit_code == 0
-    c = fake.created
-    assert c["image"] == manager.image and c["image"].startswith("roarr-sandbox:") and len(c["image"]) == 26
-    assert c["labels"]["roarr.image"] == manager.image
-    assert c["name"] == "roarr-sbx-conv-1" and c["network"] == "roarr-sandbox"
-    assert c["user"] == "agent" and c["cap_drop"] == ["ALL"] and c["security_opt"] == ["no-new-privileges"]
-    assert c["pids_limit"] == 256 and c["mem_limit"] == "1g" and "environment" not in c  # no secrets baked in
-    cmd, kw = fake.container.execs[-1]
-    assert cmd[:4] == ["timeout", "--signal=KILL", "30s", "bash"]
-    assert kw["environment"]["ROARR_TOKEN"] == "ksb_x" and kw["user"] == "agent"
 
 
 # ---- end to end: agent runs Python in the sandbox against the proxy ----------------------
@@ -317,33 +248,3 @@ async def test_subagents_never_get_write_tools(client, live_proxy):
     assert "shopify_write" in SCRIPT["bound"][0]
     sub = SCRIPT["sub_bound"][0]
     assert "execute" in sub and "shopify_write" not in sub and "meta_write" not in sub
-
-
-def test_outdated_sandbox_container_is_recreated():
-    fake = FakeDocker()
-    manager = DockerManager(get_settings(), client=fake)
-    old = FakeContainer({"roarr.image": "roarr-sandbox:000000000000"})
-    fake.created, fake.container = {"image": "old"}, old
-    container = manager.container_for("conv-2")
-    assert old.removed and container is not old
-    assert fake.created["image"] == manager.image
-
-
-def test_image_tag_tracks_sandbox_folder(tmp_path):
-    from app.sandbox.docker_sandbox import build_context_hash
-
-    (tmp_path / "Dockerfile").write_text("FROM python:3.12-slim\n")
-    (tmp_path / "sdk").mkdir()
-    (tmp_path / "sdk" / "x.py").write_text("a = 1\n")
-    before = build_context_hash(tmp_path)
-    (tmp_path / "sdk" / "x.py").write_text("a = 2\n")
-    assert build_context_hash(tmp_path) != before
-
-
-def test_sandbox_image_makes_sdk_readable():
-    """Regression: COPY keeps 0600 modes from the checkout; the non-root sandbox user couldn't import roarr."""
-    from app.sandbox.docker_sandbox import BUILD_CONTEXT
-
-    dockerfile = (BUILD_CONTEXT / "Dockerfile").read_text()
-    assert dockerfile.index("COPY sdk/roarr /opt/roarr/roarr") < dockerfile.index("RUN chmod -R a+rX /opt/roarr")
-    assert dockerfile.index("RUN chmod -R a+rX /opt/roarr") < dockerfile.index("USER agent")

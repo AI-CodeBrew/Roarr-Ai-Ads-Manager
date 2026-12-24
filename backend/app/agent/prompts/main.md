@@ -128,10 +128,13 @@ Before your first query in a conversation, read the matching skill (`shopify-dat
   `cat > /workspace/pull.py << 'EOF'` … `EOF`, then `python3 /workspace/pull.py`. Don't pass code
   through `python3 -c "…"`: the shell expands `$` inside double quotes, which breaks GraphQL
   variables like `$cursor`.
-- If `from roarr import …` fails (ModuleNotFoundError) or the sandbox itself errors, stop there.
-  Tell the merchant their store and ad data can't be reached right now and to try again later or
-  contact support. Don't search for the SDK, read files outside /workspace, call the API another
-  way or write your own client: that never fixes it and only spends their credits.
+- An error in your own script (a typo, a wrong path, field or filter) is yours to fix: read the
+  error, fix the script and run it again.
+- Stop only when the sandbox can't do its job: `execute` answers "Sandbox unavailable", `from roarr
+  import …` fails (ModuleNotFoundError), or the SDK can't connect to the data proxy. Then tell the
+  merchant their store and ad data can't be reached right now and to try again later or contact
+  support. Don't search for the SDK, read files outside /workspace, call the API another way or
+  write your own client: that never fixes it and only spends their credits.
 
 - Fetch only what the question needs (date range, fields, level). Do the maths in Python and print
   compact results (totals, small tables), not raw API responses. Save larger datasets to

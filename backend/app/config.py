@@ -87,18 +87,24 @@ class Settings(BaseSettings):
     public_app_url: str = "https://roarr.fynktech.com"
 
     # Code sandbox where the agent runs Python against Shopify/Meta data.
-    #   docker: one locked-down container per conversation (needs Docker + `docker compose up -d sandbox-gateway`)
-    #   local:  temp folder + subprocess on this machine. NOT isolated; tests only.
-    #   off:    no sandbox; agent has file tools only.
-    sandbox_mode: Literal["docker", "local", "off"] = "docker"
-    sandbox_image: str = "roarr-sandbox"  # tag is a hash of the sandbox/ folder
-    sandbox_network: str = "roarr-sandbox"
-    # How code inside the sandbox reaches the data proxy (docker: via the gateway container).
-    sandbox_proxy_url: str = "http://sandbox-gateway:8080"
+    #   fly:   one Fly Machine per conversation in its own app (production; app/sandbox/fly_sandbox.py)
+    #   local: temp folder + subprocess on this machine. NOT isolated: development and tests only.
+    #   off:   no sandbox; the agent has file tools only.
+    sandbox_mode: Literal["fly", "local", "off"] = "off"
     sandbox_exec_timeout: int = 180
-    sandbox_idle_minutes: int = 30
-    sandbox_memory: str = "1g"
-    sandbox_local_root: str = ""  # local mode only; default: system temp dir
+    # local mode: how code reaches the data proxy (this backend), and where conversation folders go.
+    sandbox_proxy_url: str = "http://127.0.0.1:8000"
+    sandbox_local_root: str = ""  # default: system temp dir
+    # fly mode. The token should be a deploy token for the sandbox app only (README, "Sandbox").
+    sandbox_fly_app: str = "roarr-sandbox"
+    sandbox_fly_api_token: str = ""
+    sandbox_fly_image: str = ""  # registry.fly.io/roarr-sandbox:<label>, set by scripts/deploy-sandbox.sh
+    sandbox_fly_region: str = ""  # default: this backend machine's region
+    sandbox_fly_proxy_url: str = ""  # default: this backend machine over Fly's private network
+    sandbox_cpus: int = 1
+    sandbox_memory_mb: int = 1024
+    sandbox_idle_minutes: int = 30  # then the Machine is suspended (keeps /workspace)
+    sandbox_retention_days: int = 7  # then it is destroyed
 
     agent_recursion_limit: int = 250
     run_event_ttl_seconds: int = 24 * 3600
@@ -114,9 +120,9 @@ class Settings(BaseSettings):
         """LangGraph's Postgres checkpointer uses psycopg, not asyncpg.
 
         asyncpg accepts `?ssl=require`; psycopg needs `?sslmode=require`. With neither, SSL is
-        required for a remote host (Supabase) but not for a local one: localhost, or a docker
-        service name with no dot such as `postgres` in docker-compose. Those Postgres servers (dev,
-        CI) have no SSL, and requiring it there leaves the checkpointer unable to connect.
+        required for a remote host (Supabase) but not for a local one: localhost, or a private
+        service name with no dot (such as `postgres`). Those Postgres servers (dev, CI) usually have
+        no SSL, and requiring it there leaves the checkpointer unable to connect.
         """
         url = self.database_url.replace("postgresql+asyncpg://", "postgresql://", 1)
         if "sslmode=" in url:

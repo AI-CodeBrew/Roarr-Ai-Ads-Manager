@@ -1,0 +1,9 @@
+# The agent's code sandbox: an app with no services. The backend creates its Machines, one per
+# conversation (backend/app/sandbox/fly_sandbox.py). This file only builds and pushes the image:
+#   scripts/deploy-sandbox.sh    (from the repo root)
+
+app = "roarr-sandbox"
+primary_region = "syd"
+
+[build]
+  dockerfile = "Dockerfile"

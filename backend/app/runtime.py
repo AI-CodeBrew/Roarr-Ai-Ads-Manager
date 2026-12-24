@@ -73,7 +73,7 @@ class AppRuntime:
     checkpointer: BaseCheckpointSaver
     store: BaseStore
     tasks: RunTasks
-    docker: Any = None  # DockerManager in docker sandbox mode
+    sandboxes: Any = None  # FlySandboxManager in fly sandbox mode
 
 
 _runtime: AppRuntime | None = None

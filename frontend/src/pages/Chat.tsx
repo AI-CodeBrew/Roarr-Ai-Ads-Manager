@@ -1,6 +1,6 @@
 import { ArrowRight, Check, Copy, ImageIcon, Layers, ListChecks, Megaphone, MessageCircleQuestion, Plug, Store, TrendingUp, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useOutletContext } from "react-router-dom";
+import { Link, useLocation, useNavigate, useOutletContext } from "react-router-dom";
 import type { ShellContext } from "../components/AppShell";
 import AssetPanel from "../components/assets/AssetPanel";
 import ApprovalCard from "../components/chat/ApprovalCard";
@@ -48,6 +48,28 @@ function clampAssetWidth(width: number) {
   return Math.round(Math.min(max, Math.max(min, width)));
 }
 
+/** The id of a message shown before the server has it. */
+const OUTGOING_ID = "outgoing";
+
+/** What a new chat was created for, handed to its page so it shows (and streams) before it loads. */
+type Sent = { message: Message; run: Run; title: string };
+
+/** The merchant's message as it will look once saved, to show it the moment it's sent. */
+function outgoingMessage(text: string, attachments: Attachment[]): Message {
+  return {
+    id: OUTGOING_ID,
+    role: "user",
+    content: text,
+    parts: [
+      ...(text ? [{ type: "text" as const, text }] : []),
+      ...attachments.map((a) => ({ type: "attachment" as const, ...a })),
+    ],
+    meta: {},
+    run_id: null,
+    created_at: new Date().toISOString(),
+  };
+}
+
 function readAssetWidth() {
   try {
     const saved = Number(localStorage.getItem(ASSET_WIDTH_KEY));
@@ -60,10 +82,19 @@ function readAssetWidth() {
 export default function ChatPage({ conversationId }: { conversationId: string | null }) {
   const ws = useWorkspaceId();
   const navigate = useNavigate();
+  const location = useLocation();
   const { refreshConversations, refreshUsage, workspaceUsage } = useOutletContext<ShellContext>();
   const [detail, setDetail] = useState<ConversationDetail | null>(null);
   const [assetWidth, setAssetWidth] = useState(readAssetWidth);
-  const [runId, setRunId] = useState<string | null>(null);
+  // A chat created from the start screen arrives with its first message and run.
+  const [seed] = useState(() => {
+    const sent = (location.state as { sent?: Sent } | null)?.sent;
+    return sent && sent.run.conversation_id === conversationId ? sent : null;
+  });
+  const [runId, setRunId] = useState<string | null>(seed?.run.id ?? null);
+  // The message just sent, shown until the chat's messages include it.
+  const [outgoing, setOutgoing] = useState<Message | null>(seed?.message ?? null);
+  const stopRequested = useRef(false);
   const [error, setError] = useState("");
   const [notFound, setNotFound] = useState(false);
   const { me } = useAuth();
@@ -98,6 +129,11 @@ export default function ChatPage({ conversationId }: { conversationId: string | 
     void load();
   }, [load]);
 
+  // The hand-off is read once: a reload of this page loads the chat as usual.
+  useEffect(() => {
+    if (seed) navigate(location.pathname, { replace: true, state: null });
+  }, [seed, navigate, location.pathname]);
+
   useEffect(() => {
     const fit = () => setAssetWidth((w) => clampAssetWidth(w));
     window.addEventListener("resize", fit);
@@ -121,20 +157,34 @@ export default function ChatPage({ conversationId }: { conversationId: string | 
 
   const composer = useRef<ComposerHandle>(null);
   const [dropping, setDropping] = useState(false);
+  // Text of a message that failed to send. The box moves between the start screen and the chat
+  // (a new instance), so it's put back after that render, into the box that's showing.
+  const [unsent, setUnsent] = useState<string | null>(null);
+  useEffect(() => {
+    if (unsent === null) return;
+    composer.current?.setText(unsent);
+    setUnsent(null);
+  }, [unsent]);
 
   async function send(text: string, attachments: Attachment[] = []) {
     setError("");
+    stopRequested.current = false;
+    // Show the message and the thinking indicator now; the requests below take a few round trips.
+    setOutgoing(outgoingMessage(text, attachments));
     try {
       let id = conversationId;
       if (!id)
         id = (await api<ConversationSummary>(`/workspaces/${ws}/conversations`, { method: "POST", json: {} })).id;
-      const res = await api<{ message: Message; run: Run }>(`/workspaces/${ws}/conversations/${id}/messages`, {
-        method: "POST",
-        json: { content: text, model, attachments: attachments.map((a) => a.file_id) },
-      });
+      const res = await api<{ message: Message; run: Run; conversation: ConversationSummary }>(
+        `/workspaces/${ws}/conversations/${id}/messages`,
+        { method: "POST", json: { content: text, model, attachments: attachments.map((a) => a.file_id) } },
+      );
+      // Stop was pressed before the run existed.
+      if (stopRequested.current) void api(`/runs/${res.run.id}/cancel`, { method: "POST" }).catch(() => undefined);
       refreshConversations();
       if (!conversationId) {
-        navigate(`/chat/${id}`);
+        const sent: Sent = { message: res.message, run: res.run, title: res.conversation.title };
+        navigate(`/chat/${id}`, { state: { sent } });
         return;
       }
       // A reply sent while questions were waiting answers them (the run resumes), so they're gone now.
@@ -147,14 +197,21 @@ export default function ChatPage({ conversationId }: { conversationId: string | 
         );
         return { ...d, messages: [...answered, res.message], pending_questions: [] };
       });
+      setOutgoing(null);
       setRunId(res.run.id);
     } catch (e) {
+      // Take the message back out and return its text to the box, so it can be sent again.
+      setOutgoing(null);
+      if (text) setUnsent(text);
       setError(e instanceof Error ? e.message : "Couldn't send the message");
     }
   }
 
+  const sending = outgoing?.id === OUTGOING_ID;
+
   async function stop() {
-    if (runId) await api(`/runs/${runId}/cancel`, { method: "POST" }).catch(() => undefined);
+    if (sending) stopRequested.current = true;
+    else if (runId) await api(`/runs/${runId}/cancel`, { method: "POST" }).catch(() => undefined);
   }
 
   // Keep the view pinned to the bottom while streaming, unless the user scrolled up.
@@ -244,6 +301,10 @@ export default function ChatPage({ conversationId }: { conversationId: string | 
   }
 
   const messages = detail?.messages ?? [];
+  const pendingMessage = outgoing && !messages.some((m) => m.id === outgoing.id) ? outgoing : null;
+  const busy = running || sending;
+  const title =
+    detail?.title ?? seed?.title ?? (pendingMessage ? pendingMessage.content.split("\n")[0].slice(0, 80) || "New chat" : null);
   const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant");
   const todos =
     (live && !live.finished ? live.transcript.todos : null) ?? (running ? null : lastAssistant?.meta.todos) ?? null;
@@ -292,7 +353,7 @@ export default function ChatPage({ conversationId }: { conversationId: string | 
     />
   ) : null;
   // A reply can span several runs: paused for a question or an approval, then resumed. Show it as one.
-  const turns = buildTurns(messages);
+  const turns = buildTurns(pendingMessage ? [...messages, pendingMessage] : messages);
   const showLive = !!live && !(live.finished && messages.some((m) => m.run_id === runId && m.role === "assistant"));
   const liveContinues = showLive && turns[turns.length - 1]?.kind === "assistant";
   const approvals = running ? [] : (detail?.pending_approvals ?? []);
@@ -300,7 +361,7 @@ export default function ChatPage({ conversationId }: { conversationId: string | 
   const question = questions[0];
   const questionClosed = !!question && closedQuestions.has(question.id);
   const waiting = approvals.length > 0 || (!!question && !questionClosed);
-  const empty = !conversationId || (detail && messages.length === 0 && !running);
+  const empty = !pendingMessage && (!conversationId || (detail && messages.length === 0 && !running));
 
   const isDesktop = () => window.matchMedia("(min-width: 1024px)").matches;
   function toggleProgress() {
@@ -365,7 +426,7 @@ export default function ChatPage({ conversationId }: { conversationId: string | 
         workspaceId={ws}
         onSend={send}
         onStop={stop}
-        running={running}
+        running={busy}
         disabled={waiting || !canChat}
         placeholder={
           !canChat
@@ -380,7 +441,7 @@ export default function ChatPage({ conversationId }: { conversationId: string | 
                 ? "Ask anything about your store, ads or growth"
                 : `Message ${BRAND}`
         }
-        toolbar={<ModelPicker value={model} onChange={chooseModel} disabled={running} />}
+        toolbar={<ModelPicker value={model} onChange={chooseModel} disabled={busy} />}
       />
     </>
   );
@@ -388,12 +449,12 @@ export default function ChatPage({ conversationId }: { conversationId: string | 
   return (
     <AssetContext.Provider value={assetCtx}>
       <div className="flex min-h-0 flex-1 flex-col">
-        {conversationId ? (
+        {conversationId || pendingMessage ? (
           <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-canvas px-4 sm:px-5">
             <div className="min-w-0 flex-1">
-              <h1 className="truncate text-[14px] leading-tight font-semibold tracking-[-0.01em]">{detail?.title ?? " "}</h1>
+              <h1 className="truncate text-[14px] leading-tight font-semibold tracking-[-0.01em]">{title ?? " "}</h1>
               <p className="mt-0.5 flex items-center gap-1.5 truncate text-[12px] leading-tight text-faint">
-                {running ? (
+                {busy ? (
                   <>
                     <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-accent" />
                     Working
@@ -533,6 +594,11 @@ export default function ChatPage({ conversationId }: { conversationId: string | 
                     {showLive && !liveContinues && (live.transcript.parts.length || running) ? (
                       <AssistantFrame>
                         {live.transcript.parts.length ? <Parts parts={live.transcript.parts} streaming={running} /> : <Thinking />}
+                      </AssistantFrame>
+                    ) : sending || (pendingMessage && !live) ? (
+                      // Sent, and the run's stream isn't open yet.
+                      <AssistantFrame>
+                        <Thinking />
                       </AssistantFrame>
                     ) : null}
                   </div>

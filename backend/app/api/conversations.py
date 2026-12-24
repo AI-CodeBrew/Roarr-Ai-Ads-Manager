@@ -133,8 +133,8 @@ async def delete_conversation(conversation_id: uuid.UUID, ws: ChatWrite, db: DB)
         rt.tasks.cancel(active.id)
         await rt.tasks.wait(active.id)
     await rt.checkpointer.adelete_thread(str(conv.id))
-    if rt.docker is not None:
-        await asyncio.to_thread(rt.docker.remove, str(conv.id))
+    if rt.sandboxes is not None:
+        await asyncio.to_thread(rt.sandboxes.remove, str(conv.id))
     await db.delete(conv)
     await db.commit()
 

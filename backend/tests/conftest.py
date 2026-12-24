@@ -6,7 +6,7 @@ os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://roarr:roarr@localhos
 os.environ["MODEL"] = "scripted:demo"
 os.environ["MODEL_CATALOG_VERIFY"] = "false"
 os.environ["CONNECTOR_VERIFY"] = "false"  # tests that check it turn it on with faked platform calls
-os.environ["SANDBOX_MODE"] = "local"  # docker isn't available in CI; DockerSandbox has its own unit tests
+os.environ["SANDBOX_MODE"] = "local"  # Fly Machines aren't available in CI; test_fly_sandbox.py fakes them
 os.environ["SANDBOX_LOCAL_ROOT"] = __import__("tempfile").mkdtemp(prefix="roarr-test-sbx-")
 # Never use real provider keys from backend/.env in tests.
 for _key in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "DEEPSEEK_API_KEY", "EXA_API_KEY"):

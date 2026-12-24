@@ -4,8 +4,8 @@ Deep Agents compiles one graph per model, but each conversation needs its own sa
 and each run its own data-proxy token. `ConversationSandbox` resolves both at call time
 from the LangGraph runtime context (RunContext) and delegates to:
 
-  docker  DockerSandbox: one container per conversation (isolated, default)
-  local   LocalShellBackend in a per-conversation temp folder (NOT isolated; tests only)
+  fly     FlySandbox: one Fly Machine per conversation (isolated; production)
+  local   LocalShellBackend in a per-conversation temp folder (NOT isolated; development and tests)
 """
 
 import logging
@@ -27,19 +27,19 @@ from deepagents.backends.protocol import (
 from langgraph.runtime import get_runtime
 
 from app.config import Settings
-from app.sandbox.docker_sandbox import DockerManager, DockerSandbox
+from app.sandbox.fly_sandbox import FlySandbox, FlySandboxManager, proxy_url
 
 log = logging.getLogger(__name__)
 
 # Local mode puts this on PYTHONPATH: the repo's sandbox/sdk in development, /sandbox/sdk in the
-# backend image (copied there by backend/Dockerfile, mounted there by docker-compose).
+# backend image (copied there by backend/Dockerfile).
 SDK_PATH = Path(__file__).resolve().parents[3] / "sandbox" / "sdk"
 
 
 class ConversationSandbox(SandboxBackendProtocol):
-    def __init__(self, settings: Settings, docker: DockerManager | None = None) -> None:
+    def __init__(self, settings: Settings, fly: FlySandboxManager | None = None) -> None:
         self.settings = settings
-        self.docker = docker
+        self.fly = fly
         if settings.sandbox_mode == "local" and not (SDK_PATH / "roarr" / "__init__.py").is_file():
             log.error("roarr SDK not found at %s: the agent can't read store or ad data", SDK_PATH)
 
@@ -49,11 +49,12 @@ class ConversationSandbox(SandboxBackendProtocol):
 
     def _target(self) -> SandboxBackendProtocol:
         ctx = get_runtime().context
+        if self.settings.sandbox_mode == "fly":
+            if self.fly is None:
+                raise RuntimeError("Fly sandbox manager missing")
+            env = {"ROARR_TOKEN": ctx.sandbox_token, "ROARR_PROXY_URL": proxy_url(self.settings)}
+            return FlySandbox(self.fly, ctx.conversation_id, env)
         env = {"ROARR_TOKEN": ctx.sandbox_token, "ROARR_PROXY_URL": self.settings.sandbox_proxy_url}
-        if self.settings.sandbox_mode == "docker":
-            if self.docker is None:
-                raise RuntimeError("Docker sandbox manager missing")
-            return DockerSandbox(self.docker, ctx.conversation_id, env)
         root = Path(self.settings.sandbox_local_root or Path(tempfile.gettempdir()) / "roarr-sandboxes")
         workdir = root / ctx.conversation_id
         workdir.mkdir(parents=True, exist_ok=True)

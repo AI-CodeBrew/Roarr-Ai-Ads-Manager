@@ -27,7 +27,6 @@ alembic>=1.16,<2
 psycopg[binary,pool]>=3.2,<4
 httpx>=0.28,<1
 graphql-core>=3.2,<4
-docker>=7.1,<8
 boto3>=1.35,<2
 
 # Security

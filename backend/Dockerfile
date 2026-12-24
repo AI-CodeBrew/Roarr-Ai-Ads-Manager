@@ -1,7 +1,7 @@
-# Built from the repo root (fly.toml, docker-compose.yml), so the image can include the sandbox's
-# roarr SDK. With SANDBOX_MODE=local (Fly) the agent's code runs in this image's Python and imports
-# the SDK from /sandbox/sdk (SDK_PATH in app/sandbox/backend.py). The root .dockerignore decides
-# what is sent.
+# Built from the repo root (fly.toml), so the image can include the sandbox's roarr SDK. Production
+# runs the agent's code in Fly sandbox Machines (SANDBOX_MODE=fly); the SDK and pandas are here for
+# SANDBOX_MODE=local, which imports the SDK from /sandbox/sdk (SDK_PATH in app/sandbox/backend.py).
+# The root .dockerignore decides what is sent.
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
@@ -18,5 +18,6 @@ COPY backend/ .
 
 EXPOSE 8000
 # Migrations run on start. One worker: agent runs execute in-process, so a second worker would not
-# see the first one's runs. Proxy headers: the app sits behind Caddy (HTTPS) in production.
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"]
+# see the first one's runs. app/serve.py listens on IPv4 (Fly's proxy and health checks) and IPv6
+# (sandbox Machines, over Fly's private network); `uvicorn --host ::` would be IPv6 only.
+CMD ["sh", "-c", "alembic upgrade head && exec python -m app.serve"]
